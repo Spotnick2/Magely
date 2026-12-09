@@ -1,5 +1,6 @@
 # WowTestKit for these tests: the commit, and the client build to test against.
-# build=70959 is MEASURED_ON_BUILD (Magely #67); the kit has no data for 70338.
-sha=3cba24fd68e35758c19671bcedfefa9ad228c60f
+# build=70959 is the kit's API data build. Under the root rule it moves only at an
+# Interface bump, or when verifying a name a build's diff changed needs it.
+sha=39bfec4e01ca872f1ebcba4a47a7dff1b360de48
 build=70959
 api=2

@@ -123,9 +123,12 @@ with a **secret** `spellID`, talents live in a traits config. Its code is in git
   A change to how buffs are read, targeted or drawn belongs in the library, not here.
 - `docs/FOREVER-NOTES.md` — what is measured and what is not, and the in-game checklist.
 - `tests/` — Lua 5.1 unit tests, no game client. See `tests/README.md`.
-- `Tools/deploy.ps1` — deploy to the local Forever AddOns folder, both libraries included (it runs
-  LibGlass's own deploy first). `-Probe` / `-ProbeOnly` deploy `Tools/MagelyProbe` too / alone,
-  after `..\ForeverProbe` (`$env:FOREVERPROBE`) by its own deploy.
+- `Tools/deploy.ps1` — deploy to the local Forever AddOns folder, both libraries included at their
+  `.pkgmeta` pins (it runs LibGlass's own deploy first; see "Two dependencies" below). `-Probe` /
+  `-ProbeOnly` deploy `Tools/MagelyProbe` too / alone, through `..\ForeverProbe`'s
+  (`$env:FOREVERPROBE`) own `Tools\deploy.ps1 -Module` (#87): it deploys the host, refuses a
+  module that doesn't depend on it, lists a missing file or fails `luac -p` (copying nothing), stamps
+  the copy's TOC with the commit, lints its globals and removes files it no longer lists.
 - `Tools/MagelyProbe/` — the **in-game release check**, a ForeverProbe module (`/fp mp`, procedure
   `/fp steps mp check`; see Validation). Not the cooldown pane's old probe (retired in #75): the
   name came back with this job. It changes the modes, the three `track*` keys and `showSolo`
@@ -159,10 +162,19 @@ Neither is ever committed here — `Libs/` is git-ignored:
   part of the ref. **Never push a Magely tag, alphas included, with a commit pin:** CurseForge's
   webhook silently builds no file from one (Buffy v0.1.1-alpha1/-alpha2). Get the library tagged
   first.
-- **Development:** check both out **next to this repository**, as `../LibGroupBuffs` and
-  `../LibGlass`. `tests/run.ps1` and `Tools/deploy.ps1` read them from there (or from `-Library` /
-  `-LibGlass`, and `$env:LIBGLASS`), print the revision they used, warn when a checkout is not at
-  its pin (`tests/pins.ps1`), and fail loudly if one is missing. There is no vendored fallback.
+- **Deploy:** `Tools/deploy.ps1` deploys both libraries **at their `.pkgmeta` pins** by default
+  (#89): `References\Tools\Use-LibAt.ps1 -Pin -KeepSet -PassThru` makes clean cached copies and
+  prints each commit, and a pin it can't resolve stops the deploy before anything is copied. A
+  variable already set wins (`$env:LIBGLASS`, `$env:LIBGROUPBUFFS`), so `Use-LibAt.ps1 -Lib LibGlass
+  -PR <n> -Deploy` deploys that pull request; `-Library` / `-LibGlass` win over both. To try local
+  library work, `-SiblingLibs` takes each library from its variable, else the checkout **next to
+  this repository** (`../LibGroupBuffs`, `../LibGlass`), as it is.
+- **Tests:** `tests/run.ps1` reads `-Library` / `-LibGlass`, else `$env:LIBGROUPBUFFS` /
+  `$env:LIBGLASS`, else the sibling checkouts. Run them at the pins with
+  `Use-LibAt.ps1 -Repo <this repo> -Pin -Run 'pwsh -NoProfile -File tests/run.ps1'`. Both scripts
+  print the revision they used, warn when a copy is not at its pin (`tests/pins.ps1`; a plain copy
+  without `.git` is matched by its MINOR, #88), and fail loudly if one is missing. There is no
+  vendored fallback.
 - **CI** fetches each pinned ref (`tests/fetch_external.sh`), not the libraries' `main`.
 
 `.pkgmeta`'s externals are read **by path**, through `tests/pkgmeta.lua` — run.ps1, deploy.ps1, CI
@@ -489,7 +501,8 @@ global `check` / `eq` / `done`, which `tests/harness.lua` keeps as `H.check` / `
 **The kit's `print` goes to `WoW.chat`, not the terminal**, and `done()` also fails on a stray `|`
 in any printed line. `tests/test_methods.lua` is `Kit.checkMethods`: every widget method the
 exercise made the addon (and its libraries) call must exist on that widget type in the pinned
-build. `kit.pin`'s `build=` is `MEASURED_ON_BUILD`; bump them together.
+build. `kit.pin`'s `build=` is only the kit's API data build: under the root rule it moves at an
+Interface bump, or when verifying a name a build's diff changed needs that build's data.
 
 The first lines name each library checkout and revision the tests ran against, and warn when one
 is not at its `.pkgmeta` pin. They differ while working on a library; they must match before a
