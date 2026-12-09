@@ -401,8 +401,19 @@ end
 -- reporting is Magely's to know - auras cannot be read in combat, so reopening
 -- for one would show a window that cannot know what it is showing. What that
 -- report MEANS for the window is the library's.
+--
+-- In combat the aura is not dropped, though: it is remembered, and the check
+-- runs once when the fight ends (#91, Buffy's fix from 8e25929). A flag, not a
+-- queue, so a burst of aura events in combat still costs one check, and the
+-- check is the same vis:ContentChanged() as out of combat, so a close the
+-- player made still wins, and an aura gone by then opens nothing.
+local auraRecheckPending = false
+
 local function ReopenForAura()
-    if InCombatLockdown() then return end
+    if InCombatLockdown() then
+        auraRecheckPending = true
+        return
+    end
     vis:ContentChanged()
 end
 
@@ -530,6 +541,13 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     elseif event == "PLAYER_REGEN_ENABLED" then
         -- What combat deferred - a close, a drag, a rebuild, a show.
         ui:OnCombatEnd()
+        -- Then an aura that landed on a closed window during the fight, now
+        -- that the auras can be read: after OnCombatEnd, so the check sees the
+        -- window as the fight left it, a deferred close included.
+        if auraRecheckPending then
+            auraRecheckPending = false
+            vis:ContentChanged()
+        end
 
     elseif event == "BAG_UPDATE" then
         if ui:IsVisible() then ui:RefreshFooter() end

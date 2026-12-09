@@ -220,14 +220,19 @@ one method for every source — a setting, a spell learned, a tank appearing, zo
 splitting it is what grew the copies.
 
 What stays Magely's is whether a notification is worth making at all: the class it is for, and whether it has
-anything to report: an Amplify landing **in combat** is not reported at all, because auras cannot
-be read then and only Magely knows that about its own rows. Its test seam is `Magely._test`.
+anything to report: an Amplify landing **in combat** is not reported until the fight ends, because
+auras cannot be read then and only Magely knows that about its own rows. Its test seam is
+`Magely._test`.
 
 One rule Wildly does not need: an Amplify or Dampen **landing** can give a closed window its row
 (Intellect untracked, the rest "when detected"). A relevant `UNIT_AURA` refreshes an open window;
-for a closed one `ReopenForAura` asks `ui:Open(0.35)` - never in combat, and only when
-`WantsOpen` - and the library coalesces a burst into one rebuild (since r14, LibGroupBuffs #22),
-with a player's close still winning through its generation check.
+for a closed one `ReopenForAura` calls `vis:ContentChanged()`, which opens it only when the
+library's rule would (never over the player's close), and the library coalesces a burst into one
+rebuild (since r14, LibGroupBuffs #22), with a player's close still winning through its generation
+check. **In combat** it only sets `auraRecheckPending`; `PLAYER_REGEN_ENABLED` reads the flag after
+`ui:OnCombatEnd()` and makes that one `ContentChanged()` call, so a burst in combat is one check, an
+aura gone by then opens nothing, and nothing secure is touched in the fight (#91, as Buffy does
+since 8e25929). Never call `ui:Open` from here.
 
 ### Buff definitions
 
