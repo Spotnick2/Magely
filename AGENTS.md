@@ -37,8 +37,29 @@ before touching an unfamiliar API.
 Magely is one of three thin hosts on **[LibGroupBuffs-1.0](https://github.com/Spotnick2/LibGroupBuffs)**
 (with Priestly and Wildly). **Wildly is the closest model** (`C:\Projects\WoW\Wildly`: `Wildly.lua`,
 `WildlyConfig.lua`, `tests/`), and **Priestly the first**: its instance list and its
-detect / instance visibility modes are what Amplify and Dampen follow. When in doubt about how a
-host should do something, do what they do, and copy their instructions rather than reinventing them.
+detect / instance visibility modes are what Amplify and Dampen follow. They show how a host is
+built; for what a Mage does, see the next section, which comes first.
+
+### Ownership: class and host behaviour start in Buffy
+
+**The ownership decision is Buffy's [`docs/FAMILY.md`](https://github.com/Spotnick2/Buffy/blob/8355388/docs/FAMILY.md)**
+(Spotnick2/Buffy#85, merged in Buffy#90 at `8355388`). In short:
+
+- **LibGroupBuffs** owns the engine and the window, and never knows a class.
+- **Buffy** owns class behaviour (the Mage's definitions, defaults, targeting, instance list,
+  reagent, spec look, the flags the host reads) and the host policy every addon repeats (aura →
+  visibility with the combat latch, roster and talent forgetting, spell refresh), in its `Family/`
+  files.
+- **Magely** owns its product: TOC, identity, slash commands, `MagelyDB` and every write to it,
+  migrations, the options panel, its reporter's text.
+
+From now on, Mage and host behaviour start in Buffy. **A fix found in Magely is filed on Buffy, or
+made there first**, then reaches Magely. Magely will hold a byte-for-byte copy of Buffy's
+`Family/` files at a pinned Buffy commit (#92, after Wildly's pilot). Until #92 lands,
+`Magely.lua` and `MagelyConfig.lua` still hold their own copy: change it only to match Buffy, never
+ahead of it, and bring a Buffy fix here by copying it, as #93 did for #91. #91 shows what the
+pinned copy is for: Buffy had that fix since 8e25929, and it reached Magely only when the family
+audit (Buffy#84) found it missing.
 
 There is no build system, compiler or package manager. CurseForge's packager handles releases.
 
