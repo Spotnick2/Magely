@@ -138,13 +138,25 @@ function Resolve-Libraries {
         $useLibAt = "C:\Projects\WoW\References\Tools\Use-LibAt.ps1"
         Write-Host "Libraries at their .pkgmeta pins (-SiblingLibs for the sibling checkouts):" -ForegroundColor Cyan
         $libs = $null
+        # A lone -Library or -LibGlass goes in as its variable, which -KeepSet
+        # keeps unresolved: only the other library's pin is fetched, so a deploy
+        # with one explicit path never fails on that library's pin (Codex on
+        # #97). The caller's variables are put back afterwards.
+        $explicit = @{ LIBGLASS = $LibGlass; LIBGROUPBUFFS = $Library }
+        $saved = @{}
+        foreach ($k in $explicit.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
         try {
+            foreach ($k in $explicit.Keys) {
+                if ($explicit[$k]) { [Environment]::SetEnvironmentVariable($k, $explicit[$k]) }
+            }
             $global:LASTEXITCODE = 0
             $libs = & $useLibAt -Repo $RepoRoot -Pin -KeepSet -PassThru |
                 Where-Object { $_ -is [Collections.IDictionary] } | Select-Object -Last 1
             if ($LASTEXITCODE -ne 0) { $libs = $null }
         } catch {
             Write-Host $_.Exception.Message -ForegroundColor Red
+        } finally {
+            foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
         }
         $missing = @("LIBGLASS", "LIBGROUPBUFFS") | Where-Object { -not ($libs -and $libs[$_]) }
         if ($missing) {
