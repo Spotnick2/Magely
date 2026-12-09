@@ -68,8 +68,9 @@ exactly that, and fetches the kit at its pin with `tests/fetch_kit.sh`.
   LibGlass's `Media/`.
 - **`pkgmeta.lua`** — the one reader of `.pkgmeta`'s externals, by path.
   **`fetch_external.sh`** clones one at its pin and proves the checkout is it;
-  **`pins.ps1`** (dot-sourced by `run.ps1` and `Tools/deploy.ps1`) says whether a local checkout is
-  at its pin.
+  **`pins.ps1`** (dot-sourced by `run.ps1` and `Tools/deploy.ps1`; Buffy's, copied whole, #88) says
+  whether a local checkout is at its pin. A plain copy without `.git` (the cached pins included)
+  reports its MINOR, matched against a `tag: rN` pin; a `.git` git can't read is never at the pin.
 
 ## Test files
 

@@ -8,28 +8,42 @@
 
     Magely embeds two libraries side by side, which a release gets from
     .pkgmeta externals:
-      - LibGlass-1.0, the glass material. Deployed by the LibGlass checkout's
-        own Tools\deploy.ps1 ($env:LIBGLASS or -LibGlass, else ..\LibGlass),
-        which checks the checkout is complete and prints its commit. It runs
-        FIRST: a refusal there leaves the deployed Magely untouched.
-      - LibGroupBuffs-1.0, copied from the checkout next to this repository
-        (../LibGroupBuffs, or -Library) into Magely\Libs\LibGroupBuffs-1.0,
-        exactly the files its XML lists. Nothing is written until every one
-        of them has been found, and every texture it draws is in LibGlass.
-    A checkout that is not at its .pkgmeta pin is a warning, not a refusal:
-    trying a library change in game before the pin moves is legitimate.
+      - LibGlass-1.0, the glass material. Deployed by the library's own
+        Tools\deploy.ps1, which checks the copy is complete and prints its
+        commit. It runs FIRST: a refusal there leaves the deployed Magely
+        untouched.
+      - LibGroupBuffs-1.0, copied into Magely\Libs\LibGroupBuffs-1.0, exactly
+        the files its XML lists. Nothing is written until every one of them
+        has been found, and every texture it draws is in LibGlass.
+
+    By default both are the .pkgmeta pins, what a release ships (#89): the
+    shared Use-LibAt.ps1 -Pin -KeepSet makes clean cached copies at the pins
+    (References\Tools; wow-dev-tools#79, #131) and prints each one's commit;
+    with -PassThru it returns the paths and sets nothing in the session. A
+    variable already set wins ($env:LIBGLASS, $env:LIBGROUPBUFFS), so
+    Use-LibAt.ps1 -Lib LibGlass -PR <n> -Deploy deploys that pull request, and
+    -Library / -LibGlass win over everything. If a pin can't be resolved (no
+    network for a pin not cached yet, an external missing from .pkgmeta),
+    nothing is deployed. -SiblingLibs skips the pins, to try local library
+    work: each library is then its variable, else the checkout next to this
+    repository (..\LibGlass, ..\LibGroupBuffs), as it is. A copy that is not at
+    its .pkgmeta pin is a warning, not a refusal.
 
     Usage:
-        pwsh Tools/deploy.ps1
+        pwsh Tools/deploy.ps1                # Magely, its libraries at the pins
         pwsh Tools/deploy.ps1 -AddOnsPath "D:\...\_forever_\Interface\AddOns"
+        pwsh Tools/deploy.ps1 -SiblingLibs   # ...with ..\LibGlass and ..\LibGroupBuffs as they are
         pwsh Tools/deploy.ps1 -Library "D:\src\LibGroupBuffs" -LibGlass "D:\src\LibGlass"
         pwsh Tools/deploy.ps1 -Probe         # addon + ForeverProbe + MagelyProbe
         pwsh Tools/deploy.ps1 -ProbeOnly     # just ForeverProbe + MagelyProbe
 
     MagelyProbe is a ForeverProbe module (## Dependencies: ForeverProbe), so
-    -Probe and -ProbeOnly deploy the ForeverProbe checkout first
-    ($env:FOREVERPROBE, else ..\ForeverProbe) by its own Tools\deploy.ps1, and
-    stop if it refuses.
+    -Probe and -ProbeOnly hand it to the ForeverProbe checkout's own
+    Tools\deploy.ps1 -Module ($env:FOREVERPROBE, else ..\ForeverProbe; #87). It
+    deploys the host first, refuses a module that doesn't depend on it, lists
+    a missing file or fails luac -p (copying nothing then, the host included),
+    stamps the copy's TOC with the commit, lints the module's globals, and
+    removes files the module no longer lists.
 #>
 
 param(
@@ -38,7 +52,8 @@ param(
     [string]$LibGlass = "",
     [string]$Lua = "C:\Program Files (x86)\Lua\5.1\lua.exe",
     [switch]$Probe,
-    [switch]$ProbeOnly
+    [switch]$ProbeOnly,
+    [switch]$SiblingLibs
 )
 
 $ErrorActionPreference = "Stop"
@@ -104,21 +119,70 @@ function Test-Pin {
     return $s
 }
 
+# Where each library comes from: -Library / -LibGlass, else the .pkgmeta pin
+# (a variable already set is kept), else with -SiblingLibs the variable or the
+# sibling checkout. Use-LibAt.ps1 -PassThru returns the paths and sets nothing,
+# so the caller's session is untouched. Each library must come back from it:
+# one that doesn't (an external missing from .pkgmeta, a pin with no network)
+# stops the deploy before anything is copied, never a silent fall back to the
+# siblings. Only -SiblingLibs reads the sibling checkouts.
+function Resolve-Libraries {
+    $sibling = { param($Var, $Folder)
+        $v = [Environment]::GetEnvironmentVariable($Var)
+        if ($v) { $v } else { Join-Path (Split-Path -Parent $RepoRoot) $Folder }
+    }
+    if ($LibGlass -and $Library) { return @{ LIBGLASS = $LibGlass; LIBGROUPBUFFS = $Library } }
+    if ($SiblingLibs) {
+        $libs = @{ LIBGLASS = (& $sibling "LIBGLASS" "LibGlass"); LIBGROUPBUFFS = (& $sibling "LIBGROUPBUFFS" "LibGroupBuffs") }
+    } else {
+        $useLibAt = "C:\Projects\WoW\References\Tools\Use-LibAt.ps1"
+        Write-Host "Libraries at their .pkgmeta pins (-SiblingLibs for the sibling checkouts):" -ForegroundColor Cyan
+        $libs = $null
+        # A lone -Library or -LibGlass goes in as its variable, which -KeepSet
+        # keeps unresolved: only the other library's pin is fetched, so a deploy
+        # with one explicit path never fails on that library's pin (Codex on
+        # #97). The caller's variables are put back afterwards.
+        $explicit = @{ LIBGLASS = $LibGlass; LIBGROUPBUFFS = $Library }
+        $saved = @{}
+        foreach ($k in $explicit.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
+        try {
+            foreach ($k in $explicit.Keys) {
+                if ($explicit[$k]) { [Environment]::SetEnvironmentVariable($k, $explicit[$k]) }
+            }
+            $global:LASTEXITCODE = 0
+            $libs = & $useLibAt -Repo $RepoRoot -Pin -KeepSet -PassThru |
+                Where-Object { $_ -is [Collections.IDictionary] } | Select-Object -Last 1
+            if ($LASTEXITCODE -ne 0) { $libs = $null }
+        } catch {
+            Write-Host $_.Exception.Message -ForegroundColor Red
+        } finally {
+            foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
+        }
+        $missing = @("LIBGLASS", "LIBGROUPBUFFS") | Where-Object { -not ($libs -and $libs[$_]) }
+        if ($missing) {
+            throw ("the libraries' pins could not be resolved by $useLibAt (no $($missing -join ', ')); " +
+                "nothing was deployed (-SiblingLibs deploys the sibling checkouts)")
+        }
+    }
+    return @{
+        LIBGLASS      = if ($LibGlass) { $LibGlass } else { $libs["LIBGLASS"] }
+        LIBGROUPBUFFS = if ($Library) { $Library } else { $libs["LIBGROUPBUFFS"] }
+    }
+}
+
 function Deploy-Magely {
     $dest = Join-Path $AddOnsPath "Magely"
 
     # Preflight: find the whole library before touching the AddOns folder, so a
     # missing checkout cannot leave half a deploy behind.
-    $glassRoot = $LibGlass
-    if (-not $glassRoot) { $glassRoot = $env:LIBGLASS }
-    if (-not $glassRoot) { $glassRoot = Join-Path (Split-Path -Parent $RepoRoot) "LibGlass" }
+    $roots = Resolve-Libraries
+    $glassRoot = $roots["LIBGLASS"]
     if (-not (Test-Path -LiteralPath (Join-Path $glassRoot "Tools\deploy.ps1"))) {
-        throw ("LibGlass checkout not found at $glassRoot. Clone https://github.com/Spotnick2/LibGlass " +
-            "next to this repository, or set `$env:LIBGLASS / pass -LibGlass.")
+        throw ("LibGlass not found at $glassRoot. Clone https://github.com/Spotnick2/LibGlass " +
+            "next to this repository for -SiblingLibs, or set `$env:LIBGLASS / pass -LibGlass.")
     }
     $glassRoot = (Resolve-Path $glassRoot).Path
-    $libRoot = $Library
-    if (-not $libRoot) { $libRoot = Join-Path (Split-Path -Parent $RepoRoot) "LibGroupBuffs" }
+    $libRoot = $roots["LIBGROUPBUFFS"]
     $libFiles = Get-LibraryFiles -Root $libRoot -GlassRoot $glassRoot
     $libRoot = (Resolve-Path $libRoot).Path
     $null = Test-Pin -Name "LibGlass" -Path "Libs/LibGlass-1.0" -Root $glassRoot
@@ -171,22 +235,23 @@ function Deploy-Probe {
         Write-Host "No Tools\MagelyProbe - skipping" -ForegroundColor DarkYellow
         return
     }
-    # The host first: MagelyProbe has ## Dependencies: ForeverProbe, so without
-    # it the client would leave the probe disabled.
-    if (-not (Test-Path -LiteralPath (Join-Path $ForeverProbe "Tools\deploy.ps1"))) {
+    # MagelyProbe has ## Dependencies: ForeverProbe, so the host's own deploy
+    # does both (-Module, ForeverProbe#47; #87): the host first, then the
+    # module, checked, linted and stamped. A refused module is copied nowhere.
+    $hostDeploy = Join-Path $ForeverProbe "Tools\deploy.ps1"
+    if (-not (Test-Path -LiteralPath $hostDeploy)) {
         Write-Error "ForeverProbe checkout not found at $ForeverProbe (clone github.com/Spotnick2/ForeverProbe there, or set `$env:FOREVERPROBE)"
         exit 1
     }
-    & pwsh -NoProfile -File (Join-Path $ForeverProbe "Tools\deploy.ps1") -AddOnsPath $AddOnsPath
-    if ($LASTEXITCODE -ne 0) { Write-Error "ForeverProbe deploy refused; MagelyProbe was not touched"; exit 1 }
-
-    $dest = Join-Path $AddOnsPath "MagelyProbe"
-    Write-Host "Deploying MagelyProbe -> $dest" -ForegroundColor Cyan
-    if (-not (Test-Path $dest)) { New-Item -ItemType Directory -Path $dest | Out-Null }
-    Get-ChildItem -LiteralPath $src -File | ForEach-Object {
-        Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $dest $_.Name) -Force
-        Write-Host "  $($_.Name)"
+    # A checkout from before ForeverProbe#47 has no -Module: PowerShell would put
+    # the argument in $args, deploy only the host and exit 0 (GlassPanel#191's
+    # review).
+    if (-not (Get-Command -Name $hostDeploy).Parameters.ContainsKey("Module")) {
+        Write-Error "ForeverProbe at $ForeverProbe has no deploy.ps1 -Module (ForeverProbe#47): update that checkout"
+        exit 1
     }
+    & pwsh -NoProfile -File $hostDeploy -AddOnsPath $AddOnsPath -Lua $Lua -Module $src
+    if ($LASTEXITCODE -ne 0) { Write-Error "probe deploy refused (MagelyProbe)"; exit 1 }
 }
 
 if (-not $ProbeOnly) { Deploy-Magely }
