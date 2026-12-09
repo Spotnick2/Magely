@@ -1,5 +1,14 @@
 # Magely Changelog
 
+## Unreleased
+
+### Fixed
+- An Amplify Magic or Dampen Magic cast on someone during a fight now brings the window back when
+  the fight ends, if it closed itself for want of rows (Arcane Intellect untracked, the other
+  buffs set to show when detected). Before, a buff that landed in combat was missed until something
+  else made the window check again, such as another buff change. A window you closed yourself stays closed, and nothing changes
+  during the fight. Checked in offline tests; not yet checked in game.
+
 ## v1.1.2 - 2026-11-25
 
 ### Fixed

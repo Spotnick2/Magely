@@ -459,18 +459,83 @@ settle()
 H.check(not shown(), "an aura never reopens a window the player closed")
 H.eq(MagelyDB.visible, false, "and the close is still remembered")
 
--- Combat: the auras cannot be read to decide, and nothing is queued for
--- combat's end either.
+------------------------------------------------------------
+-- Combat: the auras cannot be read to decide, so an aura landing on a closed
+-- window is remembered and checked once when the fight ends (#91). The check
+-- is the same visibility rule as out of combat: a close still wins, an aura
+-- gone by then opens nothing, and a burst is one check.
+------------------------------------------------------------
+
+local function fightEnds()
+    WoW.auraReadsThrow = false
+    WoW.inCombat = false
+    WoW.dispatch("PLAYER_REGEN_ENABLED")
+    settle()
+end
+
+-- Buffy's case (tests/test_detect_visibility.lua at b55379f): solo, Intellect
+-- and Dampen untracked, Amplify in detect mode, the aura added in combat
+-- while every aura read throws.
+setup(0)
+MagelyDB.showSolo = true
+MagelyDB.trackIntellect = false
+MagelyDB.trackDampen = false
+MagelyDB.amplifyMode = "detect"
+H.TeachSpells({ "INT_SINGLE", "AMPLIFY", "DAMPEN" })
+T.RefreshSpellData()
+WoW.dispatch("PLAYER_LOGIN")
+settle()
+H.check(not shown(), "hidden with only an undetected Amplify Magic")
+WoW.inCombat = true
+WoW.auraReadsThrow = true
+WoW.SetAura("player", "Amplify Magic", 600, 600)
+WoW.dispatch("UNIT_AURA", "player")
+settle()
+H.check(not shown(), "stays hidden while combat blocks aura reads")
+fightEnds()
+H.check(shown(), "reopens for an aura added during combat, when the fight ends")
+H.check(rowOf("amplify") ~= nil, "with the Amplify Magic row")
+H.eq(#WoW.combatWrites, 0, "detect visibility causes no secure writes in combat")
+
+-- An aura that is gone by the end of the fight opens nothing: the check
+-- reads the auras as they are then, not as they were.
 detectOnly()
 WoW.inCombat = true
 WoW.SetAura("party1", "Amplify Magic", 600, 400)
 WoW.dispatch("UNIT_AURA", "party1", { addedAuras = { { name = "Amplify Magic" } } })
 settle()
-H.check(not shown(), "an aura event in combat opens nothing")
-WoW.inCombat = false
-WoW.dispatch("PLAYER_REGEN_ENABLED")
+H.check(not shown(), "an aura event in combat opens nothing during the fight")
+WoW.ClearAuras("party1")
+WoW.dispatch("UNIT_AURA", "party1", { removedAuraInstanceIDs = { 1 } })
+fightEnds()
+H.check(not shown(), "an aura gone by combat's end leaves the window closed")
+H.eq(MagelyDB.visible, true, "which is still not a close")
+H.eq(#WoW.combatWrites, 0, "and nothing secure was written in combat")
+
+-- A close the player made before the fight still wins at its end.
+detectOnly()
+SlashCmdList["MAGELY"]("show")
 settle()
-H.check(not shown(), "and leaves nothing queued for combat's end")
+T.CloseUI(true)
+WoW.inCombat = true
+WoW.SetAura("party1", "Amplify Magic", 600, 400)
+WoW.dispatch("UNIT_AURA", "party1", { addedAuras = { { name = "Amplify Magic" } } })
+fightEnds()
+H.check(not shown(), "the check at combat's end never reopens a window the player closed")
+H.eq(MagelyDB.visible, false, "and the close is still remembered")
+H.eq(#WoW.combatWrites, 0, "nothing secure was written in combat")
+
+-- An aura event that is not one of Magely's leaves nothing to check. Amplify
+-- is already on party1, unannounced, so a check at combat's end would open
+-- the window: it staying closed is what shows none ran.
+detectOnly()
+WoW.SetAura("party1", "Amplify Magic", 600, 400)
+WoW.inCombat = true
+WoW.SetAura("party1", "Power Word: Fortitude", 1800, 1800)
+WoW.dispatch("UNIT_AURA", "party1", { addedAuras = { { name = "Power Word: Fortitude" } } })
+fightEnds()
+H.check(not shown(), "an irrelevant aura in combat queues no check for its end")
+H.eq(#WoW.combatWrites, 0, "nothing secure was written in combat")
 
 -- One check per burst: a raid's UNIT_AURA storm while the window is closed
 -- must not queue a full rebuild per event. The costly case is the one where
@@ -502,6 +567,21 @@ end
 settle()
 H.check(shown(), "a burst that does find a row opens the window")
 H.eq(updates, 1, "with one rebuild, not one per event")
+
+-- The same burst in combat is one check at the fight's end, not one per event.
+detectOnly()
+WoW.inCombat = true
+WoW.SetAura("party1", "Dampen Magic", 600, 400)
+for _ = 1, 25 do
+    WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+end
+settle()
+H.check(not shown(), "a burst in combat opens nothing during the fight")
+countUpdates()
+fightEnds()
+H.check(shown(), "and its one check at combat's end finds the row")
+H.eq(updates, 1, "with one rebuild for the 25 events")
+H.eq(#WoW.combatWrites, 0, "nothing secure was written in combat")
 ui.Update = nil   -- back to the shared method
 
 H.done("test_visibility")
