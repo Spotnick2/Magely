@@ -54,10 +54,12 @@ built; for what a Mage does, see the next section, which comes first.
   migrations, the options panel, its reporter's text.
 
 From now on, Mage and host behaviour start in Buffy. **A fix found in Magely is filed on Buffy, or
-made there first**, then reaches Magely. #91 went the other way round (Buffy's fix copied here),
-and that's what this rule ends. Magely will hold a byte-for-byte copy of Buffy's `Family/` files at
-a pinned Buffy commit (#92, after Wildly's pilot). Until #92 lands, `Magely.lua` and
-`MagelyConfig.lua` still hold their own copy: change it only to match Buffy, never ahead of it.
+made there first**, then reaches Magely. Magely will hold a byte-for-byte copy of Buffy's
+`Family/` files at a pinned Buffy commit (#92, after Wildly's pilot). Until #92 lands,
+`Magely.lua` and `MagelyConfig.lua` still hold their own copy: change it only to match Buffy, never
+ahead of it, and bring a Buffy fix here by copying it, as #93 did for #91. #91 shows what the
+pinned copy is for: Buffy had that fix since 8e25929, and it reached Magely only when the family
+audit (Buffy#84) found it missing.
 
 There is no build system, compiler or package manager. CurseForge's packager handles releases.
 
