@@ -578,7 +578,9 @@ history), and send the whole `CHANGELOG.md` to GitHub and Wago. `package-check.y
   `tests/release_files.sh` (the tag's notes and `release.json`, read from the packaged TOC). It
   keeps the zip and those two files as artifacts, and has read-only permissions. A manual run
   (below) skips the kit, the syntax check and the unit tests: the tag's push run already ran them,
-  and a tag that predates one would stop before packaging.
+  and a tag that predates one would stop before packaging. So it first requires that push run's
+  `check` job to have passed (`actions: read`); a tag with no push run left (past GitHub's run
+  retention) can't be retried, and needs a new tag.
 - **`release`**, on a tag once `check` passed: a GitHub Release with **that** zip, `release.json`
   (so addon managers such as WowUp pick the Forever zip) and the tag's section as the notes.
   Alpha/beta tags are pre-releases. It's the only job with `contents: write`.
