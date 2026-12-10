@@ -25,7 +25,8 @@
   encounter) and Hyjal Summit (Kathris the Haunted, Anara Chillwind, Nythus, Ancient of Decay,
   Bandalar), and Amplify Magic for neither. Their tooltips name the encounters. A choice you
   already have saved is kept, so this changes only a character setting Magely up for the first
-  time (#106).
+  time: a character that used an earlier version keeps both raids unticked until you tick them in
+  the options' Instances tab (#106).
 
 ## v1.1.2 - 2026-11-25
 
