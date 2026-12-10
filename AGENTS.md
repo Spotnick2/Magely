@@ -574,9 +574,11 @@ run, not just CurseForge. The shared guide is `C:\Projects\WoW\References\Docs\R
 would publish a second time alongside the webhook (see Priestly's `AGENTS.md`, Packaging, for the
 history), and send the whole `CHANGELOG.md` to GitHub and Wago. `package-check.yml` has three jobs:
 - **`check`**, on every pull request, push to `main` and tag: the syntax check, the unit tests, the
-  `-d` dry-run package, the zip's exact contents, and `tests/release_files.sh` (the tag's notes and
-  `release.json`, read from the packaged TOC). It keeps the zip and those two files as artifacts,
-  and has read-only permissions.
+  `-d` dry-run package, the zip checked by `tests/check_package.py` (step 3 below), and
+  `tests/release_files.sh` (the tag's notes and `release.json`, read from the packaged TOC). It
+  keeps the zip and those two files as artifacts, and has read-only permissions. A manual run
+  (below) skips the kit, the syntax check and the unit tests: the tag's push run already ran them,
+  and a tag that predates one would stop before packaging.
 - **`release`**, on a tag once `check` passed: a GitHub Release with **that** zip, `release.json`
   (so addon managers such as WowUp pick the Forever zip) and the tag's section as the notes.
   Alpha/beta tags are pre-releases. It's the only job with `contents: write`.
@@ -602,18 +604,20 @@ release's title is the packaged TOC's Title, colour codes stripped: "Magely Fore
    nothing it no longer does. Say in the PR whether `README.curseforge.md` changed: the owner pastes
    it into CurseForge and Wago after the release (RELEASING.md §3, §4; #63).
 2. The release type comes from the **tag name**: `alpha` → Alpha, `beta` → Beta, else Release.
-3. **Check the published zip carries both libraries, and nothing else.** CI proves the BigWigs
-   packager embeds them, but releases are built by CurseForge's own packager from the tag webhook,
-   which CI cannot run, and **the two do not behave the same**. Download the published file and,
-   with `<p>` = `<unzipped>/Magely/Libs`, check each folder:
-   - `lua tests/libfiles.lua <p>/LibGroupBuffs-1.0 ship <p>/LibGlass-1.0`, then count the files in
-     `LibGroupBuffs-1.0/`: **four** (the XML, `LibStub/LibStub.lua`, `LibGroupBuffs.lua`,
-     `LICENSE`). There is no `Media/` any more.
-   - `lua tests/libfiles.lua --glass <p>/LibGlass-1.0 ship`, then count the files in
-     `LibGlass-1.0/`: **thirty-eight** at r13 (the XML, the two files it loads, `LICENSE`, 34
-     textures; r5 to r11 had 27, so 31 files). The count moves with the pin.
-   - Both libraries equal to their pins, and the released `MagelyConfig.lua` must still say
-     `"@" .. "project-version@"` (#32).
+3. **Check the published zip is the addon at the tag and its pinned libraries, and nothing else.**
+   CI checks the BigWigs packager's zip, but releases are built by CurseForge's own packager from
+   the tag webhook, which CI cannot run, and **the two do not behave the same**. Download the
+   published file and run the same validator CI runs (Buffy #88), from `main`, with both libraries
+   at the **tag's** pins:
+   ```
+   pwsh C:\Projects\WoW\References\Tools\Use-LibAt.ps1 -Repo . -Pin -Run "python tests/check_package.py <zip> --ref <tag> --version <tag> --extras tests/package.txt --lua '<lua 5.1>'"
+   ```
+   (`-Pin` reads the working tree's `.pkgmeta`, so run it from the tag's prep, or give each library
+   `-Lib X -Ref <the tag's pin>`.) It checks the exact file set (the TOC, its Lua files, each
+   library's XML, the files it loads and `LICENSE`, LibGlass's textures), the TOC equal to the
+   source with only the version filled in, the addon's files equal to the tag's (so the released
+   `MagelyConfig.lua` still says `"@" .. "project-version@"`, #32), and each library equal to its
+   pin.
 
    **CurseForge does not apply an external's own `.pkgmeta`.** Measured on Priestly's v2.0.6
    download: the library's `tests/`, `AGENTS.md`, `CLAUDE.md` and `README.md` all shipped. The
