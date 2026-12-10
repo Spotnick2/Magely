@@ -1,0 +1,2 @@
+# Files Magely ships that Magely.toc does not load (tests/check_package.py, Buffy #88).
+# None: .pkgmeta ignores LICENSE, the docs and tests. One path per line.

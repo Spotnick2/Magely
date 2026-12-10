@@ -71,6 +71,11 @@ exactly that, and fetches the kit at its pin with `tests/fetch_kit.sh`.
   **`pins.ps1`** (dot-sourced by `run.ps1` and `Tools/deploy.ps1`; Buffy's, copied whole, #88) says
   whether a local checkout is at its pin. A plain copy without `.git` (the cached pins included)
   reports its MINOR, matched against a `tag: rN` pin; a `.git` git can't read is never at the pin.
+- **`check_package.py`** (Buffy's, copied unchanged, Buffy #88) — is a package (a ZIP or a folder)
+  exactly the addon at a commit and its pinned libraries: the exact file set, the TOC with only its
+  version filled in, the addon's files equal to the git blobs, the libraries equal to checkouts at
+  the pins. CI runs it on the BigWigs zip; a release runs it on CurseForge's file (AGENTS.md,
+  Releasing). **`package.txt`** lists the files Magely ships that its TOC doesn't load: none.
 
 ## Test files
 
