@@ -392,7 +392,7 @@ that is what announced a fix on every relog (LibGroupBuffs #27).
 Current `MagelyDB` keys: `trackIntellect`, `trackAmplify`, `trackDampen`, `amplifyMode`,
 `dampenMode`, `showSolo`, `trackPets`, `frameAlpha`, `popoverSide`, `lockFrame`, `showClickHints`
 (all in `DEFAULTS`), `amplifyInstances` / `dampenInstances` (backfilled, never pruned),
-`learnedDurations` (keyed by **spell name**, reset when the client build changes), `visible` and
+`learnedDurations` (keyed by **spell name**, stamped with the client's **Interface** and reset only when that changes; a v1.1.2 table keyed by build is relearned once), `visible` and
 `pos` (the window's own state, never defaulted), and `svLoadCheck` (never in `DEFAULTS`). **`svLoadCheck`
   must never be in `DEFAULTS`**: it detects Blizzard's fix by being written every session and never
   defaulted.

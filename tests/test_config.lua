@@ -318,7 +318,7 @@ H.eq(Magely_ShouldShowBuff("intellect", groups, ord), true, "while Intellect sti
 Magely.auraNames = nil
 
 ------------------------------------------------------------
--- Duration store is per client build, keyed by spell name
+-- Duration store is per client Interface, keyed by spell name
 ------------------------------------------------------------
 
 WoW.reset()
@@ -339,11 +339,19 @@ H.eq(Magely_GetLearnedDuration("Arcane Intellect"), 900, "...without overwriting
 H.check(pcall(Magely_LearnDuration, nil, 600), "a nil spell name is ignored rather than erroring")
 H.eq(Magely_GetLearnedDuration(nil), nil, "and reads as nothing")
 
+-- Keyed by the Interface, not the build (Buffy's step 2 on #92): a build
+-- ships twice a week, and durations don't change with it.
 WoW.build = "70000"
 Magely_EnsureDefaults()       -- a build change means a restart means a login
-H.check(Magely_GetLearnedDuration("Arcane Intellect") == nil, "a new build resets the table")
+H.eq(Magely_GetLearnedDuration("Arcane Intellect"), 900, "a new build keeps what was learned")
+local realGetBuildInfo = GetBuildInfo
+GetBuildInfo = function() return "1.60.2", "71500", "Jan  1 2027", 16002 end
+Magely_EnsureDefaults()       -- so does an Interface bump
+H.check(Magely_GetLearnedDuration("Arcane Intellect") == nil, "a new Interface resets the table")
 Magely_LearnDuration("Arcane Intellect", 1200)
 H.eq(Magely_GetLearnedDuration("Arcane Intellect"), 1200, "and starts learning again")
+GetBuildInfo = realGetBuildInfo
+Magely_EnsureDefaults()
 
 ------------------------------------------------------------
 -- The window's settings
