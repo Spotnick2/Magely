@@ -614,8 +614,8 @@ release's title is the packaged TOC's Title, colour codes stripped: "Magely Fore
    ```
    pwsh C:\Projects\WoW\References\Tools\Use-LibAt.ps1 -Repo . -Pin -Run "python tests/check_package.py <zip> --ref <tag> --version <tag> --extras tests/package.txt --lua '<lua 5.1>'"
    ```
-   (`-Pin` reads the working tree's `.pkgmeta`, so run it from the tag's prep, or give each library
-   `-Lib X -Ref <the tag's pin>`.) It checks the exact file set (the TOC, its Lua files, each
+   (`-Pin` reads `main`'s `.pkgmeta`: when `git diff <tag> main -- .pkgmeta` isn't empty, give
+   each library `-Lib X -Ref <the tag's pin>` instead; RELEASING.md §4 has the recipe.) It checks the exact file set (the TOC, its Lua files, each
    library's XML, the files it loads and `LICENSE`, LibGlass's textures), the TOC equal to the
    source with only the version filled in, the addon's files equal to the tag's (so the released
    `MagelyConfig.lua` still says `"@" .. "project-version@"`, #32), and each library equal to its
