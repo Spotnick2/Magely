@@ -1,18 +1,22 @@
-# Magely Forever
+# Magely Forever — mage buffs, one click away
 
 ![Magely's buff window in a group: one row per buff, each bar showing who needs it](https://media.forgecdn.net/attachments/1684/754/magely-01-png.png)
 
 *Earlier-build screenshot. The cooldown-request pane shown here is not in the current Forever version.*
 
-**The buff manager for mages on World of Warcraft: Forever**, inspired by PallyPower. Arcane
-Intellect, Arcane Brilliance, Amplify Magic and Dampen Magic for your party or raid, rebuffed with
-a click.
+**A PallyPower-style buff manager for mages on World of Warcraft: Forever.** Magely tracks Arcane
+Intellect, Arcane Brilliance, Amplify Magic and Dampen Magic for your party or raid, and rebuffs
+with a click.
 
-> **[Buffy](https://www.curseforge.com/projects/1760483) is the new consolidated version.** It combines Magely, Priestly and Wildly in one addon on the same engine, and picks Mage, Priest or Druid buffs for the character you log in. It starts with fresh settings rather than importing Magely's, so disable Magely while you use it, or you get two buff windows.
+> **[Buffy](https://www.curseforge.com/projects/1760483) is the new consolidated version.** It
+> combines Magely, Priestly and Wildly in one addon on the same engine, and picks Mage, Priest or
+> Druid buffs for the character you log in. It starts with fresh settings rather than importing
+> Magely's, so disable Magely while you use it, or you get two buff windows.
 
 ## Who needs a buff, at a glance
 
-Each buff has a row for every group. The bar shows who is missing it and the lowest time left.
+Each buff has a row for every group, coloured by how many are missing it: green when everyone has
+it, yellow when some don't, red when nobody does. The bar shows the lowest time left.
 Hover over a row to see every member, whether they're in range, and who each click will buff.
 
 When Forever hides aura data in a fight, Magely keeps counting down from its last reading, and
