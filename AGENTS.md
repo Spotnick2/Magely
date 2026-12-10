@@ -319,7 +319,7 @@ It exposes, for `Magely.lua`: `Magely_EnsureDefaults`, `Magely_ShowSolo`, `Magel
 `Magely_FrameLocked`, `Magely_ShowClickHints`, `Magely_PopoverSide`, `Magely_LearnDuration` /
 `Magely_GetLearnedDuration`, `Magely_OpenConfig`, the write paths `Magely_SetConfig(key, value)`
 and `Magely_SetInstance(which, name, tracked)`, their hook `Magely_OnConfigChanged(key)` (empty
-today), and `Magely_HandleEnteringWorld` / `Magely_CheckClientBuild`. It calls, guarded, the hooks
+today), and `Magely_HandleEnteringWorld` (`Magely_CheckClientBuild` went with the build notice, #94). It calls, guarded, the hooks
 `Magely.lua` defines: `Magely_ForceRebuild`, `Magely_OnSoloToggle`, `Magely_ApplyAlpha`.
 
 ### Amplify and Dampen
