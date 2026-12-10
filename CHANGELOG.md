@@ -1,6 +1,6 @@
 # Magely Changelog
 
-## Unreleased
+## v1.2.0 - 2026-12-10
 
 ### Fixed
 - An Amplify Magic or Dampen Magic cast on someone during a fight now brings the window back when
