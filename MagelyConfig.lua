@@ -146,16 +146,17 @@ end
 -- unrecognised-instance report asks players to fill that in.
 local INSTANCE_DB = {
     -- ── Raids, by size ───────────────────────────────────────────────
-    -- Forever's two raids: Dampen from the damage players took in two full
-    -- clears on Warcraft Logs (#106; Buffy's docs/RAID-DAMAGE.md, Buffy #110).
+    -- Forever's two raids: Dampen from the damage players took over three raid
+    -- nights on Warcraft Logs, one in The Barrow Deeps and two in Hyjal Summit
+    -- (#106; Buffy's docs/RAID-DAMAGE.md, Buffy #110).
     { "The Barrow Deeps", "Raids", false, true,
       "10 player. NEW in Forever. Heavy magic damage on every encounter: Frost (Well of Sorrow, "
       .. "Chillhowl), Nature (Khalith the Dreadspinner), Arcane (Amethrax). Dampen helps." },
     { "Hyjal Summit",     "Raids", false, true,
       "20 player. NEW in Forever. Heavy magic damage on most encounters: Shadow (Kathris the "
-      .. "Haunted), Arcane and Shadow (Anara Chillwind), Nature (Nythus the Dreambound, Ancient of Decay, "
-      .. "Bandalar). Council of Thorns is mostly physical. Dampen helps. Note this is Forever's own raid, "
-      .. "not the TBC one of the same name." },
+      .. "Haunted), Arcane and Shadow (Anara Chillwind), Nature (The Wild King, Nythus the Dreambound, "
+      .. "Ancient of Decay, Bandalar). Council of Thorns is mostly physical. Dampen helps. Note this is "
+      .. "Forever's own raid, not the TBC one of the same name." },
     { "Onyxia's Lair",    "Raids", false, true,
       "40 player. Breath and Fireball: heavy Fire damage, so Dampen is commonly preferred." },
 

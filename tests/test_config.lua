@@ -151,7 +151,8 @@ H.eq(MagelyDB.amplifyInstances["Ruins of Lordaeron"], false,
 -- both Forever raids, Amplify for neither, and the tooltips name encounters.
 local byName = {}
 for _, entry in ipairs(TC.INSTANCE_DB) do byName[entry[1]] = entry end
-for _, raid in ipairs({ { "The Barrow Deeps", "Amethrax" }, { "Hyjal Summit", "Kathris the Haunted" } }) do
+for _, raid in ipairs({ { "The Barrow Deeps", "Amethrax" }, { "Hyjal Summit", "Kathris the Haunted" },
+                         { "Hyjal Summit", "The Wild King" } }) do
     H.eq(MagelyDB.dampenInstances[raid[1]], true, raid[1] .. ": Dampen pre-ticked")
     H.eq(MagelyDB.amplifyInstances[raid[1]], false, raid[1] .. ": Amplify not pre-ticked")
     H.check(byName[raid[1]][5]:find(raid[2], 1, true), raid[1] .. "'s tooltip names " .. raid[2])

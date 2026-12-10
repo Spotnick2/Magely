@@ -20,10 +20,11 @@
 - Buff durations Magely learns from live auras are now kept when the game updates, and relearned
   only when its Interface version changes. Before, every game update (often twice a week) threw
   them away until the next cast. Your current ones are relearned once after this update.
-- New defaults for the two Forever raids, from the damage players took in two full clears of
-  each: Dampen Magic is now pre-ticked for The Barrow Deeps (Frost, Nature and Arcane on every
-  encounter) and Hyjal Summit (Kathris the Haunted, Anara Chillwind, Nythus, Ancient of Decay,
-  Bandalar), and Amplify Magic for neither. Their tooltips name the encounters. A choice you
+- New defaults for the two Forever raids, from the damage players took over three raid nights
+  logged on Warcraft Logs (one in The Barrow Deeps, two in Hyjal Summit; The Wild King was
+  attempted, not killed): Dampen Magic is now pre-ticked for The Barrow Deeps (Frost, Nature and
+  Arcane on every encounter) and Hyjal Summit (Kathris the Haunted, Anara Chillwind, The Wild King,
+  Nythus, Ancient of Decay, Bandalar), and Amplify Magic for neither. Their tooltips name the encounters. A choice you
   already have saved is kept, so this changes only a character setting Magely up for the first
   time: a character that used an earlier version keeps both raids unticked until you tick them in
   the options' Instances tab (#106).
