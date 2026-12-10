@@ -1,6 +1,6 @@
 ------------------------------------------------------------
--- test_config_seam.lua - one write path for MagelyDB, and the two checks
--- that watch for the client being fixed or updated.
+-- test_config_seam.lua - one write path for MagelyDB, the check that watches
+-- for the client being fixed, and no notice about the client's build (#94).
 --
 -- Nothing an addon wrote survived a real restart through build 69977; 70009
 -- fixed it. Every settings change still goes through Magely_SetConfig, so a
@@ -13,10 +13,9 @@ dofile("tests/wow_stubs.lua")
 local H = dofile("tests/harness.lua")
 local _, TC = H.loadAddon()
 
--- The build notice speaks only in a development copy; a release keeps quiet.
--- The stub reports a release-shaped version, so the checks that want to hear
--- the notice run as `dev`, what Tools/deploy.ps1 writes, and the release case
--- is checked on its own at the end.
+-- Up to v1.1.2 a build notice spoke in a development copy only. There is none
+-- now, in any copy: the checks below run as `dev`, what Tools/deploy.ps1
+-- writes, and the last section also runs an unpackaged checkout and a release.
 local releaseMetadata = C_AddOns.GetAddOnMetadata
 local function runAsVersion(version)
     C_AddOns.GetAddOnMetadata = function(_, key)
@@ -26,16 +25,12 @@ local function runAsVersion(version)
 end
 runAsVersion("dev")
 
-local MEASURED = TC.MEASURED_ON_BUILD
 local BROKEN = "69977"   -- a test fixture: "a build older than the one running"
-local FIXED = "70123"    -- any build other than the two above
+local FIXED = "70123"    -- any build other than the one above
 
--- Pinned independently of the source: the checks below take their build from
--- it, so a stale constant would pass them all. 70959: the API dump compared
--- with 70338's and v1.1.0 running on 70959 (2026-11-18, #67). Bump it after
--- re-measuring, never to make a test pass.
-H.eq(MEASURED, "70959", "MEASURED_ON_BUILD is the build the notes were last checked on")
--- There is no second constant since LibGroupBuffs r14: the library decides
+-- No build constant (#94): no addon records the build it was checked on.
+H.eq(TC.MEASURED_ON_BUILD, nil, "Magely exports no MEASURED_ON_BUILD")
+-- There is no settings-check constant either since LibGroupBuffs r14: the library decides
 -- whether settings came back from the marker's own recorded build, so no host
 -- build number is left to go stale - or to be bumped into announcing a fix
 -- that never happened, which is what it used to do.
@@ -52,6 +47,8 @@ do
     H.check(not code:find("svBrokenOnBuild", 1, true) and not code:find("svBrokenSince", 1, true),
         "MagelyConfig.lua passes no svBrokenOnBuild / svBrokenSince to the library")
     H.check(not code:find("SV_BROKEN_ON_BUILD", 1, true), "and defines no SV_BROKEN_ON_BUILD")
+    H.check(not code:find("measuredOnBuild", 1, true) and not code:find("MEASURED_ON_BUILD", 1, true),
+        "nor measuredOnBuild / MEASURED_ON_BUILD, which LibGroupBuffs r40 retired")
 end
 
 ------------------------------------------------------------
@@ -197,7 +194,7 @@ end
 ------------------------------------------------------------
 
 WoW.reset()
-WoW.build = "70123"                 -- not the measured build: a Mage would be warned
+WoW.build = "70123"                 -- any build: no copy says anything about it (#94)
 WoW.SetUnit("player", { name = "Karuzo Elegia", class = "DRUID" })
 MagelyDB, MagelySVCheck = nil, nil
 local panelFrame = _G["MagelyOptionsPanel"]
@@ -220,8 +217,10 @@ WoW.dispatch("PLAYER_LOGIN")
 WoW.dispatch("PLAYER_ENTERING_WORLD", true, false)
 H.check(MagelyDB ~= nil, "a Mage gets the saved table")
 H.check(panelFrame._category ~= nil, "and the options page")
-H.check(table.concat(WoW.messages, " "):find("new client build", 1, true) ~= nil,
-    "and the build notice on a build Magely was not measured on")
+H.check(type(MagelyDB.svLoadCheck) == "table" and type(MagelySVCheck.svLoadCheck) == "table",
+    "and the load check ran, writing its marker in both scopes")
+H.check(not table.concat(WoW.messages, " "):find("build", 1, true),
+    "while nothing is said about the build: " .. table.concat(WoW.messages, " | "))
 
 ------------------------------------------------------------
 -- svLoadCheck: has Blizzard fixed it?
@@ -247,21 +246,10 @@ end
 freshSession(BROKEN)
 local before = #WoW.messages
 Magely_HandleEnteringWorld(true, false)
--- The load check's own silence. BROKEN and MEASURED differ now (69977 and
--- 70009), so on the broken build the OTHER detector - the new-build notice -
--- correctly speaks; it is tested below. That one known line is set aside, and
--- everything else must be silence: the load check may say NOTHING here, not
--- merely nothing containing one phrase.
-local function loadCheckSaid(from)
-    local rest = {}
-    for i = from + 1, #WoW.messages do
-        if not WoW.messages[i]:find("new client build", 1, true) then
-            rest[#rest + 1] = WoW.messages[i]
-        end
-    end
-    return table.concat(rest, " | ")
-end
-H.eq(loadCheckSaid(before), "", "no marker at login, nothing announced but the build notice")
+-- Silence: the load check may say NOTHING here, not merely nothing containing
+-- one phrase. Up to v1.1.2 a build notice spoke here and was set aside; there
+-- is none now (#94).
+H.eq(said(before), "", "no marker at login, nothing announced")
 H.check(type(MagelyDB.svLoadCheck) == "table", "the per-character marker is written")
 H.check(type(MagelySVCheck.svLoadCheck) == "table", "and the account-wide one")
 H.eq(MagelyDB.svLoadCheck.build, BROKEN, "with the build it was written on")
@@ -272,10 +260,10 @@ H.eq(MagelyDB.svLoadCheck.build, BROKEN, "with the build it was written on")
 -- Neither may announce.
 before = #WoW.messages
 Magely_HandleEnteringWorld(true, false)
-H.eq(loadCheckSaid(before), "",
+H.eq(said(before), "",
     "a marker from the running build is silent on a relog")
 Magely_HandleEnteringWorld(false, true)
-H.eq(loadCheckSaid(before), "", "and on a /reload")
+H.eq(said(before), "", "and on a /reload")
 
 -- A zone change is neither, and must not touch the marker.
 local marker = MagelyDB.svLoadCheck
@@ -346,61 +334,83 @@ WoW.dispatch("PLAYER_ENTERING_WORLD", true, false)
 H.check(type(MagelyDB.svLoadCheck) == "table", "PLAYER_ENTERING_WORLD drives the check")
 
 ------------------------------------------------------------
--- MEASURED_ON_BUILD: did the client update?
+-- No build notice (#94)
+--
+-- Blizzard ships a build twice a week or more, all on one Interface. A build
+-- with the same Interface is a diff checked centrally, an Interface bump is the
+-- full re-check, and what flags an addon out of date is the TOC's Interface.
+-- So nothing is said about the build at any login, in a development copy or a
+-- release, and nothing about it is saved. As Wildly#80 tests it.
 ------------------------------------------------------------
 
-freshSession(MEASURED)
-before = #WoW.messages
-Magely_HandleEnteringWorld(true, false)
-H.eq(said(before), "", "the measured build is silent")
+-- A session whose saved tables already exist, as a returning player's do: the
+-- marker written on this build, so the settings check has nothing to say
+-- either and any line would be about the build.
+local function quietSession(build)
+    freshSession(build)
+    Magely_HandleEnteringWorld(true, false)
+    return #WoW.messages
+end
 
+for _, version in ipairs({ "dev", "@project-version@", "release" }) do
+    if version == "release" then
+        C_AddOns.GetAddOnMetadata = releaseMetadata
+        H.check(Magely.API.AddonVersion("Magely") ~= "dev", "the stub reports a release version")
+    else
+        runAsVersion(version)
+    end
+    for _, build in ipairs({ "70959", FIXED, "71309" }) do
+        before = quietSession(build)
+        WoW.build = "71400"     -- the client patched since: a real login on a new build
+        Magely_HandleEnteringWorld(true, false)
+        Magely_HandleEnteringWorld(false, true)
+        WoW.dispatch("PLAYER_LOGIN")
+        -- The settings check may say its marker came back from the earlier
+        -- build: that line is the load check's, about a restart. Any other
+        -- line naming a build would be a build notice.
+        local other = {}
+        for i = before + 1, #WoW.messages do
+            if not WoW.messages[i]:find("came back", 1, true) then other[#other + 1] = WoW.messages[i] end
+        end
+        local text = table.concat(other, " | ")
+        H.check(not text:find("build", 1, true) and not text:find("71400", 1, true),
+            version .. " copy, " .. build .. " then 71400: no line about the build: " .. text)
+        H.eq(MagelySVCheck.seenBuild, nil, version .. " copy: no build is saved")
+    end
+end
+runAsVersion("dev")
+
+-- The build v1.1.2's development copy remembered (MagelySVCheck.seenBuild) is
+-- removed once, at the next login, and the removal goes through the hook like
+-- any other write. A table without it is left alone.
 freshSession(FIXED)
-before = #WoW.messages
-Magely_HandleEnteringWorld(false, true)
-H.check(not said(before):find("new client build", 1, true), "a /reload never shows the build warning")
-before = #WoW.messages
-WoW.dispatch("PLAYER_LOGIN")
-H.check(not said(before):find("new client build", 1, true),
-    "nor does PLAYER_LOGIN, which fires on /reload too")
-
-before = #WoW.messages
-Magely_HandleEnteringWorld(true, false)
-msg = said(before)
-H.check(msg:find(FIXED, 1, true) and msg:find(MEASURED, 1, true),
-    "a real login on a new build warns, naming both: " .. msg)
-H.check(msg:find("re-measure", 1, true) and msg:find("MEASURED_ON_BUILD", 1, true),
-    "worded for whoever re-measures, since only a development copy sees it: " .. msg)
-
--- Once per new build, not at every login: the announced build is remembered
--- account-wide, the next login on it keeps quiet, and the next build speaks
--- again. Bumping MEASURED_ON_BUILD after re-measuring silences it for good.
-H.eq(MagelySVCheck.seenBuild, FIXED, "the announced build is remembered")
-before = #WoW.messages
-Magely_HandleEnteringWorld(true, false)
-H.check(not said(before):find("new client build", 1, true),
-    "the next real login on that build keeps quiet")
-WoW.build = "70300"
-before = #WoW.messages
-Magely_HandleEnteringWorld(true, false)
-H.check(said(before):find("new client build", 1, true), "the next build speaks again")
-
--- An unpackaged checkout still carries the packager's token: also a
--- development copy.
-runAsVersion("@project-version@")
-freshSession(FIXED)
-before = #WoW.messages
-Magely_HandleEnteringWorld(true, false)
-H.check(said(before):find("new client build", 1, true), "an unpackaged checkout warns too")
-
--- A release keeps quiet on any build. What flags an addon out of date is the
--- TOC's Interface number; this notice is for whoever re-measures.
-C_AddOns.GetAddOnMetadata = releaseMetadata
-H.check(Magely.API.AddonVersion("Magely") ~= "dev", "the stub reports a release version")
-freshSession(FIXED)
-before = #WoW.messages
-Magely_HandleEnteringWorld(true, false)
-H.check(not said(before):find("new client build", 1, true),
-    "a release never shows the build notice: " .. said(before))
-H.eq(MagelySVCheck.seenBuild, nil, "and records nothing, so a later dev copy still hears it")
+MagelySVCheck = { seenBuild = "70959", svLoadCheck = { stamp = "then", build = FIXED } }
+local removed = {}
+Magely_OnConfigChanged = function(key) removed[#removed + 1] = key end
+Magely_EnsureDefaults()
+H.eq(MagelySVCheck.seenBuild, nil, "v1.1.2's seenBuild is removed")
+H.check(MagelySVCheck.svLoadCheck ~= nil, "and the load-check marker beside it is kept")
+local reported = false
+for _, key in ipairs(removed) do if key == "seenBuild" then reported = true end end
+H.check(reported, "the removal is reported through the hook")
+removed = {}
+Magely_EnsureDefaults()
+H.eq(#removed, 0, "and a second run has nothing to remove")
+MagelySVCheck = nil
+Magely_EnsureDefaults()
+H.eq(MagelySVCheck, nil, "a character with no account table doesn't get one for this")
+-- A holder that isn't a table (a corrupt or hand-edited file) is left as it
+-- is, and the login goes on: an error here would stop PLAYER_LOGIN before the
+-- options panel is registered (Codex on Wildly#80).
+for _, odd in ipairs({ true, "70959", 7 }) do
+    MagelySVCheck = odd
+    removed = {}
+    local ok, err = pcall(Magely_EnsureDefaults)
+    H.check(ok, "a " .. type(odd) .. " MagelySVCheck doesn't stop EnsureDefaults: " .. tostring(err))
+    H.eq(MagelySVCheck, odd, "and it is left as it is (" .. type(odd) .. ")")
+    H.eq(#removed, 0, "and nothing is reported (" .. type(odd) .. ")")
+end
+MagelySVCheck = nil
+Magely_OnConfigChanged = realHook
 
 H.done("test_config_seam")

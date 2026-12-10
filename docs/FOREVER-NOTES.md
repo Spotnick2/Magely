@@ -6,7 +6,7 @@ so a tester knows what to look at and nobody mistakes an assumption for a measur
 shipped before anyone on the port had a Mage; the first pass on one is recorded below.
 
 Client: WoW: Forever 1.60.1, builds 69913, 69977, 70009 (from 2026-09-25), 70205, 70338 and
-**70959**, built Nov 13 (`MEASURED_ON_BUILD` is 70959; see "Build 70959" below).
+**70959**, built Nov 13 (see "Build 70959" below). `MEASURED_ON_BUILD` was 70959 when Magely retired it (#94): the per-build sections below are dated findings, and only an Interface bump adds one now.
 
 ## Shared with Priestly — taken as measured
 

@@ -9,6 +9,13 @@
   else made the window check again, such as another buff change. A window you closed yourself stays closed, and nothing changes
   during the fight. Checked in offline tests; not yet checked in game.
 
+### Changed
+- Updated the embedded LibGroupBuffs to r42 (was r39). LibGlass is still r13. Nothing changes in
+  Magely's window: the library fixes are to a test preview Magely doesn't use.
+- A development copy no longer says "new client build" when the game updates, and Magely no longer
+  saves the last build it announced; an existing one is removed at your next login (#94). Players
+  never saw this message.
+
 ## v1.1.2 - 2026-11-25
 
 ### Fixed
