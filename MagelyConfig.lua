@@ -49,29 +49,22 @@ local DEFAULTS = {
 -- a migration, a validation pass, the client breaking it again - lands in one
 -- place instead of in each handler.
 --
--- The setter, the check that notices the fix and the check that notices a new
--- client build are shared by every addon on LibGroupBuffs-1.0 (Settings.lua).
--- Magely supplies what is its own: the saved tables, the builds it was
--- measured on, and how it speaks in chat.
+-- The setter and the check that notices the fix are shared by every addon on
+-- LibGroupBuffs-1.0 (its Settings). Magely supplies what is its own: the saved
+-- tables and how it speaks in chat.
 --
 -- The contract, enforced by a source scan in tests/test_config_seam.lua: no
 -- file writes MagelyDB or MagelySVCheck directly except inside a
 -- `config-owner` region - the code that creates the tables, seeds defaults
 -- and keeps the learned-duration cache. Everything else calls the setter.
 
--- Which build the notes Magely relies on were measured on. In the SOURCE,
--- because through 69977 it was the one thing that survived a restart, and it
--- is still the one thing no client bug can lose. Bump MEASURED_ON_BUILD after
--- re-measuring (AGENTS.md); until then a development copy says so once per new
--- client build, and a release keeps quiet (see Magely.reportFilters.newBuild).
---
--- MEASURED_ON_BUILD is 70959 (2026-11-18, #67). What was checked: the 70959
--- API dump against 70338's - nothing Magely, LibGroupBuffs r34 or LibGlass r11
--- calls was removed or changed signature - and Magely v1.1.0 running for a
--- Mage on 70959 (its load-check marker recorded the build, 2026-11-17). 70338
--- before it was the dump diff plus the owner's test in game; /pprobe in a fight
--- (aura secrecy) and the full-exit SavedVariables check were last run in full
--- on 70009 (Spotnick2/priestly#60). docs/FOREVER-NOTES.md has each build.
+-- No addon records or announces the client build it was checked on (the root
+-- CLAUDE.md's rule; #94). A new build with the same Interface is a diff checked
+-- centrally, and the client itself flags an out-of-date Interface. Up to
+-- v1.1.2 a development copy said once per new build that it differed from
+-- MEASURED_ON_BUILD (70959 last) and remembered it as MagelySVCheck.seenBuild,
+-- which Magely_EnsureDefaults now removes; LibGroupBuffs r40 retired the
+-- library's half. docs/FOREVER-NOTES.md keeps each build's findings, dated.
 --
 -- There is no companion constant for the settings check. Magely used to pass
 -- SV_BROKEN_ON_BUILD - 69977, the last build SavedVariables were measured
@@ -87,7 +80,6 @@ local DEFAULTS = {
 -- correctly with nothing here to keep current. r15 (pinned) also honours the
 -- "already told" latch r12 wrote, so a player r12 told is not told again at the
 -- next patch (LibGroupBuffs #31).
-local MEASURED_ON_BUILD = "70959"
 
 -- config-owner: begin
 -- The two saved tables, created on first use. MagelyDB holds the settings
@@ -102,18 +94,6 @@ local function AccountCheckStore()
     if not MagelySVCheck then MagelySVCheck = {} end
     return MagelySVCheck
 end
--- The client build a development copy last announced, account-wide, so the
--- notice speaks once per new build rather than at every login on every
--- character. See Magely.reportFilters.newBuild below.
-local function AnnouncedBuild()
-    return MagelySVCheck and MagelySVCheck.seenBuild
-end
-
-local function RememberAnnouncedBuild(build)
-    AccountCheckStore()
-    MagelySVCheck.seenBuild = build
-end
-
 -- config-owner: end
 
 -- Empty on purpose: the one place the SavedVariables fix, or a migration, will
@@ -121,39 +101,9 @@ end
 function Magely_OnConfigChanged(key)
 end
 
--- The build notice is for whoever has to re-measure, not for players: a
--- release that still runs on a newer client gains nothing from being told it
--- was tested on an older one, and what flags an addon out of date is the TOC's
--- Interface number, not this. So it speaks only in a development copy -
--- `dev` from Tools/deploy.ps1, or the raw packager token in an unpackaged
--- checkout. Read at call time, so a test can change the version.
---
--- The token is built from two pieces ON PURPOSE. The packager replaces it in
--- every file it ships, Lua included, so the whole literal here became
--- `version == "v1.0.3"` in the v1.0.3 release - and every player's
--- copy counted as a development copy (#32). tests/test_manifest.lua fails on
--- the whole literal in any shipped Lua file.
-local UNPACKAGED_VERSION = "@" .. "project-version@"
-local function IsDevelopmentCopy()
-    local version = API.AddonVersion(ADDON_NAME)
-    return version == "dev" or version == UNPACKAGED_VERSION
-end
-
--- What the settings checks say goes through Magely's one reporter
--- (MagelyCompat.lua); the two kinds this file owns are reworded here. Read
--- by the reporter when a message arrives.
---
--- newBuild: once per new client build, in a development copy only - time to
--- re-measure, then bump MEASURED_ON_BUILD (which silences it for good).
-Magely.reportFilters.newBuild = function()
-    if not IsDevelopmentCopy() then return nil end
-    local build = API.ClientBuild()
-    if build == AnnouncedBuild() then return nil end
-    RememberAnnouncedBuild(build)
-    return "new client build " .. tostring(build) .. " (measured on "
-        .. MEASURED_ON_BUILD .. "): re-measure, then bump MEASURED_ON_BUILD."
-end
-
+-- What the settings check says goes through Magely's one reporter
+-- (MagelyCompat.lua); the kind this file owns is reworded here. Read by the
+-- reporter when a message arrives.
 Magely.reportFilters.settingsLoaded = function(text)
     return "|cff55ff55" .. text .. "|r"
 end
@@ -164,7 +114,6 @@ local settings = Magely.GB.Settings({
         { label = "per-character", get = CharacterStore },
         { label = "account-wide",  get = AccountCheckStore },
     },
-    measuredOnBuild = MEASURED_ON_BUILD,
     -- Looked up at call time, not captured: the hook is Magely's extension
     -- point, and whatever replaces it later (or a test) must be the one called.
     onChanged = function(key) Magely_OnConfigChanged(key) end,
@@ -328,6 +277,16 @@ function Magely_EnsureDefaults()
             end
         end
         if touched then settings:Changed(map.key) end
+    end
+
+    -- The build a development copy last announced, up to v1.1.2 (#94). Nothing
+    -- reads it now, and no addon keeps the build it ran on: removed once, as
+    -- Buffy and Wildly do. Only an existing table is touched: a character that
+    -- never had one gets none, and a holder that isn't a table (the library's
+    -- load check skips those too) is left alone rather than indexed.
+    if type(MagelySVCheck) == "table" and MagelySVCheck.seenBuild ~= nil then
+        MagelySVCheck.seenBuild = nil
+        settings:Changed("seenBuild")
     end
 end
 -- config-owner: end
@@ -530,18 +489,13 @@ function Magely_ShowSolo()
     return MagelyDB and MagelyDB.showSolo == true
 end
 
--- ─── Has Blizzard fixed it? Did the client update? ──────────────────────────
+-- ─── Has Blizzard fixed it? ──────────────────────────────────────────────────
 --
--- Both checks live in LibGroupBuffs-1.0's Settings.lua. The load check keeps a
--- `svLoadCheck` marker in each scope - written every session, never in
--- DEFAULTS - and says so once when one comes back carrying a build OTHER than
--- the one running, which only a patched client can produce. The build check
--- speaks at a real login on a build other than MEASURED_ON_BUILD,
--- in a development copy only, once per new build (Magely.reportFilters.newBuild).
-
-function Magely_CheckClientBuild()
-    settings:CheckBuild()
-end
+-- The check lives in LibGroupBuffs-1.0's Settings. It keeps a `svLoadCheck`
+-- marker in each scope - written every session, never in DEFAULTS - and says
+-- so once when one comes back carrying a build OTHER than the one running,
+-- which only a patched client can produce. There is no build check any more
+-- (#94; LibGroupBuffs r40).
 
 -- PLAYER_LOGIN fires on /reload too and cannot tell the two apart.
 -- PLAYER_ENTERING_WORLD can: it carries (isInitialLogin, isReloadingUi). It
@@ -1190,6 +1144,5 @@ Magely._testConfig = {
     inInstance           = function(defId) return g_InInstance[defId] end,
     forgetReported       = function() g_ReportedUnknown = {} end,
     IsMage               = IsMage,
-    MEASURED_ON_BUILD    = MEASURED_ON_BUILD,
     eventFrame           = function() return cfgFrame end,
 }

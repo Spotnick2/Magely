@@ -15,8 +15,9 @@ Repository-specific additions:
 - Reviews run from `C:\Projects\WoW\Magely`. PR numbers overlap with Priestly, Wildly and
   LibGroupBuffs, so name the repository explicitly when reviewing from elsewhere
   (`gh pr diff 2 -R Spotnick2/Magely`).
-- Match `MEASURED_ON_BUILD` in `MagelyConfig.lua` (once ported) to
-  `C:/Projects/WoW/References/Forever/api/forever-api-<version>.<build>.md`. Runtime measurements for this client
+- Builds: there is no build constant (#94). A new build with the same Interface is a diff, checked
+  centrally (the root `CLAUDE.md`), and only an Interface bump is Magely's full re-check. Use the
+  highest build in `C:/Projects/WoW/References/Forever/api/forever-api-<version>.<build>.md`. Runtime measurements for this client
   live in `C:\Projects\WoW\Priestly\docs\FOREVER-PROBE.md` (and Magely's own `docs/` once it has
   measured something Mage-specific); addon-agnostic Forever findings live in
   `C:/Projects/WoW/References/Docs/PORTING-TBC-TO-FOREVER.md`.
@@ -217,7 +218,8 @@ Constructors are **dot calls on the instance**: `GB.Engine(host)`, `GB.UI(host)`
 
 **One reporter.** The library never prints; everything it says arrives at the bridge's
 `report(text, kind)`, which the settings object inherits. A kind's rewording lives with the file
-that owns it, in `Magely.reportFilters[kind]` (`MagelyConfig.lua`: `newBuild`, `settingsLoaded`);
+that owns it, in `Magely.reportFilters[kind]` (`MagelyConfig.lua`: `settingsLoaded`; there is no
+`newBuild` since LibGroupBuffs r40, #94);
 a filter returns the text to print, or nil to say nothing. Rejected events arrive as kind
 `"events"` and are recorded in `Magely.eventFailures` **before** the chat-frame check; the label is
 coloured by the line's shape (`^([^:]*:)(.*)$`), not the library's words.
@@ -357,14 +359,15 @@ separate install.
 still written so losing every setting at login is survivable - the beta has broken this once, and
 Magely v1.0.0 shipped before the fix.
 
-`MEASURED_ON_BUILD` in `MagelyConfig.lua` is **70959** (2026-11-18, #67): the 70959 API dump
-compared with 70338's (nothing Magely, the library or LibGlass calls removed or changed) and v1.1.0
-running for a Mage on 70959. 70338 rested on the dump diff and the owner's test in game; 70205
-(#35) on the dump diff and v1.0.4 in game. `docs/FOREVER-NOTES.md` has each build. `/pprobe` in a fight (aura secrecy) and the
-full-exit SavedVariables check were last run in full on 70009 (Spotnick2/priestly#60). Record
-re-runs in `docs/FOREVER-NOTES.md`.
-`test_config_seam` pins it independently of the source, so bump the test with the constant after
-re-measuring - never to make it pass.
+**No build constant, no build notice** (#94; the root `CLAUDE.md`'s rule). Up to v1.1.2,
+`MEASURED_ON_BUILD` (70959 last, #67) made a development copy say once per new build that it
+differed, remembering it as `MagelySVCheck.seenBuild`. LibGroupBuffs r40 retired the library's
+half, and `Magely_EnsureDefaults` removes a saved `seenBuild` once, through the hook, only from an
+existing table. `test_config_seam` checks that no login, `/reload` or `PLAYER_LOGIN` says anything
+about the build, in a `dev` copy, an unpackaged checkout or a release, and that nothing is saved.
+`docs/FOREVER-NOTES.md` keeps each build's findings, dated; `/pprobe` in a fight (aura secrecy)
+and the full-exit SavedVariables check were last run in full on 70009 (Spotnick2/priestly#60). An
+Interface bump is the full re-check: record it there.
 
 **There is no second, settings-check constant** (`SV_BROKEN_ON_BUILD` is gone, and
 `test_config_seam` fails if it or `svBrokenOnBuild` comes back). Since LibGroupBuffs r14 the load
@@ -617,8 +620,8 @@ release's title is the packaged TOC's Title, colour codes stripped: "Magely Fore
    (`-Pin` reads `main`'s `.pkgmeta`: when `git diff <tag> main -- .pkgmeta` isn't empty, give
    each library `-Lib X -Ref <the tag's pin>` instead; RELEASING.md §4 has the recipe.) It checks the exact file set (the TOC, its Lua files, each
    library's XML, the files it loads and `LICENSE`, LibGlass's textures), the TOC equal to the
-   source with only the version filled in, the addon's files equal to the tag's (so the released
-   `MagelyConfig.lua` still says `"@" .. "project-version@"`, #32), and each library equal to its
+   source with only the version filled in, the addon's files equal to the tag's (so the packager
+   rewrote no Lua, the #32 bug), and each library equal to its
    pin.
 
    **CurseForge does not apply an external's own `.pkgmeta`.** Measured on Priestly's v2.0.6

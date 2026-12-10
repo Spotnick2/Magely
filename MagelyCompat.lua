@@ -30,9 +30,11 @@ Magely = Magely or {}
 -- the shared test stub onto WowTestKit (#61) and r36 draws the window's text
 -- in LibGlass's per-language font; neither is something Magely calls. r39 adds
 -- refusal memory (#97), which Magely opts into guarded by `ui.RefusalEvents`.
--- The rule holds: keep this equal to the MINOR .pkgmeta pins;
--- tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 39
+-- r40 retires the build watch, so Settings no longer needs measuredOnBuild
+-- (#94; r39's New refused one missing); r41 and r42 fix a minimized window's
+-- preview and its title, and Magely has no preview. The rule holds: keep this equal to the MINOR .pkgmeta
+-- pins; tests/test_manifest.lua checks that.
+local NEEDS_MINOR = 42
 
 -- Magely's own record of the events this client rejected, for
 -- `/dump Magely.eventFailures`. The library also keeps it, as
@@ -40,7 +42,7 @@ local NEEDS_MINOR = 39
 Magely.eventFailures = Magely.eventFailures or {}
 
 -- Per-kind rewording for the one reporter below, filled in by the files that
--- own each kind (MagelyConfig.lua: newBuild, settingsLoaded). Looked up when
+-- own each kind (MagelyConfig.lua: settingsLoaded). Looked up when
 -- a report arrives, so a filter installed after this file loads is the one
 -- that runs. A filter returns the text to print, or nil to say nothing.
 Magely.reportFilters = Magely.reportFilters or {}
@@ -65,8 +67,8 @@ local function Report(text, kind)
         local label, names = text:match("^([^:]*:)(.*)$")
         text = label and ("|cffff6666" .. label .. "|r" .. names) or ("|cffff6666" .. text .. "|r")
     end
-    -- Before any filter: a filter may record that it spoke (newBuild does),
-    -- and with no chat frame nothing was said.
+    -- Before any filter: a filter may record that it spoke, and with no chat
+    -- frame nothing was said.
     if not DEFAULT_CHAT_FRAME then return end
     local filter = Magely.reportFilters[kind]
     if filter then text = filter(text, kind) end
