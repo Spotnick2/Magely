@@ -605,7 +605,7 @@ release's title is the packaged TOC's Title, colour codes stripped: "Magely Fore
 1. **Every tag needs a `CHANGELOG.md` entry, committed before the tag is pushed**, written for
    players.
    A release tag (`vX.Y.Z`, not an alpha or beta) also updates **both READMEs** in its prep PR:
-   `README.md` and the untracked `README.curseforge.md` describe what this release does, and
+   `README.md` and `README.curseforge.md` (tracked since v1.2.0, a presentation page: RELEASING.md §1) describe what this release does, and
    nothing it no longer does. Say in the PR whether `README.curseforge.md` changed: the owner pastes
    it into CurseForge and Wago after the release (RELEASING.md §3, §4; #63).
 2. The release type comes from the **tag name**: `alpha` → Alpha, `beta` → Beta, else Release.

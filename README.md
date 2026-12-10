@@ -104,8 +104,9 @@ World of Warcraft/_forever_/Interface/AddOns/Magely/
 tracking and targeting. Amplify and Dampen keep their existing pet eligibility.
 
 Magely uses single-target Arcane Intellect until you learn Arcane Brilliance. It learns buff
-durations from live auras and keeps them until the game's Interface version changes. The cooldown-request
-pane in the screenshot is from the older Anniversary edition and is not available in Forever.
+durations from live auras and keeps them until the game's Interface version changes, so a game
+update doesn't reset them. The cooldown-request pane in the screenshot is from the older
+Anniversary edition and is not available in Forever.
 If a Forever instance is missing from the Amplify/Dampen list, please report its in-game name.
 
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
@@ -114,7 +115,11 @@ English client has no font for it.
 
 Forever can hide aura data during combat. Magely uses its last observation and shows `?` if no
 reliable reading is available. Window movement, closing and minimize/restore requests made during
-combat take effect after combat ends.
+combat take effect after combat ends. If the window closed itself for want of rows (Arcane
+Intellect untracked, Amplify and Dampen set to show when detected), an Amplify or Dampen Magic
+cast on someone during a fight brings it back when the fight ends, if the buff is still on someone in the group
+then. A buff that wore off or was removed during the fight leaves it closed, and a window you
+closed yourself stays closed.
 
 If the game refuses Arcane Intellect with "A more powerful spell is already active" out of
 combat, because something stronger is already on that member, the row's single-target click

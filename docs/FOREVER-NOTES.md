@@ -36,7 +36,7 @@ First in-game pass, 2026-09-27, build **70009**, a low-level Mage in a party of 
 |---|---|
 | Is Arcane Intellect **1459** reported known once learned? | **Yes**: its row appears. |
 | What are the clicks wired to without Arcane Brilliance? | **Arcane Intellect on both buttons**, as the click hint shows, naming the member it is aimed at: "Left Arcane Intellect on Karuzo Memphisto / Right Arcane Intellect on Karuzo Memphisto". That is the wiring; a click being performed and landing is still on the checklist. |
-| How long does Arcane Intellect last? | **At least 59:56** - the remaining times read 59:48 and 59:56, so it is longer than Vanilla's 30 minutes, but the total is not measured (it could be more than 60). The row's seed is now 3600, provisionally. `/dump MagelyDB.learnedDurations` after a live read shows the duration the aura itself reports. |
+| How long does Arcane Intellect last? | **At least 59:56** - the remaining times read 59:48 and 59:56, so it is longer than Vanilla's 30 minutes, but the total is not measured (it could be more than 60). The row's seed is now 3600, provisionally. `/dump MagelyDB.learnedDurations` after a live read shows the duration the aura itself reports. **Measured on 71346** (2026-12-10): the aura reports 3600 s (`learnedDurations` 3600.001), so 60 minutes, and the seed is right. |
 | Names in the popover | **Full names with surnames** (Karuzo Memphisto, Karuzo Macphisto), class-coloured, with the range marker green in range. |
 | The window | Visible in a party, headed "Magely dev" (a deployed build), with the plain Mage look (no 31-point talent yet) and the Intellect row green with its timer. Whether grouping opened it by itself is not shown by a still. |
 
@@ -51,7 +51,7 @@ build and date, when it is measured.
 | Arcane Brilliance **23028** reaches the whole raid, as Forever's Prayers do | Left-click and the per-subgroup rows (LibGroupBuffs #19) | Level 56 |
 | Arcane Powder **17020** is Brilliance's reagent (the item exists - below) | The footer | Level 56 |
 | Arcane Power **12042**, Combustion **11129**, Ice Barrier **11426** are learned as the 31-point talents (the IDs resolve - below) | The spec look | Level 40+ |
-| Durations: Amplify and Dampen seeded 10 min (the TBC build's); Arcane Intellect seeded 60 min, provisionally - at least 59:56 is measured, above; Brilliance shares that seed until its own is learned. The engine learns every real value per spell name from the first live aura | Timer colours before the first live read | Watch a bar go down; `/dump MagelyDB.learnedDurations` |
+| Durations: Arcane Brilliance shares Intellect's 60 min seed until its own is learned. (Amplify and Dampen at 10 min and Intellect at 60 min are measured on 71346: "The release check on 71346", below.) The engine learns every real value per spell name from the first live aura | Timer colours before the first live read | Watch a Brilliance bar go down; `/dump MagelyDB.learnedDurations` |
 | A wired unit token handed to another player by a roster change mid-fight | A click can land on the wrong member until combat ends (known, unfixable - Priestly probe §14) | Reshuffle a raid in combat |
 | The instance names beyond the ones Priestly has stood in | Instance mode silently never fires on a misspelt key | Enter the instance with a mode on "by instance"; Magely reports an unknown name |
 
@@ -173,6 +173,24 @@ a rebuild themselves, and its click waits took any spell. So:
 Still unmeasured on a Mage: instance mode inside a dungeon, the close surviving a zone-in,
 Brilliance and its reagent (level 56), raids. Rev 3 of the procedure only observes Magely's
 window and only counts a buff cast as a click; a re-run of it is the clean record.
+
+## The release check on 71346 (2026-12-10)
+
+Before v1.2.0: Magely `main` at 958697e (LibGroupBuffs r42, LibGlass r13), deployed without the
+probe, on a Mage (Drakuza-Memphisto), build 71346, Interface 16001. Read from the owner's `/dump`s,
+the character's saved `Magely.lua` and Bugsy, and confirmed by the Buffy session from the same files.
+
+| Item | Result |
+|---|---|
+| No build notice (#94, #102) | PASS: at login, chat showed only "[Magely] Loaded. ..."; `svLoadCheck` recorded `loads=true`, build "71346" (10:46:09); no `seenBuild`. Neither account had one saved, so removing an existing one is checked by the tests only |
+| Durations keyed by the Interface (#104): the first learn replaces the v1.1.2 table | PASS: `learnedDurations` = `{ interface = 16001, Amplify Magic 600, Dampen Magic 600, Arcane Intellect 3600.001 }`, with no `build` (dump 11:14:45; the file saved at the exit, 11:15:07, holds the same) |
+| ...and survives a full exit | PASS: after a full exit and relaunch, the table is still keyed `interface = 16001` (dump 11:16:07; file 11:16:59). Amplify and Intellect were relearned from their live auras at login (600.004, 3600.005); Dampen kept 600 |
+| Errors | Bugsy: nothing from `AddOns/Magely/` in the last 3 sessions |
+| Instance keys, for #92 | All 31 keys of `INSTANCE_DB`, and of the saved `amplifyInstances` and `dampenInstances`, equal Buffy's `Family/Instances.lua` (Buffy #108, 8618686): no instance-key migration |
+
+Not run in game before the release: #93's fix (Amplify cast on someone in a fight, with Intellect
+untracked, bringing the window back after it), and the "by instance" and Brilliance items left open
+above. The owner checks them on the released version.
 
 ## In-game checklist for testers
 

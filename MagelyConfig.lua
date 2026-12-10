@@ -140,16 +140,23 @@ end
 -- The defaults are advice, not measurement: Amplify Magic raises the healing
 -- a target receives as well as the magic damage it takes, so it suits
 -- physical content; Dampen Magic is the reverse. Where the TBC build had an
--- opinion about a Vanilla instance it is kept. Forever's own instances are not
--- catalogued yet, so neither row appears there by instance until someone
--- chooses to - the unrecognised-instance report asks players to fill that in.
+-- opinion about a Vanilla instance it is kept. Forever's two raids are
+-- catalogued from logs (#106). Its own dungeons are not yet, so neither row
+-- appears there by instance until someone chooses to - the
+-- unrecognised-instance report asks players to fill that in.
 local INSTANCE_DB = {
     -- ── Raids, by size ───────────────────────────────────────────────
-    { "The Barrow Deeps", "Raids", false, false,
-      "10 player. NEW in Forever. Encounters are not catalogued yet." },
-    { "Hyjal Summit",     "Raids", false, false,
-      "20 player. NEW in Forever. Encounters are not catalogued yet. Note this is Forever's own "
-      .. "raid, not the TBC one of the same name." },
+    -- Forever's two raids: Dampen from the damage players took over three raid
+    -- nights on Warcraft Logs, one in The Barrow Deeps and two in Hyjal Summit
+    -- (#106; Buffy's docs/RAID-DAMAGE.md, Buffy #110).
+    { "The Barrow Deeps", "Raids", false, true,
+      "10 player. NEW in Forever. Heavy magic damage on every encounter: Frost (Well of Sorrow, "
+      .. "Chillhowl), Nature (Khalith the Dreadspinner), Arcane (Amethrax). Dampen helps." },
+    { "Hyjal Summit",     "Raids", false, true,
+      "20 player. NEW in Forever. Heavy magic damage on most encounters: Shadow (Kathris the "
+      .. "Haunted), Arcane and Shadow (Anara Chillwind), Nature (The Wild King, Nythus the Dreambound, "
+      .. "Ancient of Decay, Bandalar). Council of Thorns is mostly physical. Dampen helps. Note this is "
+      .. "Forever's own raid, not the TBC one of the same name." },
     { "Onyxia's Lair",    "Raids", false, true,
       "40 player. Breath and Fireball: heavy Fire damage, so Dampen is commonly preferred." },
 
@@ -722,7 +729,7 @@ local function BuildInstanceTab(parent, panelWidth)
     desc:SetJustifyH("LEFT")
     desc:SetText("|cff999999When Amplify Magic or Dampen Magic is set to \"by instance\" in " ..
         "Settings, its row appears when you zone into an instance checked in its column. " ..
-        "Hover an instance for advice. Forever's own instances are not catalogued yet, so " ..
+        "Hover an instance for advice. Forever's own dungeons are not catalogued yet, so " ..
         "they start unchecked. Either way a row only appears once you have learned the spell.|r")
     iy.v = iy.v - (TextHeight(desc, 32) + 10)
 

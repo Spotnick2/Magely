@@ -1,12 +1,14 @@
 # Magely Changelog
 
-## Unreleased
+## v1.2.0 - 2026-12-10
 
 ### Fixed
 - An Amplify Magic or Dampen Magic cast on someone during a fight now brings the window back when
   the fight ends, if it closed itself for want of rows (Arcane Intellect untracked, the other
-  buffs set to show when detected). Before, a buff that landed in combat was missed until something
-  else made the window check again, such as another buff change. A window you closed yourself stays closed, and nothing changes
+  buffs set to show when detected) and the buff is still on someone in the group then. Before, a buff that landed
+  in combat was missed until something else made the window check again, such as another buff
+  change. A buff that wore off or was removed during the fight leaves the window closed, a window
+  you closed yourself stays closed, and nothing changes
   during the fight. Checked in offline tests; not yet checked in game.
 
 ### Changed
@@ -18,6 +20,14 @@
 - Buff durations Magely learns from live auras are now kept when the game updates, and relearned
   only when its Interface version changes. Before, every game update (often twice a week) threw
   them away until the next cast. Your current ones are relearned once after this update.
+- New defaults for the two Forever raids, from the damage players took over three raid nights
+  logged on Warcraft Logs (one in The Barrow Deeps, two in Hyjal Summit; The Wild King was
+  attempted, not killed): Dampen Magic is now pre-ticked for The Barrow Deeps (Frost, Nature and
+  Arcane on every encounter) and Hyjal Summit (Kathris the Haunted, Anara Chillwind, The Wild King,
+  Nythus, Ancient of Decay, Bandalar), and Amplify Magic for neither. Their tooltips name the encounters. A choice you
+  already have saved is kept, so this changes only a character setting Magely up for the first
+  time. Existing characters keep their saved choices: you can enable Dampen for either raid in the
+  options' Instances tab (#106).
 
 ## v1.1.2 - 2026-11-25
 
