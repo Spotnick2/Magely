@@ -117,8 +117,9 @@ Forever can hide aura data during combat. Magely uses its last observation and s
 reliable reading is available. Window movement, closing and minimize/restore requests made during
 combat take effect after combat ends. If the window closed itself for want of rows (Arcane
 Intellect untracked, Amplify and Dampen set to show when detected), an Amplify or Dampen Magic
-cast on someone during a fight brings it back when the fight ends. A window you closed yourself
-stays closed.
+cast on someone during a fight brings it back when the fight ends, if the buff is still on someone in the group
+then. A buff that wore off or was removed during the fight leaves it closed, and a window you
+closed yourself stays closed.
 
 If the game refuses Arcane Intellect with "A more powerful spell is already active" out of
 combat, because something stronger is already on that member, the row's single-target click

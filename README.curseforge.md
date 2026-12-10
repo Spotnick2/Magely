@@ -46,7 +46,8 @@ client show as text.
 ## What's new in 1.2.0
 
 - An Amplify Magic or Dampen Magic cast on someone during a fight brings the window back when the
-  fight ends, if it had closed itself for want of rows. A window you closed yourself stays closed.
+  fight ends, if it had closed itself for want of rows and the buff is still on someone in the group then. A
+  window you closed yourself stays closed.
 - Buff durations Magely learns from live auras are kept when the game updates, instead of being
   thrown away twice a week until your next cast.
 - The embedded LibGroupBuffs library is updated to r42.
