@@ -50,6 +50,9 @@ client show as text.
   window you closed yourself stays closed.
 - Buff durations Magely learns from live auras are kept when the game updates, instead of being
   thrown away twice a week until your next cast.
+- Dampen Magic is pre-ticked for both Forever raids, The Barrow Deeps and Hyjal Summit, from the
+  magic damage players took in full clears, and their tooltips name the encounters. Choices you
+  already saved are kept.
 - The embedded LibGroupBuffs library is updated to r42.
 
 ## Getting started
