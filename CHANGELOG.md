@@ -15,6 +15,9 @@
 - A development copy no longer says "new client build" when the game updates, and Magely no longer
   saves the last build it announced; an existing one is removed at your next login (#94). Players
   never saw this message.
+- Buff durations Magely learns from live auras are now kept when the game updates, and relearned
+  only when its Interface version changes. Before, every game update (often twice a week) threw
+  them away until the next cast. Your current ones are relearned once after this update.
 
 ## v1.1.2 - 2026-11-25
 

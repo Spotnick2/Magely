@@ -34,7 +34,7 @@ local DEFAULTS = {
 -- Deliberately NOT in DEFAULTS:
 --   amplifyInstances, dampenInstances  -- [instance name] = bool, backfilled
 --                                         from INSTANCE_DB by EnsureDefaults
---   learnedDurations  -- [spellName] = seconds, scoped to a client build
+--   learnedDurations  -- [spellName] = seconds, scoped to the client's Interface
 --   visible, pos      -- the window's own state, written by Magely.lua
 --
 -- And one that must NEVER be in DEFAULTS, or it stops working:
@@ -226,9 +226,16 @@ local INSTANCE_MAPS = {
 
 -- ─── Ensure defaults ────────────────────────────────────────────────────────
 
--- Resolved once per session (see Magely_EnsureDefaults) so that learning a
--- duration does not call GetBuildInfo for every member of every group.
-local g_Build
+-- The client's Interface, GetBuildInfo()'s 4th value (16001 on 1.60.1), or
+-- "?" when the client won't say. Resolved once per session (see
+-- Magely_EnsureDefaults) so that learning a duration does not call
+-- GetBuildInfo for every member of every group. As Wildly does (Wildly#80).
+local g_Interface
+
+local function ClientInterface()
+    local ok, _, _, _, interface = pcall(GetBuildInfo)
+    return ok and tonumber(interface) or "?"
+end
 
 -- Every key seeded or repaired here is reported through settings:Changed, the
 -- same as a setter's write: Magely_OnConfigChanged is where the SavedVariables
@@ -237,10 +244,10 @@ local g_Build
 -- config-owner: begin
 function Magely_EnsureDefaults()
     local db = CharacterStore()
-    -- A client build can only change across a restart, which means a fresh
+    -- The Interface can only change across a restart, which means a fresh
     -- login, which means this runs again. Re-resolving here is what keeps the
-    -- cached build honest while keeping GetBuildInfo off the aura hot path.
-    g_Build = nil
+    -- cached value honest while keeping GetBuildInfo off the aura hot path.
+    g_Interface = nil
     for k, v in pairs(DEFAULTS) do
         if db[k] == nil then
             db[k] = v
@@ -293,22 +300,28 @@ end
 
 -- ─── Learned buff durations ─────────────────────────────────────────────────
 --
--- Forever's durations match neither TBC nor Vanilla and are still moving
--- during the beta, so the values in DEFS are only seeds: whatever a live aura
--- reports wins. Replacement goes in BOTH directions - pinning "the longest we
--- ever saw" would survive a duration nerf and quietly mis-colour every bar -
--- and the whole table is discarded when the client build changes. Keyed by
--- spell name: Arcane Intellect and Arcane Brilliance share a row and need not
--- share a duration.
+-- Forever's durations match neither TBC nor Vanilla, so the values in DEFS are
+-- only seeds: whatever a live aura reports wins. Replacement goes in BOTH
+-- directions - pinning "the longest we ever saw" would survive a duration nerf
+-- and quietly mis-colour every bar. Keyed by spell name: Arcane Intellect and
+-- Arcane Brilliance share a row and need not share a duration.
+--
+-- The whole table is discarded when the client's Interface changes, not its
+-- build (owner, 2026-11-27; #92's acceptance list): durations don't change from
+-- build to build, a build ships twice a week, and a duration that did change is
+-- relearned from the next live aura anyway. Buffy (Buffy#72) and Wildly
+-- (Wildly#80) key theirs the same way. A table from v1.1.2 or earlier carries
+-- `build` and no `interface`, so it answers nothing and is replaced by the
+-- first learn, once.
 
--- The store for THIS client build, or nil. Reading never writes: the engine
--- asks on the aura hot path, and a stale table from another build simply
--- answers nothing until something is learned on this one.
+-- The store for THIS Interface, or nil. Reading never writes: the engine asks
+-- on the aura hot path, and a stale table simply answers nothing until
+-- something is learned.
 local function DurationStore()
     if not MagelyDB then return nil end
-    if not g_Build then g_Build = (API and API.ClientBuild()) or "?" end
+    if not g_Interface then g_Interface = ClientInterface() end
     local store = MagelyDB.learnedDurations
-    if type(store) == "table" and store.build == g_Build then return store end
+    if type(store) == "table" and store.interface == g_Interface then return store end
     return nil
 end
 
@@ -321,8 +334,8 @@ function Magely_LearnDuration(spellName, seconds)
     -- actually changed.
     if store and store[spellName] == seconds then return end
     if not store then
-        -- First learn on this build: the only place the table is replaced.
-        store = { build = g_Build }
+        -- First learn on this Interface: the only place the table is replaced.
+        store = { interface = g_Interface }
         db.learnedDurations = store
     end
     store[spellName] = seconds
@@ -1140,6 +1153,7 @@ Magely._testConfig = {
     INSTANCE_DB          = INSTANCE_DB,
     INSTANCE_MAPS        = INSTANCE_MAPS,
     DurationStore        = DurationStore,
+    ClientInterface      = ClientInterface,
     CheckCurrentInstance = CheckCurrentInstance,
     inInstance           = function(defId) return g_InInstance[defId] end,
     forgetReported       = function() g_ReportedUnknown = {} end,

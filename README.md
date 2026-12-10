@@ -104,7 +104,7 @@ World of Warcraft/_forever_/Interface/AddOns/Magely/
 tracking and targeting. Amplify and Dampen keep their existing pet eligibility.
 
 Magely uses single-target Arcane Intellect until you learn Arcane Brilliance. It learns buff
-durations from live auras and relearns them when the client build changes. The cooldown-request
+durations from live auras and keeps them until the game's Interface version changes. The cooldown-request
 pane in the screenshot is from the older Anniversary edition and is not available in Forever.
 If a Forever instance is missing from the Amplify/Dampen list, please report its in-game name.
 

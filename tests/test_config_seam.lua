@@ -80,18 +80,27 @@ local count = #changed
 Magely_SetConfig("frameAlpha", 0.5)
 H.eq(#changed, count, "setting the same value again does not report")
 
--- The learned-duration cache. Reading never writes - the engine asks on the
--- aura hot path - so a table left by another build answers nothing and stays
--- as it is until something is learned on this one. Then it is replaced once,
--- and that one write is reported once.
-local stale = { build = "old", ["Arcane Intellect"] = 1800 }
+-- The learned-duration cache, keyed by the client's Interface (Buffy's step 2
+-- on #92, as Wildly#80). Reading never writes - the engine asks on the aura hot
+-- path - so a table that isn't this Interface's answers nothing and stays as
+-- it is until something is learned. Then it is replaced once, and that one
+-- write is reported once.
+local INTERFACE = select(4, GetBuildInfo())
+H.eq(TC.ClientInterface(), INTERFACE, "the cache is keyed by GetBuildInfo's 4th value, the Interface")
+
+-- A table from v1.1.2 or earlier is keyed by build, with no Interface: it is
+-- relearned once, whatever build it names.
+local stale = { build = WoW.build, ["Arcane Intellect"] = 1800 }
 MagelyDB.learnedDurations = stale
 count = #changed
-H.eq(Magely_GetLearnedDuration("Arcane Intellect"), nil, "another build's duration is not used")
+H.eq(Magely_GetLearnedDuration("Arcane Intellect"), nil,
+    "a build-keyed table from v1.1.2 is not used, even for the running build")
 H.eq(#changed, count, "and reading it reports nothing")
 H.check(MagelyDB.learnedDurations == stale, "and writes nothing")
 Magely_LearnDuration("Arcane Intellect", 1200)
-H.check(MagelyDB.learnedDurations ~= stale, "learning on this build replaces the table")
+H.check(MagelyDB.learnedDurations ~= stale, "the first learn replaces the table")
+H.eq(MagelyDB.learnedDurations.interface, INTERFACE, "with one keyed by the Interface")
+H.eq(MagelyDB.learnedDurations.build, nil, "and no build in it")
 H.eq(#changed, count + 1, "reported exactly once for the replacement and the value together")
 H.eq(changed[#changed], "learnedDurations", "under the table's key")
 count = #changed
@@ -99,6 +108,31 @@ Magely_LearnDuration("Arcane Intellect", 1200)
 H.eq(#changed, count, "re-learning the same value is not a change")
 Magely_LearnDuration("Arcane Intellect", 900)
 H.eq(#changed, count + 1, "a new value is")
+
+-- A new build on the same Interface keeps what was learned: a build ships
+-- twice a week. A new Interface discards it.
+local learned = MagelyDB.learnedDurations
+local realGetBuildInfo = GetBuildInfo
+local function runOn(build, interface)
+    GetBuildInfo = function() return "1.60.1", build, "Dec  1 2026", interface end
+    Magely_EnsureDefaults()   -- a new session: the Interface is read again
+end
+runOn("71309", INTERFACE)
+H.eq(Magely_GetLearnedDuration("Arcane Intellect"), 900, "a new build on the same Interface keeps it")
+H.check(MagelyDB.learnedDurations == learned, "the same table, untouched")
+runOn("71309", INTERFACE + 1)
+H.eq(Magely_GetLearnedDuration("Arcane Intellect"), nil, "a new Interface doesn't use it")
+H.check(MagelyDB.learnedDurations == learned, "and reading it still writes nothing")
+Magely_LearnDuration("Arcane Brilliance", 3600)
+H.eq(MagelyDB.learnedDurations.interface, INTERFACE + 1, "the first learn there starts the new Interface's table")
+H.eq(MagelyDB.learnedDurations["Arcane Intellect"], nil, "without the old Interface's durations")
+-- A client that won't say keeps a cache of its own rather than throwing.
+GetBuildInfo = function() error("no build info") end
+Magely_EnsureDefaults()
+H.eq(TC.ClientInterface(), "?", "an unreadable Interface reads as \"?\"")
+H.eq(Magely_GetLearnedDuration("Arcane Brilliance"), nil, "and matches no Interface's table")
+GetBuildInfo = realGetBuildInfo
+Magely_EnsureDefaults()
 
 -- EnsureDefaults' own writes reach the hook too: it is where the SavedVariables
 -- fix or a migration lands, and a value it never heard about would never reach
