@@ -541,11 +541,14 @@ end)
 
 local function armVisit()
     local API, loaded = magely().API, G("C_AddOns").IsAddOnLoaded("Buffy")
+    if type(loaded) ~= "boolean" then
+        error("the client doesn't say whether Buffy is loaded (" .. show(loaded) .. "), so Magely buys nothing", 0)
+    end
     local count = API.CountItem(POWDER)
     if count + SHORT > 200 then
         error("you carry " .. count .. " Arcane Powder; the target can't go above 200. Bank some, then press again", 0)
     end
-    visit = { before = count, money = API.Money(), target = count + SHORT, buffy = loaded and true or false }
+    visit = { before = count, money = API.Money(), target = count + SHORT, buffy = loaded }
     apply({ trackIntellect = true, autoBuyPowder = true, powderTarget = visit.target })
     say("armed: " .. count .. " in the bags, target " .. visit.target .. ", Buffy loaded " .. show(visit.buffy))
     return count, visit.target, visit.buffy

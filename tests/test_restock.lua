@@ -236,7 +236,9 @@ H.eq(said("Bought 60 Arcane Powder."), 1, "a purchase already made is still repo
 -- A client that can't say whether Buffy is loaded must never cause a double
 -- purchase: nothing is bought, and nothing errors (the call exists on 71542).
 for _, case in ipairs({ { "missing", nil }, { "throwing", function() error("no") end },
-    { "answering nothing", function() end } })
+    { "answering nothing", function() end }, { "answering nil", function() return nil end },
+    { "answering 0", function() return 0 end }, { "answering 1", function() return 1 end },
+    { "answering true", function() return true end } })
 do
     visit()
     local real = C_AddOns.IsAddOnLoaded
