@@ -20,7 +20,7 @@
   game.
 - A window that closed itself for want of rows no longer rebuilds at every buff change in your
   group. It now only looks again when Amplify or Dampen Magic is on the member whose buffs
-  changed.
+  changed, and after a fight only if one of them is set to show when detected.
 
 ### Changed
 - A left click on a group's Arcane Intellect row now casts Arcane Brilliance even when everyone has
