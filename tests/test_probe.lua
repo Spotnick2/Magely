@@ -79,6 +79,35 @@ H.eq(MagelyDB.showSolo, false, "showSolo is back")
 H.eq(MagelyDB.trackIntellect, false, "and Intellect untracked again, as it was")
 H.eq(P.db().saved, nil, "and nothing is left to restore")
 
+-- A snapshot left by a stopped run of an older probe, from before Magely had
+-- the left-click settings (#107) or an instance: the new run keeps what it
+-- holds and adds the rest before anything changes, so all of it comes back.
+for _, shape in ipairs({ "rev 4", "flat" }) do
+    local realMode, realInstance = MagelyDB.amplifyMode, MagelyDB.dampenInstances["Uldaman"]
+    MagelyDB.groupMode, MagelyDB.groupMinCount, MagelyDB.buffDuration = "never", 7, true
+    P.saveSettings()
+    local old = P.db().saved
+    old.values.groupMode, old.values.groupMinCount, old.values.buffDuration = nil, nil, nil
+    old.instances.dampen["Uldaman"] = nil
+    if shape == "flat" then P.db().saved = { amplifyMode = old.values.amplifyMode, showSolo = old.values.showSolo } end
+    P.setModes("always")                          -- as the stopped run left it
+    P.saveSettings()                              -- the new run starts
+    Magely_SetConfig("groupMode", "always")       -- its options step: every control
+    Magely_SetConfig("groupMinCount", 1)
+    Magely_SetConfig("buffDuration", false)
+    Magely_SetInstance("dampen", "Uldaman", not realInstance)
+    H.check(P.restore(), shape .. ": restore runs")
+    H.eq(MagelyDB.groupMode, "never", shape .. ": single buffs only is back, so no click spends a powder")
+    H.eq(MagelyDB.groupMinCount, 7, shape .. ": and the minimum")
+    H.eq(MagelyDB.buffDuration, true, shape .. ": and skipping recasts")
+    H.eq(MagelyDB.dampenInstances["Uldaman"], realInstance, shape .. ": and an instance the snapshot lacked")
+    H.eq(MagelyDB.amplifyMode, realMode, shape .. ": and the mode from before the stopped run, not the one it set")
+    H.eq(P.db().saved, nil, shape .. ": with nothing left to restore")
+    -- What the flat snapshot never held came back as the stopped run left it.
+    MagelyDB.dampenMode, MagelyDB.trackIntellect = "instance", false
+    MagelyDB.groupMode, MagelyDB.groupMinCount, MagelyDB.buffDuration = "always", 3, false
+end
+
 -- The dungeon step reads the saved boxes of the instance you are in, by its map
 -- ID: the client calls the Deadmines "Deadmines", Magely's list "The Deadmines".
 H.enter("Deadmines", "party", 36)
