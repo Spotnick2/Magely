@@ -137,6 +137,15 @@ end
 H.eq(popoverCasts({ buffDuration = true }), "Arcane Brilliance",
     "a member clicked in the popover is cast on even with needless recasts skipped")
 H.eq(popoverCasts({ groupMode = "never" }), "Arcane Intellect", "and never spends a powder under single buffs only")
+-- "Unless that member is dead or offline", as the tooltip says.
+for _, gone in ipairs({ "dead", "offline" }) do
+    popoverCasts({ buffDuration = true })
+    local pr = T.popRows()[1]
+    local unit = WoW.units[pr._unit]
+    if gone == "dead" then unit.dead = true else unit.connected = false end
+    pr._scripts.PreClick(pr, "LeftButton", true)
+    H.eq(pr:GetAttribute("spell1"), nil, "a click on a member who is " .. gone .. " casts nothing")
+end
 
 -- Solo, the single form: the group one would spend a powder on one person.
 setup({ "INT_SINGLE", "INT_GROUP" })
