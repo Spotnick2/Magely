@@ -156,6 +156,24 @@ WoW.units.party1, WoW.units.party2, WoW.groupMembers = nil, nil, 0
 T.UpdateUI()
 H.eq(rowFor("intellect"):GetAttribute("spell1"), "Arcane Intellect", "solo, left-click is Arcane Intellect")
 
+-- Brilliance learned and Intellect not (#112): there is no single to swap in, so
+-- both buttons cast the group form under every choice, and solo. The options page
+-- and /magely help say this (test_options, test_frames).
+for _, mode in ipairs({ "always", "min", "never", "solo" }) do
+    setup({ "INT_GROUP" })
+    MagelyDB.groupMode, MagelyDB.groupMinCount = mode == "solo" and "never" or mode, 40
+    if mode == "solo" then
+        MagelyDB.showSolo = true
+        WoW.units.party1, WoW.units.party2, WoW.groupMembers = nil, nil, 0
+    end
+    for _, unit in ipairs({ "player", "party1", "party2" }) do WoW.range[unit] = true end
+    T.UpdateUI()
+    local r = rowFor("intellect")
+    r._scripts.PreClick(r, "LeftButton", true)
+    H.eq(r:GetAttribute("spell1"), "Arcane Brilliance", "only Brilliance learned, " .. mode .. ": left click")
+    H.eq(r:GetAttribute("spell2"), "Arcane Brilliance", "only Brilliance learned, " .. mode .. ": right click")
+end
+
 ------------------------------------------------------------
 -- Amplify and Dampen: the same spell on both buttons, both rows at once
 ------------------------------------------------------------

@@ -34,7 +34,9 @@ three.
   person missing Arcane Intellect. No targeting.
 * **You decide when a powder is spent.** Left-click can cast Arcane Brilliance whenever you click, only
   when enough members need it, or never. A click on the row can also skip a recast nobody needs (a
-  click on a member in its list doesn't). Solo, left-click always casts Arcane Intellect.
+  click on a member in its list doesn't). Solo, left-click casts Arcane Intellect.
+  If you know Arcane Brilliance but not Arcane Intellect, every click on that row uses Arcane
+  Brilliance, whatever you set.
 * **Works before you have Arcane Brilliance.** While you only know Arcane Intellect, left-click
   simply buffs whoever needs it. Nothing is wired to a spell you do not have.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in

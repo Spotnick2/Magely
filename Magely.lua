@@ -481,9 +481,15 @@ SlashCmdList["MAGELY"] = function(msg)
         -- Brilliance left-click is single-target.
         Say("Main frame rows:")
         if INTELLECT.hasGroup then
+            -- Without the single learned the library casts Brilliance on either
+            -- button, whatever the settings and solo too (#112).
+            local onlyGroup = not INTELLECT.hasSingle
             local min = Magely_GroupMin and Magely_GroupMin()
+            if onlyGroup then min = nil end
             local left = "Arcane Brilliance in a group, Arcane Intellect solo"
-            if min == 0 then
+            if onlyGroup then
+                left = "Arcane Brilliance, for a powder, solo too: Arcane Intellect isn't learned"
+            elseif min == 0 then
                 left = "Arcane Intellect (set to single buffs only)"
             elseif min then
                 left = "Arcane Brilliance in a group when " .. min .. " or more need it, else Arcane Intellect"
@@ -492,7 +498,8 @@ SlashCmdList["MAGELY"] = function(msg)
             if min ~= 0 and Magely_BuffDuration and Magely_BuffDuration() then
                 DEFAULT_CHAT_FRAME:AddMessage("               skips a group recast nobody needs (this click only, not the popover's)")
             end
-            DEFAULT_CHAT_FRAME:AddMessage("  Right-click  single buff on the first person missing it")
+            DEFAULT_CHAT_FRAME:AddMessage(onlyGroup and "  Right-click  Arcane Brilliance too, for a powder"
+                or "  Right-click  single buff on the first person missing it")
         else
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   buff the first person missing it")
             DEFAULT_CHAT_FRAME:AddMessage("  Right-click  same (no Arcane Brilliance known yet)")
@@ -501,7 +508,9 @@ SlashCmdList["MAGELY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")
         DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person")
-        if INTELLECT.hasGroup and not (Magely_GroupMin and Magely_GroupMin() == 0) then
+        if INTELLECT.hasGroup and not INTELLECT.hasSingle then
+            DEFAULT_CHAT_FRAME:AddMessage("               on the Intellect row, either click uses Arcane Brilliance and spends a powder")
+        elseif INTELLECT.hasGroup and not (Magely_GroupMin and Magely_GroupMin() == 0) then
             DEFAULT_CHAT_FRAME:AddMessage("               in a group, left can cast Arcane Brilliance and spend a powder, needed or not")
         end
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")

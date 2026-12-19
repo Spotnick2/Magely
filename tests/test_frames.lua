@@ -280,6 +280,22 @@ do
     MagelyDB.buffDuration = false
 end
 
+-- Brilliance learned and Intellect not (#112): no choice gives the single buff.
+setup({ "INT_GROUP" })
+for _, mode in ipairs({ "always", "min", "never" }) do
+    MagelyDB.groupMode, MagelyDB.buffDuration = mode, true
+    at = #WoW.messages
+    slash("help")
+    local text = said(at)
+    H.check(text:find("Left-click   Arcane Brilliance, for a powder, solo too: Arcane Intellect isn't learned", 1, true),
+        "only Brilliance learned (" .. mode .. "): help says left-click casts it: " .. text)
+    H.check(text:find("Right-click  Arcane Brilliance too", 1, true), "and right-click (" .. mode .. ")")
+    H.check(text:find("either click uses Arcane Brilliance and spends a powder", 1, true), "and the popover (" .. mode .. ")")
+    H.check(text:find("skips a group recast nobody needs", 1, true), "and that the skip still applies (" .. mode .. ")")
+    H.check(not text:find("single buff", 1, true), "with no single buff promised (" .. mode .. ")")
+end
+setup({ "INT_SINGLE", "INT_GROUP" })
+
 -- Reset works while locked, and says the window is still locked.
 MagelyDB.lockFrame = true
 MagelyDB.pos = { point = "CENTER", relPoint = "CENTER", x = 9999, y = 9999 }

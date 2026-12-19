@@ -243,6 +243,36 @@ H.tick(controls.buffDuration, true)
 H.eq(T.ui.host.buffDuration(), true, "until skipping is ticked")
 H.tick(controls.buffDuration, false)
 
+-- Brilliance learned and Intellect not (#112): the page says no choice here gives
+-- the single buff, and keeps the skip, which still applies, under "never".
+local INTELLECT = T.DEFS[1]
+local hadSingle, hadGroup = INTELLECT.hasSingle, INTELLECT.hasGroup
+H.eq(INTELLECT.id, "intellect", "the Intellect row's buff")
+local function learned(single, group)
+    INTELLECT.hasSingle, INTELLECT.hasGroup = single, group
+    H.openSettings("Window")
+    H.openSettings("Magely")
+end
+for _, case in ipairs({ { true, true }, { true, false }, { false, false } }) do
+    learned(case[1], case[2])
+    H.eq(main.onlyBrilliance:IsVisible(), false, "no note with Intellect " .. tostring(case[1])
+        .. " and Brilliance " .. tostring(case[2]))
+end
+learned(false, true)
+for _, choice in ipairs({ "Whenever you click", "When enough members need it", "Never, single buffs only" }) do
+    H.pick(controls.groupMode, choice)
+    H.eq(main.onlyBrilliance:IsVisible(), true, choice .. ": the note shows")
+    H.eq(controls.buffDuration:IsVisible(), true, choice .. ": and the skip stays")
+end
+H.check(main.onlyBrilliance:GetText():find("every click on the Intellect row uses Arcane Brilliance", 1, true) ~= nil,
+    "saying every click uses Arcane Brilliance")
+controls.groupMode._scripts.OnEnter(controls.groupMode)
+H.check(WoW.tooltipText():find("If you haven't learned Arcane Intellect, every click there uses Arcane Brilliance", 1, true) ~= nil,
+    "the dropdown's tooltip says it too")
+controls.groupMode._scripts.OnLeave(controls.groupMode)
+H.pick(controls.groupMode, "Whenever you click")
+learned(hadSingle, hadGroup)
+
 ------------------------------------------------------------
 -- The Window page
 ------------------------------------------------------------
