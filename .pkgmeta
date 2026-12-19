@@ -30,6 +30,9 @@ manual-changelog:
 
 ignore:
   - .github
+  # Which Buffy commit Family/ was copied from: repository metadata, checked
+  # by tests/verify_family.sh in CI, not something the client reads.
+  - family.pin
   - docs
   - AGENTS.md
   - CLAUDE.md

@@ -77,9 +77,12 @@ H.check(not tostring(directive("SavedVariables")):find("MagelyDB", 1, true),
 --
 -- LibGlass-1.0 first: LibGroupBuffs' lib:New refuses to make an instance
 -- while LibGlass is missing or half-loaded. Then LibGroupBuffs-1.0, then
--- MagelyCompat, which asks it for Magely's instance; both other files take
--- file-local aliases from that at load time. Anything out of order and they
--- get nil.
+-- MagelyCompat, which asks it for Magely's instance; every file after it reads
+-- that at load time. Then Buffy's recipe (#92): Family.lua first, which makes
+-- the private table's ns.family the others register in, the instance registry
+-- before the recipe that reads it, then the adapter that calls it. Anything
+-- out of order and they get nil. The Family/ paths take "/": the client reads
+-- either, and the tests, the deploy and CI load them as given.
 ------------------------------------------------------------
 
 local entries = {}
@@ -94,9 +97,19 @@ local LIB_XML = "Libs\\LibGroupBuffs-1.0\\LibGroupBuffs-1.0.xml"
 H.eq(entries[1], GLASS_XML, "the glass material loads first, through its own XML")
 H.eq(entries[2], LIB_XML, "then the shared library that draws with it")
 H.eq(entries[3], "MagelyCompat.lua", "then the bridge that asks it for Magely's instance")
-H.eq(entries[4], "MagelyConfig.lua", "then the config, which reads Magely.API at file scope")
-H.eq(entries[5], "Magely.lua", "then the addon proper")
-H.eq(#entries, 5, "and nothing else loads")
+H.eq(entries[4], "Family/Family.lua", "then the recipe registry and the shared rules, Buffy's")
+H.eq(entries[5], "Family/Instances.lua", "then the instance registry")
+H.eq(entries[6], "Family/Mage.lua", "then the Mage recipe, which builds its list from it")
+H.eq(entries[7], "MagelyFamily.lua", "then the adapter that calls the recipe")
+H.eq(entries[8], "MagelyConfig.lua", "then the config, which reads the recipe at file scope")
+H.eq(entries[9], "Magely.lua", "then the addon proper")
+H.eq(#entries, 9, "and nothing else loads")
+-- Exactly what family.pin names, so a re-export that adds a file adds it to the
+-- TOC too, and the package check (which reads the TOC) ships it.
+local pin = assert(H.readFile("family.pin"), "family.pin not found")
+local pinned = (pin:match("\nfiles=([^\n]*)") or ""):gsub("%s+$", "")
+H.eq(pinned, table.concat({ entries[4], entries[5], entries[6] }, " "),
+    "family.pin names the three Family/ files the TOC loads")
 
 ------------------------------------------------------------
 -- Both libraries are embedded, pinned, and never committed
@@ -236,7 +249,7 @@ local function ignored(name)
     return false
 end
 
-for _, name in ipairs({ "AGENTS.md", "CLAUDE.md", "tests", "Tools", "docs", ".github" }) do
+for _, name in ipairs({ "AGENTS.md", "CLAUDE.md", "tests", "Tools", "docs", ".github", "family.pin" }) do
     H.check(ignored(name), name .. " stays out of the release zip")
 end
 

@@ -54,13 +54,33 @@ built; for what a Mage does, see the next section, which comes first.
 - **Magely** owns its product: TOC, identity, slash commands, `MagelyDB` and every write to it,
   migrations, the options panel, its reporter's text.
 
-From now on, Mage and host behaviour start in Buffy. **A fix found in Magely is filed on Buffy, or
-made there first**, then reaches Magely. Magely will hold a byte-for-byte copy of Buffy's
-`Family/` files at a pinned Buffy commit (#92, after Wildly's pilot). Until #92 lands,
-`Magely.lua` and `MagelyConfig.lua` still hold their own copy: change it only to match Buffy, never
-ahead of it, and bring a Buffy fix here by copying it, as #93 did for #91. #91 shows what the
-pinned copy is for: Buffy had that fix since 8e25929, and it reached Magely only when the family
-audit (Buffy#84) found it missing.
+Mage and host behaviour start in Buffy. **A fix found in Magely is filed on Buffy, or made there
+first**, then reaches Magely through its pin, in its own PR.
+
+**Since #92, `Family/` is Buffy's.** `Family/Family.lua` (the shared rules), `Family/Instances.lua`
+(the instance registry) and `Family/Mage.lua` (the Mage recipe) are a byte-for-byte copy of Buffy's
+at the commit `family.pin` names. CI's `tests/verify_family.sh` (Buffy's checker, exported with
+them) fails on a missing, extra or edited file, or a commit that isn't on Buffy's `main`.
+`.gitattributes` stores them with LF, because the check compares git blobs. **Never edit `Family/`,
+`family.pin` or `tests/verify_family.sh` here.** To take a newer recipe:
+1. From Buffy's checkout: `bash Tools/family/export.sh ../Magely MAGE [--sha <commit>]`. It
+   rewrites `Family/`, `family.pin` and `tests/verify_family.sh`, and commits nothing.
+2. Run the suite. `tests/test_family.lua` holds Magely to what its players see: its defaults equal
+   to the recipe's for the keys `MagelyDB` stores, and a scripted session over five `MagelyDB`
+   fixtures giving exactly `tests/family_parity_556a56c.txt`, recorded on Magely before #92. A
+   difference there is a change players will see: check it, and record the new text only with the
+   reason in the PR.
+3. One Magely PR: the pin bump and whatever the adapter needs.
+
+The adapter, `MagelyFamily.lua`, gives the recipe and the shared rules a host: `Get` reads
+`MagelyDB` live (nil before it exists, and the rules apply their own fallbacks), `IsBuffEnabled` is
+`Magely_IsBuffEnabled`, `API` is `Magely.API`, `title` is the name the recipe colours by spec,
+`ReadAura` and `WantsOpen` go to `Magely.engine` and `Magely.visibility` (made later, by
+`Magely.lua`), and `UnknownInstance` words that report. It refuses another recipe interface
+(`ns.family.API`) or a missing file or rule, naming it once in chat, and `MagelyConfig.lua` and
+`Magely.lua` then stop at their first line, as they do for a missing library. The recipe has more
+defaults than Magely (`growDirection`, `showReagents`, `autoBuyPowder`, `powderTarget`,
+`frameScale`): `MagelyDB` stores none of them, and `DEFAULTS` stays Magely's own list.
 
 There is no build system, compiler or package manager. CurseForge's packager handles releases.
 
@@ -111,10 +131,15 @@ with a **secret** `spellID`, talents live in a traits config. Its code is in git
   (`lib:New`, exposed as `Magely.GB`) and its compat layer as `Magely.API`, and holds Magely's one
   reporter, which prints everything the library has to say — the settings checks and rejected
   events. `Magely.RegisterEvents` is the one way to register an event. No API code lives here.
-- `MagelyConfig.lua` — options panel, defaults, the Forever instance list, the Amplify / Dampen
-  modes, exported config helpers. See "Config" below.
-- `Magely.lua` — `DEFS`, the visibility rule, the Arcane Powder footer item, the spec look,
-  event handling, slash commands and the test seam. See "The host" below. Everything else is
+- `Family/` — **Buffy's** shared rules, instance registry and Mage recipe, at the Buffy commit
+  `family.pin` names (above). Never edited here. `family.pin` is not packaged.
+- `MagelyFamily.lua` — the adapter: builds the host they read Magely through, and calls them once
+  into the addon's private table (`ns.mage`, `ns.isVisible`, `ns.buffMode`, `ns.auraMayReopen`),
+  never a global.
+- `MagelyConfig.lua` — options panel, `MagelyDB`'s defaults and every write to it, exported config
+  helpers. See "Config" below.
+- `Magely.lua` — the engine and the window built from the recipe, event handling, slash commands
+  and the test seam. See "The host" below. Everything else is
   LibGroupBuffs (one file, `LibGroupBuffs.lua`, since r26; the names below are its sections, each
   built through `Magely.GB`):
   - `Engine` is the buff logic (aura cache, roster, stats, targeting, click mapping,
@@ -124,7 +149,9 @@ with a **secret** `spellID`, talents live in a traits config. Its code is in git
   A change to how buffs are read, targeted or drawn belongs in the library, not here.
 - `docs/FOREVER-NOTES.md` — what is measured and what is not, and the in-game checklist.
 - `tests/` — Lua 5.1 unit tests, no game client. See `tests/README.md`.
-- `Tools/deploy.ps1` — deploy to the local Forever AddOns folder, both libraries included at their
+- `Tools/deploy.ps1` — deploy to the local Forever AddOns folder: Magely's files as the TOC lists
+  them, `Family/` included (a file the TOC names but the repository lacks stops it before anything
+  is copied, and one it no longer names is removed), and both libraries at their
   `.pkgmeta` pins (it runs LibGlass's own deploy first; see "Two dependencies" below). `-Probe` /
   `-ProbeOnly` deploy `Tools/MagelyProbe` too / alone, through `..\ForeverProbe`'s
   (`$env:FOREVERPROBE`) own `Tools\deploy.ps1 -Module` (#87): it deploys the host, refuses a
@@ -140,7 +167,8 @@ with a **secret** `spellID`, talents live in a traits config. Its code is in git
   `ForeverProbe\docs\GUIDE.md` before changing it. Never shipped (`.pkgmeta` ignores `Tools`).
   ForeverProbe is private, so CI skips `tests/test_probe.lua` (`FOREVERPROBE_OPTIONAL=1`): run
   `tests\run.ps1` before a PR that touches the probe.
-- `.github/workflows/package-check.yml` — tests against the pinned libraries, a dry-run package,
+- `.github/workflows/package-check.yml` — tests against the pinned libraries, `Family/` checked
+  against Buffy at `family.pin`, a dry-run package,
   and a check that the zip is exactly the addon plus both libraries at their pins. On a tag it then
   publishes that zip as a GitHub Release and on Wago Addons (see Releasing).
 - `tests/release_files.sh` — the tag's release notes and `release.json`, for those two jobs.
@@ -243,7 +271,8 @@ list it yet.
 `Magely.lua` exposes, for the config: `Magely_ScheduleRefresh`, `Magely_ForceRebuild` (does nothing
 in combat for an open window - the library rebuilds it at combat end - and **never reopens a
 window the player closed**; it goes through `WantsOpen`), `Magely_OnSoloToggle`,
-`Magely_ApplyAlpha`, and `Magely.auraNames` (the Amplify and Dampen names, for detect mode).
+and `Magely_ApplyAlpha`. It also publishes `Magely.engine` and `Magely.visibility`, which the
+adapter's host reads.
 
 It no longer decides **when** the window opens. That is `lib.Visibility` (LibGroupBuffs r24):
 Magely builds one `vis` with its class, solo setting and saved `visible`, and its events report what
@@ -261,7 +290,9 @@ auras cannot be read then and only Magely knows that about its own rows. Its tes
 
 One rule Wildly does not need: an Amplify or Dampen **landing** can give a closed window its row
 (Intellect untracked, the rest "when detected"). A relevant `UNIT_AURA` refreshes an open window;
-for a closed one `ReopenForAura` calls `vis:ContentChanged()`, which opens it only when the
+for a closed one `ReopenForAura(unit)` asks the shared gate (`F.AuraMayReopen`, Buffy #96: the
+window `WantsOpen`, and a learned, enabled, detect-mode buff is now on that unit), and only then
+calls `vis:ContentChanged()`, which opens it only when the
 library's rule would (never over the player's close), and the library coalesces a burst into one
 rebuild (since r14, LibGroupBuffs #22), with a player's close still winning through its generation
 check. **In combat** it only sets `auraRecheckPending`; `PLAYER_REGEN_ENABLED` reads the flag after
@@ -271,7 +302,7 @@ since 8e25929). Never call `ui:Open` from here.
 
 ### Buff definitions
 
-`DEFS` are ID-based, the library's format: `id`, `snglID`, optional `grpID`, enUS `sngl` / `grp`
+`DEFS` are the recipe's (`MAGE.defs`), ID-based, the library's format: `id`, `snglID`, optional `grpID`, enUS `sngl` / `grp`
 fallbacks, `fallbackIcon`, a `duration` seed. Names are resolved from IDs at runtime by
 `engine:RefreshSpells()`, never the reverse.
 
@@ -284,7 +315,7 @@ fallbacks, `fallbackIcon`, a `duration` seed. Names are resolved from IDs at run
 The TBC flags `always`, `needsKnown`, `optional` and `leftUsesSingle` are **gone**. Availability is
 the engine's (a row exists only for a spell the Mage knows), a def with no `grpID` casts the single
 spell on both clicks, which is what `leftUsesSingle` did, and the engine's `isVisible(def, groups,
-ord)` asks `Magely_ShouldShowBuff` for Amplify and Dampen **one at a time**, so both rows can show
+ord)` is the shared rule (`F.ShowRule`), asked **one buff at a time**, so both rows can show
 at once. One behaviour change from TBC: Intellect used to show even when unknown (`always`); now,
 like every row, it needs the spell.
 
@@ -302,20 +333,21 @@ tinted towards the spec colour, and the header and footer lines; the border stay
 `#3fc7eb`, and the popover keeps the library's colours, as the TBC build's did. Never fork the library's UI
 for a colour: if a colour has no key, that is a library gap.
 
-The spec comes from known spells, by ID, cached when spells change (never per rebuild): Arcane
+All of this is the recipe's (`MAGE.appearance`); a change to it is made in Buffy. The spec comes
+from known spells, by ID, cached when spells change (never per rebuild): Arcane
 Power (12042) → Arcane, Combustion (11129) → Fire, Ice Barrier (11426) → Frost, else the plain Mage
 look. Icons and colours are the TBC build's. The talent-tab scan is gone on this client, and Summon
 Water Elemental is a TBC spell.
 
 ## Config
 
-`MagelyConfig.lua` is `WildlyConfig.lua`'s shape with Priestly's instance machinery. There is **no
+`MagelyConfig.lua` is `WildlyConfig.lua`'s shape with an Instances tab. There is **no
 class gate at file scope**: on any class but Mage its event frame does nothing - no options page,
-no `MagelyDB`, no chat, no instance check - and every accessor copes with `MagelyDB` being nil.
+no `MagelyDB`, no chat - and every accessor copes with `MagelyDB` being nil.
 
 It exposes, for `Magely.lua`: `Magely_EnsureDefaults`, `Magely_ShowSolo`, `Magely_TrackPets`,
 `Magely_IsBuffEnabled` (`intellect` / `amplify` / `dampen`), `Magely_GetBuffMode`,
-`Magely_ShouldShowBuff(defId, groups, ord)` (the engine's `isVisible`), `Magely_GetFrameAlpha`,
+`Magely_GetFrameAlpha`,
 `Magely_FrameLocked`, `Magely_ShowClickHints`, `Magely_PopoverSide`, `Magely_LearnDuration` /
 `Magely_GetLearnedDuration`, `Magely_OpenConfig`, the write paths `Magely_SetConfig(key, value)`
 and `Magely_SetInstance(which, name, tracked)`, their hook `Magely_OnConfigChanged(key)` (empty
@@ -327,23 +359,25 @@ today), and `Magely_HandleEnteringWorld` (`Magely_CheckClientBuild` went with th
 Each has its own mode, `always`, `detect` or `instance` (`amplifyMode`, `dampenMode`), and both
 rows can show at once. An unknown saved mode is repaired to `detect`.
 
-- **detect** reads every member through `API.ReadBuff` with the names `Magely.lua` publishes as
-  `Magely.auraNames[defId]`, resolved from spell IDs, so it works in every locale. A read that
-  combat blocks counts as detected: dropping the row at the pull would be worse. Before the names
-  are published nothing is detected.
-- **instance** looks up the instance the player stands in, in `amplifyInstances` /
-  `dampenInstances`. The check gates on `instanceType ~= "none"` (outdoors the name is the
-  continent), and reports an instance the list does not know once per session - only a dungeon or
-  raid, and only while one of the modes is `instance`.
+**The rule is Buffy's**, `F.ShowRule` in `Family/Family.lua`, over the recipe's `modeKeys` and
+`instances`:
 
-`INSTANCE_DB` is **Forever's** list, from Priestly's `INSTANCE_DB` (exact `GetInstanceInfo()`
-names), with an Amplify default and a Dampen default per instance. The TBC list is gone. Defaults
-are advice, not measurement: Amplify suits physical content, Dampen magic-heavy content; the TBC
-build's Vanilla opinions are kept where it had one, and Forever's own instances start unchecked.
-The saved maps are backfilled by `EnsureDefaults` and **never pruned**, and written one flag at a
-time through `Magely_SetInstance` (the library's `settings:SetIn`).
+- **detect** reads every member through the engine (`host.ReadAura`) with the names it resolved
+  from spell IDs (`def.names`), so it works in every locale. A read that combat blocks counts as
+  detected: dropping the row at the pull would be worse.
+- **instance** finds the instance the player stands in by its **map ID** (`GetInstanceInfo()`'s
+  8th value) each time it is asked, then reads `amplifyInstances` / `dampenInstances` under that
+  entry's `key`. It gates on `instanceType ~= "none"` (outdoors the name is the continent), and
+  reports a dungeon or raid the list does not know once per session, while an "instance" row is
+  being decided. Up to v1.2.0 Magely matched the name, and five keys differ from the client's.
 
-Zoning (`PLAYER_ENTERING_WORLD`, `ZONE_CHANGED_NEW_AREA`) re-checks the instance and calls
+**The list is `MAGE.instances`**: `Family/Instances.lua` holds each entry's `key`, `mapID` and
+category, `Family/Mage.lua` its `amplify` and `dampen` defaults and tooltip. Defaults are advice, not
+measurement, except the two Forever raids' (#106). A key is also the saved choice's name: never
+renamed. The saved maps are backfilled by `EnsureDefaults` and **never pruned**, and written one
+flag at a time through `Magely_SetInstance` (the library's `settings:SetIn`).
+
+Zoning (`PLAYER_ENTERING_WORLD`, `ZONE_CHANGED_NEW_AREA`) calls
 `Magely_ForceRebuild` - not a refresh, which does nothing for a window that closed for want of
 rows. `Magely.lua`'s ForceRebuild must never reopen a window the player closed.
 
@@ -458,8 +492,8 @@ and has no `Glass.lua` or textures of its own.
 - **The spec comes from known spells**, by ID: the talent-tab scan is gone
   (`GetNumTalentTabs` / `GetTalentTabInfo` do not exist). Summon Water Elemental is a TBC spell.
   At a cap of 20 no 31-point talent is learnable, so every Mage shows the plain Mage look.
-- **Instances are Forever's**, not TBC's: the TBC list is dead content. Take the names from
-  Priestly's `INSTANCE_DB`, which is keyed on exact `GetInstanceInfo()` names.
+- **Instances are Forever's**, not TBC's: the TBC list is dead content. The registry is Buffy's
+  `Family/Instances.lua`, matched by map ID.
 - **Durations are learned, not assumed.** `DEFS[].duration` is a seed; the engine learns the real
   value from live auras, keyed by spell name.
 

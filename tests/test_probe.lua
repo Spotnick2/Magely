@@ -79,6 +79,18 @@ H.eq(MagelyDB.showSolo, false, "showSolo is back")
 H.eq(MagelyDB.trackIntellect, false, "and Intellect untracked again, as it was")
 H.eq(P.db().saved, nil, "and nothing is left to restore")
 
+-- The dungeon step reads the saved boxes of the instance you are in, by its map
+-- ID: the client calls the Deadmines "Deadmines", Magely's list "The Deadmines".
+H.enter("Deadmines", "party", 36)
+local _, mapID, key, amplifyHere, dampenHere = P.instanceHere()
+H.eq(key, "The Deadmines", "map " .. tostring(mapID) .. " is The Deadmines")
+H.eq(amplifyHere, true, "with Amplify ticked")
+H.eq(dampenHere, false, "and Dampen not")
+H.enter("Somewhere New", "party", 4001)
+H.eq(select(3, P.instanceHere()), nil, "an instance the list doesn't have is none of its entries")
+H.leave()
+H.eq(select(3, P.instanceHere()), nil, "nor is outdoors")
+
 ------------------------------------------------------------
 -- The procedure, end to end
 ------------------------------------------------------------
@@ -224,11 +236,11 @@ S.Next()
 S.Run()
 S.Run()                                                        -- set always
 -- A Magely that drops the Amplify row in "always" mode:
-local realShould = Magely_ShouldShowBuff
-Magely_ShouldShowBuff = function(defId, ...) if defId == "amplify" then return false end return realShould(defId, ...) end
+local realRule = T.engine.isVisible
+T.engine.isVisible = function(def, ...) return def.id ~= "amplify" and realRule(def, ...) end
 for _ = 1, 12 do WoW.flushTimers(1); WoW.advance(1); S.Poll() end
 H.eq(result(5).status, "timeout", "the always wait never completes, and times out")
-Magely_ShouldShowBuff = realShould
+T.engine.isVisible = realRule
 S.Stop()
 H.check(P.restore(), "restore by hand after a stopped check")
 H.eq(MagelyDB.amplifyMode, "detect", "puts the owner's mode back")

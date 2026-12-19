@@ -12,5 +12,9 @@
 Libs\LibGlass-1.0\LibGlass-1.0.xml
 Libs\LibGroupBuffs-1.0\LibGroupBuffs-1.0.xml
 MagelyCompat.lua
+Family/Family.lua
+Family/Instances.lua
+Family/Mage.lua
+MagelyFamily.lua
 MagelyConfig.lua
 Magely.lua

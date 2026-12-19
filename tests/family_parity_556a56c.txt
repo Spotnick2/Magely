@@ -1,0 +1,1615 @@
+== v1.1.2 character
+{
+  atLogin = {
+    detected = {
+      amplify = "intellect,amplify"
+      both = "intellect,amplify,dampen"
+      nobody = "intellect"
+    }
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect"
+      Blackrock Spire = "intellect"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect"
+      Hyjal Summit = "intellect"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect"
+      Onyxia's Lair = "intellect"
+      Ragefire Chasm = "intellect"
+      Razorfen Downs = "intellect"
+      Razorfen Kraul = "intellect"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect"
+      Scholomance = "intellect"
+      Shadowfang Keep = "intellect"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect"
+      The Barrow Deeps = "intellect"
+      The Deadmines = "intellect"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect"
+      The Temple of Atal'Hakkar = "intellect"
+      Uldaman = "intellect"
+      Wailing Caverns = "intellect"
+      Zul'Farrak = "intellect"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "detect"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "nil"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = true
+      trackPets = true
+    }
+    reported = "amplifyInstances,dampenInstances"
+  }
+  byInstance = {
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect,dampen"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect,amplify"
+      Blackrock Spire = "intellect,amplify"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect,amplify"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect,dampen"
+      Hyjal Summit = "intellect"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect,amplify"
+      Onyxia's Lair = "intellect,dampen"
+      Ragefire Chasm = "intellect,amplify"
+      Razorfen Downs = "intellect,amplify"
+      Razorfen Kraul = "intellect,dampen"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect,amplify"
+      Scholomance = "intellect,dampen"
+      Shadowfang Keep = "intellect,amplify"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect,amplify"
+      The Barrow Deeps = "intellect,dampen"
+      The Deadmines = "intellect,amplify"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect,amplify"
+      The Temple of Atal'Hakkar = "intellect,dampen"
+      Uldaman = "intellect,amplify"
+      Wailing Caverns = "intellect,dampen"
+      Zul'Farrak = "intellect,dampen"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "instance"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "instance"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = true
+      trackPets = true
+    }
+  }
+  mixed = {
+    detected = {
+      amplify = "intellect,amplify"
+      both = "intellect,amplify,dampen"
+      nobody = "intellect,amplify"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "always"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = true
+      trackPets = true
+    }
+  }
+  saved = {
+    amplifyInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = false
+      Blackmaw Hold = false
+      Blackrock Depths = true
+      Blackrock Spire = true
+      City of Dalaran = false
+      Dire Maul = true
+      Excavation Site: Wetlands = false
+      Gnomeregan = false
+      Hyjal Summit = false
+      Krol'Dok Stronghold = false
+      Maraudon = true
+      Onyxia's Lair = false
+      Ragefire Chasm = true
+      Razorfen Downs = true
+      Razorfen Kraul = false
+      Ruins of Lordaeron = false
+      Scarlet Monastery = true
+      Scholomance = false
+      Shadowfang Keep = true
+      Shaper's Terrace = false
+      Stratholme = true
+      The Barrow Deeps = false
+      The Deadmines = true
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = true
+      The Temple of Atal'Hakkar = false
+      Uldaman = true
+      Wailing Caverns = false
+      Zul'Farrak = false
+    }
+    amplifyMode = "always"
+    dampenInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = true
+      Blackmaw Hold = false
+      Blackrock Depths = false
+      Blackrock Spire = false
+      City of Dalaran = false
+      Dire Maul = false
+      Excavation Site: Wetlands = false
+      Gnomeregan = true
+      Hyjal Summit = false
+      Krol'Dok Stronghold = false
+      Maraudon = false
+      Onyxia's Lair = true
+      Ragefire Chasm = false
+      Razorfen Downs = false
+      Razorfen Kraul = true
+      Ruins of Lordaeron = false
+      Scarlet Monastery = false
+      Scholomance = true
+      Shadowfang Keep = false
+      Shaper's Terrace = false
+      Stratholme = false
+      The Barrow Deeps = true
+      The Deadmines = false
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = false
+      The Temple of Atal'Hakkar = true
+      Uldaman = false
+      Wailing Caverns = true
+      Zul'Farrak = true
+    }
+    dampenMode = "detect"
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Arcane Intellect = 2400
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = true
+    svLoadCheck = {
+      build = "70959"
+      loads = true
+      stamp = "2026-11-19 12:35:44"
+    }
+    trackAmplify = true
+    trackDampen = true
+    trackIntellect = true
+    trackPets = true
+    visible = true
+  }
+}
+== changed settings
+{
+  atLogin = {
+    detected = {
+      amplify = ""
+      both = ""
+      nobody = ""
+    }
+    places = {
+      (battleground) = ""
+      (outdoors) = ""
+      Alcaz Prison = ""
+      Blackfathom Deeps = "dampen"
+      Blackmaw Hold = ""
+      Blackrock Depths = "amplify"
+      Blackrock Spire = "amplify"
+      City of Dalaran = ""
+      Dire Maul = "amplify"
+      Excavation Site: Wetlands = ""
+      Gnomeregan = "dampen"
+      Hyjal Summit = "dampen"
+      Krol'Dok Stronghold = ""
+      Maraudon = "amplify"
+      Onyxia's Lair = "dampen"
+      Ragefire Chasm = "amplify"
+      Razorfen Downs = "amplify"
+      Razorfen Kraul = "dampen"
+      Ruins of Lordaeron = ""
+      Scarlet Monastery = "amplify"
+      Scholomance = "amplify"
+      Shadowfang Keep = "amplify"
+      Shaper's Terrace = ""
+      Stratholme = "dampen"
+      The Barrow Deeps = "dampen"
+      The Deadmines = ""
+      The Drowned City = ""
+      The Hall of Thanes = ""
+      The Stockade = "amplify"
+      The Temple of Atal'Hakkar = "dampen"
+      Uldaman = "amplify,dampen"
+      Wailing Caverns = "dampen"
+      Zul'Farrak = "dampen"
+    }
+    reads = {
+      alpha = 0.55000000000000004
+      amplifyMode = "instance"
+      amplifyOn = true
+      clickHints = false
+      covers = {
+        amplify = "party1,party2,party3,player"
+        dampen = "party1,party2,party3,player"
+        intellect = "party1,party2,party3,player"
+      }
+      dampenMode = "instance"
+      dampenOn = true
+      footer = ""
+      intellectDuration = "1800"
+      intellectMode = "nil"
+      intellectOn = false
+      locked = true
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "left"
+      showSolo = false
+      trackPets = false
+    }
+    reported = "amplifyInstances,dampenInstances"
+  }
+  byInstance = {
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect,dampen"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect,amplify"
+      Blackrock Spire = "intellect,amplify"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect,amplify"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect,dampen"
+      Hyjal Summit = "intellect,dampen"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect,amplify"
+      Onyxia's Lair = "intellect,dampen"
+      Ragefire Chasm = "intellect,amplify"
+      Razorfen Downs = "intellect,amplify"
+      Razorfen Kraul = "intellect,dampen"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect,amplify"
+      Scholomance = "intellect,amplify"
+      Shadowfang Keep = "intellect,amplify"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect,amplify"
+      The Barrow Deeps = "intellect,dampen"
+      The Deadmines = "intellect"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect,amplify"
+      The Temple of Atal'Hakkar = "intellect,dampen"
+      Uldaman = "intellect,amplify,dampen"
+      Wailing Caverns = "intellect,dampen"
+      Zul'Farrak = "intellect,dampen"
+    }
+    reads = {
+      alpha = 0.55000000000000004
+      amplifyMode = "instance"
+      amplifyOn = true
+      clickHints = false
+      covers = {
+        amplify = "party1,party2,party3,player"
+        dampen = "party1,party2,party3,player"
+        intellect = "party1,party2,party3,player"
+      }
+      dampenMode = "instance"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = true
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "left"
+      showSolo = false
+      trackPets = false
+    }
+  }
+  mixed = {
+    detected = {
+      amplify = "intellect,amplify"
+      both = "intellect,amplify"
+      nobody = "intellect,amplify"
+    }
+    reads = {
+      alpha = 0.55000000000000004
+      amplifyMode = "always"
+      amplifyOn = true
+      clickHints = false
+      covers = {
+        amplify = "party1,party2,party3,player"
+        dampen = "party1,party2,party3,player"
+        intellect = "party1,party2,party3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = true
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "left"
+      showSolo = false
+      trackPets = false
+    }
+  }
+  saved = {
+    amplifyInstances = {
+      Alcaz Prison = false
+      An Instance From Some Other Build = true
+      Blackfathom Deeps = false
+      Blackmaw Hold = false
+      Blackrock Depths = true
+      Blackrock Spire = true
+      City of Dalaran = false
+      Dire Maul = true
+      Excavation Site: Wetlands = false
+      Gnomeregan = false
+      Hyjal Summit = false
+      Krol'Dok Stronghold = false
+      Maraudon = true
+      Onyxia's Lair = false
+      Ragefire Chasm = true
+      Razorfen Downs = true
+      Razorfen Kraul = false
+      Ruins of Lordaeron = false
+      Scarlet Monastery = true
+      Scholomance = true
+      Shadowfang Keep = true
+      Shaper's Terrace = false
+      Stratholme = true
+      The Barrow Deeps = false
+      The Deadmines = false
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = true
+      The Temple of Atal'Hakkar = false
+      Uldaman = true
+      Wailing Caverns = false
+      Zul'Farrak = false
+    }
+    amplifyMode = "always"
+    dampenInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = true
+      Blackmaw Hold = false
+      Blackrock Depths = false
+      Blackrock Spire = false
+      City of Dalaran = false
+      Dire Maul = false
+      Excavation Site: Wetlands = false
+      Gnomeregan = true
+      Hyjal Summit = true
+      Krol'Dok Stronghold = false
+      Maraudon = false
+      Onyxia's Lair = true
+      Ragefire Chasm = false
+      Razorfen Downs = false
+      Razorfen Kraul = true
+      Ruins of Lordaeron = false
+      Scarlet Monastery = false
+      Scholomance = false
+      Shadowfang Keep = false
+      Shaper's Terrace = false
+      Stratholme = false
+      The Barrow Deeps = true
+      The Deadmines = false
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = false
+      The Temple of Atal'Hakkar = true
+      Uldaman = true
+      Wailing Caverns = true
+      Zul'Farrak = true
+    }
+    dampenMode = "detect"
+    frameAlpha = 0.55000000000000004
+    learnedDurations = {
+      Arcane Intellect = 2400
+      Dampen Magic = 600
+      interface = 16001
+    }
+    lockFrame = true
+    popoverSide = "left"
+    pos = {
+      point = "TOPLEFT"
+      relPoint = "TOPLEFT"
+      x = 412.5
+      y = -233
+    }
+    showClickHints = false
+    showSolo = false
+    trackAmplify = true
+    trackDampen = true
+    trackIntellect = true
+    trackPets = false
+    visible = false
+  }
+}
+== unknown modes
+{
+  atLogin = {
+    detected = {
+      amplify = "intellect,amplify"
+      both = "intellect,amplify,dampen"
+      nobody = "intellect"
+    }
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect"
+      Blackrock Spire = "intellect"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect"
+      Hyjal Summit = "intellect"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect"
+      Onyxia's Lair = "intellect"
+      Ragefire Chasm = "intellect"
+      Razorfen Downs = "intellect"
+      Razorfen Kraul = "intellect"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect"
+      Scholomance = "intellect"
+      Shadowfang Keep = "intellect"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect"
+      The Barrow Deeps = "intellect"
+      The Deadmines = "intellect"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect"
+      The Temple of Atal'Hakkar = "intellect"
+      Uldaman = "intellect"
+      Wailing Caverns = "intellect"
+      Zul'Farrak = "intellect"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "detect"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "nil"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+    reported = "amplifyInstances,amplifyMode,dampenInstances,dampenMode,frameAlpha,lockFrame,popoverSide,showClickHints,showSolo,trackAmplify,trackDampen,trackIntellect"
+  }
+  byInstance = {
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect,dampen"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect,amplify"
+      Blackrock Spire = "intellect,amplify"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect,amplify"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect,dampen"
+      Hyjal Summit = "intellect,dampen"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect,amplify"
+      Onyxia's Lair = "intellect,dampen"
+      Ragefire Chasm = "intellect,amplify"
+      Razorfen Downs = "intellect,amplify"
+      Razorfen Kraul = "intellect,dampen"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect,amplify"
+      Scholomance = "intellect,dampen"
+      Shadowfang Keep = "intellect,amplify"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect,amplify"
+      The Barrow Deeps = "intellect,dampen"
+      The Deadmines = "intellect,amplify"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect,amplify"
+      The Temple of Atal'Hakkar = "intellect,dampen"
+      Uldaman = "intellect,amplify"
+      Wailing Caverns = "intellect,dampen"
+      Zul'Farrak = "intellect,dampen"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "instance"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "instance"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+  }
+  mixed = {
+    detected = {
+      amplify = "intellect,amplify"
+      both = "intellect,amplify,dampen"
+      nobody = "intellect,amplify"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "always"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+  }
+  saved = {
+    amplifyInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = false
+      Blackmaw Hold = false
+      Blackrock Depths = true
+      Blackrock Spire = true
+      City of Dalaran = false
+      Dire Maul = true
+      Excavation Site: Wetlands = false
+      Gnomeregan = false
+      Hyjal Summit = false
+      Krol'Dok Stronghold = false
+      Maraudon = true
+      Onyxia's Lair = false
+      Ragefire Chasm = true
+      Razorfen Downs = true
+      Razorfen Kraul = false
+      Ruins of Lordaeron = false
+      Scarlet Monastery = true
+      Scholomance = false
+      Shadowfang Keep = true
+      Shaper's Terrace = false
+      Stratholme = true
+      The Barrow Deeps = false
+      The Deadmines = true
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = true
+      The Temple of Atal'Hakkar = false
+      Uldaman = true
+      Wailing Caverns = false
+      Zul'Farrak = false
+    }
+    amplifyMode = "always"
+    dampenInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = true
+      Blackmaw Hold = false
+      Blackrock Depths = false
+      Blackrock Spire = false
+      City of Dalaran = false
+      Dire Maul = false
+      Excavation Site: Wetlands = false
+      Gnomeregan = true
+      Hyjal Summit = true
+      Krol'Dok Stronghold = false
+      Maraudon = false
+      Onyxia's Lair = true
+      Ragefire Chasm = false
+      Razorfen Downs = false
+      Razorfen Kraul = true
+      Ruins of Lordaeron = false
+      Scarlet Monastery = false
+      Scholomance = true
+      Shadowfang Keep = false
+      Shaper's Terrace = false
+      Stratholme = false
+      The Barrow Deeps = true
+      The Deadmines = false
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = false
+      The Temple of Atal'Hakkar = true
+      Uldaman = false
+      Wailing Caverns = true
+      Zul'Farrak = true
+    }
+    dampenMode = "detect"
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Arcane Intellect = 2400
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = false
+    trackAmplify = true
+    trackDampen = true
+    trackIntellect = true
+    trackPets = true
+  }
+}
+== optional buffs off
+{
+  atLogin = {
+    detected = {
+      amplify = "intellect"
+      both = "intellect"
+      nobody = "intellect"
+    }
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect"
+      Blackrock Spire = "intellect"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect"
+      Hyjal Summit = "intellect"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect"
+      Onyxia's Lair = "intellect"
+      Ragefire Chasm = "intellect"
+      Razorfen Downs = "intellect"
+      Razorfen Kraul = "intellect"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect"
+      Scholomance = "intellect"
+      Shadowfang Keep = "intellect"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect"
+      The Barrow Deeps = "intellect"
+      The Deadmines = "intellect"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect"
+      The Temple of Atal'Hakkar = "intellect"
+      Uldaman = "intellect"
+      Wailing Caverns = "intellect"
+      Zul'Farrak = "intellect"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "always"
+      amplifyOn = false
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "instance"
+      dampenOn = false
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "nil"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+    reported = "amplifyInstances,dampenInstances,frameAlpha,lockFrame,popoverSide,showClickHints,showSolo,trackIntellect,trackPets"
+  }
+  byInstance = {
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect"
+      Blackrock Spire = "intellect"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect"
+      Hyjal Summit = "intellect"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect"
+      Onyxia's Lair = "intellect"
+      Ragefire Chasm = "intellect"
+      Razorfen Downs = "intellect"
+      Razorfen Kraul = "intellect"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect"
+      Scholomance = "intellect"
+      Shadowfang Keep = "intellect"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect"
+      The Barrow Deeps = "intellect"
+      The Deadmines = "intellect"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect"
+      The Temple of Atal'Hakkar = "intellect"
+      Uldaman = "intellect"
+      Wailing Caverns = "intellect"
+      Zul'Farrak = "intellect"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "instance"
+      amplifyOn = false
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "instance"
+      dampenOn = false
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+  }
+  mixed = {
+    detected = {
+      amplify = "intellect"
+      both = "intellect"
+      nobody = "intellect"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "always"
+      amplifyOn = false
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = false
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+  }
+  saved = {
+    amplifyInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = false
+      Blackmaw Hold = false
+      Blackrock Depths = true
+      Blackrock Spire = true
+      City of Dalaran = false
+      Dire Maul = true
+      Excavation Site: Wetlands = false
+      Gnomeregan = false
+      Hyjal Summit = false
+      Krol'Dok Stronghold = false
+      Maraudon = true
+      Onyxia's Lair = false
+      Ragefire Chasm = true
+      Razorfen Downs = true
+      Razorfen Kraul = false
+      Ruins of Lordaeron = false
+      Scarlet Monastery = true
+      Scholomance = false
+      Shadowfang Keep = true
+      Shaper's Terrace = false
+      Stratholme = true
+      The Barrow Deeps = false
+      The Deadmines = true
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = true
+      The Temple of Atal'Hakkar = false
+      Uldaman = true
+      Wailing Caverns = false
+      Zul'Farrak = false
+    }
+    amplifyMode = "always"
+    dampenInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = true
+      Blackmaw Hold = false
+      Blackrock Depths = false
+      Blackrock Spire = false
+      City of Dalaran = false
+      Dire Maul = false
+      Excavation Site: Wetlands = false
+      Gnomeregan = true
+      Hyjal Summit = true
+      Krol'Dok Stronghold = false
+      Maraudon = false
+      Onyxia's Lair = true
+      Ragefire Chasm = false
+      Razorfen Downs = false
+      Razorfen Kraul = true
+      Ruins of Lordaeron = false
+      Scarlet Monastery = false
+      Scholomance = true
+      Shadowfang Keep = false
+      Shaper's Terrace = false
+      Stratholme = false
+      The Barrow Deeps = true
+      The Deadmines = false
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = false
+      The Temple of Atal'Hakkar = true
+      Uldaman = false
+      Wailing Caverns = true
+      Zul'Farrak = true
+    }
+    dampenMode = "detect"
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Arcane Intellect = 2400
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = false
+    trackAmplify = false
+    trackDampen = false
+    trackIntellect = true
+    trackPets = true
+  }
+}
+== first login
+{
+  atLogin = {
+    detected = {
+      amplify = "intellect,amplify"
+      both = "intellect,amplify,dampen"
+      nobody = "intellect"
+    }
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect"
+      Blackrock Spire = "intellect"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect"
+      Hyjal Summit = "intellect"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect"
+      Onyxia's Lair = "intellect"
+      Ragefire Chasm = "intellect"
+      Razorfen Downs = "intellect"
+      Razorfen Kraul = "intellect"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect"
+      Scholomance = "intellect"
+      Shadowfang Keep = "intellect"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect"
+      The Barrow Deeps = "intellect"
+      The Deadmines = "intellect"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect"
+      The Temple of Atal'Hakkar = "intellect"
+      Uldaman = "intellect"
+      Wailing Caverns = "intellect"
+      Zul'Farrak = "intellect"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "detect"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "nil"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+    reported = "amplifyInstances,amplifyMode,dampenInstances,dampenMode,frameAlpha,lockFrame,popoverSide,showClickHints,showSolo,trackAmplify,trackDampen,trackIntellect,trackPets"
+  }
+  byInstance = {
+    places = {
+      (battleground) = "intellect"
+      (outdoors) = "intellect"
+      Alcaz Prison = "intellect"
+      Blackfathom Deeps = "intellect,dampen"
+      Blackmaw Hold = "intellect"
+      Blackrock Depths = "intellect,amplify"
+      Blackrock Spire = "intellect,amplify"
+      City of Dalaran = "intellect"
+      Dire Maul = "intellect,amplify"
+      Excavation Site: Wetlands = "intellect"
+      Gnomeregan = "intellect,dampen"
+      Hyjal Summit = "intellect,dampen"
+      Krol'Dok Stronghold = "intellect"
+      Maraudon = "intellect,amplify"
+      Onyxia's Lair = "intellect,dampen"
+      Ragefire Chasm = "intellect,amplify"
+      Razorfen Downs = "intellect,amplify"
+      Razorfen Kraul = "intellect,dampen"
+      Ruins of Lordaeron = "intellect"
+      Scarlet Monastery = "intellect,amplify"
+      Scholomance = "intellect,dampen"
+      Shadowfang Keep = "intellect,amplify"
+      Shaper's Terrace = "intellect"
+      Stratholme = "intellect,amplify"
+      The Barrow Deeps = "intellect,dampen"
+      The Deadmines = "intellect,amplify"
+      The Drowned City = "intellect"
+      The Hall of Thanes = "intellect"
+      The Stockade = "intellect,amplify"
+      The Temple of Atal'Hakkar = "intellect,dampen"
+      Uldaman = "intellect,amplify"
+      Wailing Caverns = "intellect,dampen"
+      Zul'Farrak = "intellect,dampen"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "instance"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "instance"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+  }
+  mixed = {
+    detected = {
+      amplify = "intellect,amplify"
+      both = "intellect,amplify,dampen"
+      nobody = "intellect,amplify"
+    }
+    reads = {
+      alpha = 0.95999999999999996
+      amplifyMode = "always"
+      amplifyOn = true
+      clickHints = true
+      covers = {
+        amplify = "party1,party2,party3,partypet2,partypet3,player"
+        dampen = "party1,party2,party3,partypet2,partypet3,player"
+        intellect = "party1,party2,party3,partypet3,player"
+      }
+      dampenMode = "detect"
+      dampenOn = true
+      footer = "17020 Arcane Brilliance"
+      intellectDuration = "2400"
+      intellectMode = "nil"
+      intellectOn = true
+      locked = false
+      look = {
+        border = {
+          1 = 0.25
+          2 = 0.78000000000000003
+          3 = 0.92000000000000004
+          4 = 0.84999999999999998
+        }
+        footerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.40000000000000002
+        }
+        header = {
+          1 = 0.23000000000000001
+          2 = 0.092999999999999999
+          3 = 0.11280000000000001
+          4 = 0.97999999999999998
+        }
+        headerLine = {
+          1 = 1
+          2 = 0.42999999999999999
+          3 = 0.16
+          4 = 0.69999999999999996
+        }
+        icon = "Interface\\Icons\\Spell_Fire_FireBolt02"
+        title = "|cffff6e29Magely|r"
+      }
+      popoverSide = "auto"
+      showSolo = false
+      trackPets = true
+    }
+  }
+  saved = {
+    amplifyInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = false
+      Blackmaw Hold = false
+      Blackrock Depths = true
+      Blackrock Spire = true
+      City of Dalaran = false
+      Dire Maul = true
+      Excavation Site: Wetlands = false
+      Gnomeregan = false
+      Hyjal Summit = false
+      Krol'Dok Stronghold = false
+      Maraudon = true
+      Onyxia's Lair = false
+      Ragefire Chasm = true
+      Razorfen Downs = true
+      Razorfen Kraul = false
+      Ruins of Lordaeron = false
+      Scarlet Monastery = true
+      Scholomance = false
+      Shadowfang Keep = true
+      Shaper's Terrace = false
+      Stratholme = true
+      The Barrow Deeps = false
+      The Deadmines = true
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = true
+      The Temple of Atal'Hakkar = false
+      Uldaman = true
+      Wailing Caverns = false
+      Zul'Farrak = false
+    }
+    amplifyMode = "always"
+    dampenInstances = {
+      Alcaz Prison = false
+      Blackfathom Deeps = true
+      Blackmaw Hold = false
+      Blackrock Depths = false
+      Blackrock Spire = false
+      City of Dalaran = false
+      Dire Maul = false
+      Excavation Site: Wetlands = false
+      Gnomeregan = true
+      Hyjal Summit = true
+      Krol'Dok Stronghold = false
+      Maraudon = false
+      Onyxia's Lair = true
+      Ragefire Chasm = false
+      Razorfen Downs = false
+      Razorfen Kraul = true
+      Ruins of Lordaeron = false
+      Scarlet Monastery = false
+      Scholomance = true
+      Shadowfang Keep = false
+      Shaper's Terrace = false
+      Stratholme = false
+      The Barrow Deeps = true
+      The Deadmines = false
+      The Drowned City = false
+      The Hall of Thanes = false
+      The Stockade = false
+      The Temple of Atal'Hakkar = true
+      Uldaman = false
+      Wailing Caverns = true
+      Zul'Farrak = true
+    }
+    dampenMode = "detect"
+    frameAlpha = 0.95999999999999996
+    learnedDurations = {
+      Arcane Intellect = 2400
+      interface = 16001
+    }
+    lockFrame = false
+    popoverSide = "auto"
+    showClickHints = true
+    showSolo = false
+    trackAmplify = true
+    trackDampen = true
+    trackIntellect = true
+    trackPets = true
+  }
+}

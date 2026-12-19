@@ -186,7 +186,7 @@ the character's saved `Magely.lua` and Bugsy, and confirmed by the Buffy session
 | Durations keyed by the Interface (#104): the first learn replaces the v1.1.2 table | PASS: `learnedDurations` = `{ interface = 16001, Amplify Magic 600, Dampen Magic 600, Arcane Intellect 3600.001 }`, with no `build` (dump 11:14:45; the file saved at the exit, 11:15:07, holds the same) |
 | ...and survives a full exit | PASS: after a full exit and relaunch, the table is still keyed `interface = 16001` (dump 11:16:07; file 11:16:59). Amplify and Intellect were relearned from their live auras at login (600.004, 3600.005); Dampen kept 600 |
 | Errors | Bugsy: nothing from `AddOns/Magely/` in the last 3 sessions |
-| Instance keys, for #92 | All 31 keys of `INSTANCE_DB`, and of the saved `amplifyInstances` and `dampenInstances`, equal Buffy's `Family/Instances.lua` (Buffy #108, 8618686): no instance-key migration |
+| Instance keys, for #92 | All 31 keys of `INSTANCE_DB`, and of the saved `amplifyInstances` and `dampenInstances`, equal Buffy's `Family/Instances.lua` (Buffy #108, 8618686): no instance-key migration. Since #92 they are matched by map ID; the dungeon step of `/fp steps mp check` is the in-game check, **not run yet** |
 
 Not run in game before the release: #93's fix (Amplify cast on someone in a fight, with Intellect
 untracked, bringing the window back after it), and the "by instance" and Brilliance items left open

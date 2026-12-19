@@ -3,20 +3,25 @@
 -- Registers through Retail's Settings framework (WoW: Forever 1.60.1)
 -- ============================================================================
 
+local _, ns = ...
 local ADDON_NAME = "Magely"
 local API = Magely.API
 
 -- MagelyCompat.lua has already said in chat why Magely cannot start if the
--- shared library is missing. Stop here rather than building half an addon and
--- failing further down, far from the cause.
-if not API then return end
+-- shared library is missing, and MagelyFamily.lua if its Mage rules are. Stop
+-- here rather than building half an addon and failing further down, far from
+-- the cause.
+if not API or not ns.mage then return end
+
+-- Buffy's Mage recipe, built for Magely by MagelyFamily.lua (#92): which
+-- setting turns each buff on, which holds its mode, and the instance list.
+local MAGE = ns.mage
 
 -- ─── Default configuration ──────────────────────────────────────────────────
 
--- When the Amplify Magic and Dampen Magic rows appear. Each buff has its own
--- mode, and both rows can show at once.
-local BUFF_MODES = { always = true, detect = true, instance = true }
-
+-- Magely's own list: the settings MagelyDB stores. The recipe has defaults for
+-- more (Buffy's restock, grow direction, scale), which Magely does not seed;
+-- tests/test_family.lua checks the shared values are equal.
 local DEFAULTS = {
     trackIntellect  = true,
     trackAmplify    = true,
@@ -33,7 +38,7 @@ local DEFAULTS = {
 
 -- Deliberately NOT in DEFAULTS:
 --   amplifyInstances, dampenInstances  -- [instance name] = bool, backfilled
---                                         from INSTANCE_DB by EnsureDefaults
+--                                         from the recipe by EnsureDefaults
 --   learnedDurations  -- [spellName] = seconds, scoped to the client's Interface
 --   visible, pos      -- the window's own state, written by Magely.lua
 --
@@ -128,108 +133,17 @@ end
 
 -- ─── Instances ──────────────────────────────────────────────────────────────
 --
--- { instance name, category, Amplify default, Dampen default, tooltip }
---
--- The names are WoW: Forever's, taken from Priestly's INSTANCE_DB, which is
--- keyed on exact GetInstanceInfo() names: Forever is Vanilla content plus
--- instances of its own, and TBC's list - which this addon carried before the
--- port - is dead content here. Scarlet Monastery, Maraudon, Dire Maul and
--- Blackrock Spire are one entry each because GetInstanceInfo() reports every
--- wing or half under one name. Apostrophes are ASCII.
---
--- The defaults are advice, not measurement: Amplify Magic raises the healing
--- a target receives as well as the magic damage it takes, so it suits
--- physical content; Dampen Magic is the reverse. Where the TBC build had an
--- opinion about a Vanilla instance it is kept. Forever's two raids are
--- catalogued from logs (#106). Its own dungeons are not yet, so neither row
--- appears there by instance until someone chooses to - the
--- unrecognised-instance report asks players to fill that in.
-local INSTANCE_DB = {
-    -- ── Raids, by size ───────────────────────────────────────────────
-    -- Forever's two raids: Dampen from the damage players took over three raid
-    -- nights on Warcraft Logs, one in The Barrow Deeps and two in Hyjal Summit
-    -- (#106; Buffy's docs/RAID-DAMAGE.md, Buffy #110).
-    { "The Barrow Deeps", "Raids", false, true,
-      "10 player. NEW in Forever. Heavy magic damage on every encounter: Frost (Well of Sorrow, "
-      .. "Chillhowl), Nature (Khalith the Dreadspinner), Arcane (Amethrax). Dampen helps." },
-    { "Hyjal Summit",     "Raids", false, true,
-      "20 player. NEW in Forever. Heavy magic damage on most encounters: Shadow (Kathris the "
-      .. "Haunted), Arcane and Shadow (Anara Chillwind), Nature (The Wild King, Nythus the Dreambound, "
-      .. "Ancient of Decay, Bandalar). Council of Thorns is mostly physical. Dampen helps. Note this is "
-      .. "Forever's own raid, not the TBC one of the same name." },
-    { "Onyxia's Lair",    "Raids", false, true,
-      "40 player. Breath and Fireball: heavy Fire damage, so Dampen is commonly preferred." },
+-- The list is the recipe's (MAGE.instances): Forever's 31 instances from
+-- Family/Instances.lua, each with its `key`, map ID and category, and from
+-- Family/Mage.lua the Mage's `amplify` and `dampen` defaults and the tooltip.
+-- The key is the saved choice's name and the row's label, the same names
+-- Magely has always saved; the map ID is what is matched, so an instance the
+-- client names differently, or in another language, still finds its choice.
+-- The defaults are advice, not measurement. A change to any of it is made in
+-- Buffy.
 
-    -- ── Dungeons, by level ───────────────────────────────────────────
-    { "Ragefire Chasm",   "Dungeons", true, false,
-      "Levels 13-18. Mostly physical; Jergosh the Invoker casts Shadow Bolt. Amplify is usually "
-      .. "safe." },
-    { "The Hall of Thanes", "Dungeons", false, false,
-      "Levels 13-18. NEW in Forever. Encounters are not catalogued yet." },
-    { "Ruins of Lordaeron", "Dungeons", false, false,
-      "Levels 15-20. NEW in Forever. Encounters are not catalogued yet." },
-    { "Wailing Caverns",  "Dungeons", false, true,
-      "Levels 15-25. Nature damage from the Druids of the Fang throughout; Dampen helps." },
-    { "The Deadmines",    "Dungeons", true, false,
-      "Levels 18-23. Primarily physical, with some Fire. Amplify is usually fine." },
-    { "Shadowfang Keep",  "Dungeons", true, false,
-      "Levels 22-30. Arugal and shadow casters, but usually fine for Amplify in level-appropriate "
-      .. "groups." },
-    { "The Stockade",     "Dungeons", true, false,
-      "Levels 22-30. Primarily physical damage; Amplify is usually fine." },
-    { "Excavation Site: Wetlands", "Dungeons", false, false,
-      "Levels 24-29. NEW in Forever. Encounters are not catalogued yet." },
-    { "Blackfathom Deeps", "Dungeons", false, true,
-      "Levels 24-32. Nature and Frost casters, and Twilight Lord Kelris' Mind Blast; Dampen "
-      .. "helps." },
-    { "City of Dalaran",  "Dungeons", false, false,
-      "Levels 28-33. NEW in Forever. Encounters are not catalogued yet." },
-    { "Scarlet Monastery", "Dungeons", true, false,
-      "Levels 28-45, all four wings. The Armory and Cathedral are physical; the Graveyard has "
-      .. "shadow casters. Amplify suits most runs." },
-    { "Gnomeregan",       "Dungeons", false, true,
-      "Levels 29-38. Nature, Fire and mechanical damage; Dampen is often worth it." },
-    { "Razorfen Kraul",   "Dungeons", false, true,
-      "Levels 30-40. Nature and poison casters throughout; Dampen helps." },
-    { "The Drowned City", "Dungeons", false, false,
-      "Levels 35-40. NEW in Forever. Encounters are not catalogued yet." },
-    { "Krol'Dok Stronghold", "Dungeons", false, false,
-      "Levels 40-45. NEW in Forever. Encounters are not catalogued yet." },
-    { "Razorfen Downs",   "Dungeons", true, false,
-      "Levels 40-50. Amplify is usually fine; Amnennar deals Shadow and Frost damage at the end." },
-    { "Uldaman",          "Dungeons", true, false,
-      "Levels 42-52. Primarily physical, with some Nature and Arcane. Amplify is usually fine." },
-    { "Zul'Farrak",       "Dungeons", false, true,
-      "Levels 44-54. Witch Doctor Zum'rah and Nature casters; Dampen helps." },
-    { "Maraudon",         "Dungeons", true, false,
-      "Levels 45-57, all entrances. Amplify is usually fine." },
-    { "Alcaz Prison",     "Dungeons", false, false,
-      "Levels 48-53. NEW in Forever. Encounters are not catalogued yet." },
-    { "The Temple of Atal'Hakkar", "Dungeons", false, true,
-      "Levels 50-60. Magic damage spikes (Shade of Eranikus, Jammal'an); Dampen is favoured. "
-      .. "Known to players as the Sunken Temple." },
-    { "Blackrock Depths", "Dungeons", true, false,
-      "Levels 52-60. Situational; Amplify in the low-pressure sections." },
-    { "Blackrock Spire",  "Dungeons", true, false,
-      "Levels 55-60, Lower and Upper. Amplify is often acceptable." },
-    { "Blackmaw Hold",    "Dungeons", false, false,
-      "Levels 55-60. NEW in Forever. Encounters are not catalogued yet." },
-    { "Dire Maul",        "Dungeons", true, false,
-      "Levels 58-60, all wings. Amplify is often fine outside caster-heavy pulls." },
-    { "Scholomance",      "Dungeons", false, true,
-      "Levels 58-60. Caster-heavy pulls; Dampen recommended." },
-    { "Stratholme",       "Dungeons", false, true,
-      "Levels 58-60, both sides. Frequent magic damage favours Dampen." },
-    { "Shaper's Terrace", "Dungeons", false, false,
-      "Levels 58-60. NEW in Forever. Encounters are not catalogued yet." },
-}
-
--- Which saved map belongs to which buff, and which column of INSTANCE_DB holds
--- its default.
-local INSTANCE_MAPS = {
-    amplify = { key = "amplifyInstances", column = 3, label = "Amplify Magic" },
-    dampen  = { key = "dampenInstances",  column = 4, label = "Dampen Magic" },
-}
+-- Which saved map belongs to which buff.
+local INSTANCE_MAPS = { amplify = "amplifyInstances", dampen = "dampenInstances" }
 
 -- ─── Ensure defaults ────────────────────────────────────────────────────────
 
@@ -264,9 +178,10 @@ function Magely_EnsureDefaults()
     -- A mode this build does not know (a typo, or a later build's) would
     -- otherwise be read as the default by the getter but shown as nothing in
     -- the panel, where no radio would be checked.
-    for _, key in ipairs({ "amplifyMode", "dampenMode" }) do
-        if not BUFF_MODES[db[key]] then
-            db[key] = DEFAULTS[key]
+    for _, def in ipairs(MAGE.defs) do
+        local key, mode = MAGE.modeKeys[def.id], ns.buffMode(def)
+        if key and db[key] ~= mode then
+            db[key] = mode
             settings:Changed(key)
         end
     end
@@ -274,23 +189,23 @@ function Magely_EnsureDefaults()
     -- Backfill instances the saved maps do not name yet. Deliberately NOT
     -- pruning names the list no longer has, as Priestly does not: an entry
     -- the list does not name is inert - nothing reads these maps except the
-    -- instance check, which looks up the zone you are standing in - so pruning
+    -- visibility rule, which looks up the instance you are in - so pruning
     -- buys tidiness and costs a player's own choices for good.
-    for _, map in pairs(INSTANCE_MAPS) do
-        local saved = db[map.key]
+    for id, key in pairs(INSTANCE_MAPS) do
+        local saved = db[key]
         local touched = false
         if type(saved) ~= "table" then
             saved = {}
-            db[map.key] = saved
+            db[key] = saved
             touched = true
         end
-        for _, entry in ipairs(INSTANCE_DB) do
-            if saved[entry[1]] == nil then
-                saved[entry[1]] = entry[map.column]
+        for _, entry in ipairs(MAGE.instances) do
+            if saved[entry.key] == nil then
+                saved[entry.key] = entry[id]
                 touched = true
             end
         end
-        if touched then settings:Changed(map.key) end
+        if touched then settings:Changed(key) end
     end
 
     -- The build a development copy last announced, up to v1.1.2 (#94). Nothing
@@ -358,114 +273,24 @@ function Magely_GetLearnedDuration(spellName)
     return store and store[spellName] or nil
 end
 
--- ─── By instance ────────────────────────────────────────────────────────────
+-- ─── The optional rows ──────────────────────────────────────────────────────
+--
+-- When Amplify and Dampen show is Family/Family.lua's rule (ns.isVisible, which
+-- Magely.lua gives the engine). What is left here is what the panel needs.
 
--- Whether the instance the player stands in is checked, per buff. Updated on
--- every zone change and on every change to the list.
-local g_InInstance = { amplify = false, dampen = false }
-
--- Instances already reported as unrecognised, so the message appears once per
--- session rather than on every zone-in.
-local g_ReportedUnknown = {}
-
--- "always" | "detect" | "instance" for one of the two optional buffs.
+-- "always" | "detect" | "instance" for one of the two optional buffs, nil
+-- for a buff with no mode: the mode the rule itself follows.
 function Magely_GetBuffMode(defId)
-    local key = (defId == "amplify" and "amplifyMode") or (defId == "dampen" and "dampenMode")
-    if not key then return nil end
-    local mode = MagelyDB and MagelyDB[key]
-    if BUFF_MODES[mode] then return mode end
-    return DEFAULTS[key]
-end
-
-local function CheckCurrentInstance()
-    -- Out in the world this returns the CONTINENT ("Eastern Kingdoms" while
-    -- standing in Undercity), not an empty string, so the name alone is not a
-    -- test for "am I in an instance". instanceType is "none" outdoors and
-    -- "party"/"raid" inside one - gate on that rather than relying on the
-    -- continent never matching an entry in INSTANCE_DB.
-    local name, instanceType = GetInstanceInfo()
-    if not name or name == "" or instanceType == "none" then
-        g_InInstance.amplify, g_InInstance.dampen = false, false
-        return
-    end
-
-    local known = false
-    for defId, map in pairs(INSTANCE_MAPS) do
-        local saved = MagelyDB and MagelyDB[map.key]
-        g_InInstance[defId] = (type(saved) == "table" and saved[name] == true) or false
-        if type(saved) == "table" and saved[name] ~= nil then known = true end
-    end
-
-    -- The list is keyed on exact instance names that mostly cannot be verified
-    -- until the level cap rises, and a wrong key fails SILENTLY - the mode
-    -- simply never fires, with nothing to explain why. So say something: the
-    -- players standing in these instances are the only ones who can measure
-    -- them. Narrowly, though: battlegrounds and arenas report an instanceType
-    -- too, and a player who has not chosen "by instance" for either buff is
-    -- being told about a feature they are not using - and would be marked as
-    -- told, so the message would never appear once they did turn it on.
-    local relevantType = (instanceType == "party" or instanceType == "raid")
-    local modeActive = Magely_GetBuffMode("amplify") == "instance"
-        or Magely_GetBuffMode("dampen") == "instance"
-    if relevantType and modeActive and MagelyDB and not known and not g_ReportedUnknown[name] then
-        g_ReportedUnknown[name] = true
-        if DEFAULT_CHAT_FRAME then
-            DEFAULT_CHAT_FRAME:AddMessage(
-                "|cff3fc7eb[Magely]|r does not recognise this instance: |cffffffff\"" ..
-                tostring(name) .. "\"|r - Amplify and Dampen Magic's \"by instance\" mode " ..
-                "cannot work here. Please report that name so it can be added.")
-        end
+    for _, def in ipairs(MAGE.defs) do
+        if def.id == defId then return ns.buffMode(def) end
     end
 end
 
 -- One instance's flag for one buff. `which` is "amplify" or "dampen".
 function Magely_SetInstance(which, name, tracked)
-    local map = INSTANCE_MAPS[which]
-    if not map or not name then return end
-    settings:SetIn(map.key, name, tracked and true or false)
-end
-
--- ─── When the optional rows appear ──────────────────────────────────────────
-
--- Anyone in these groups carrying one of `names`? A read the client refuses
--- (combat aura secrecy) counts as yes: it is not evidence that nobody has the
--- buff, and making a row vanish at the pull would be worse than leaving it.
--- Read through the ENGINE, not the compat layer: this runs from ActiveDefs,
--- immediately before the rows ask about the same members, so going straight to
--- API.ReadBuff would walk everybody's auras a second time. The engine routes
--- the read through whatever aura pass the window has open.
---
--- No guard on Magely.engine: RefreshSpellData publishes it BEFORE
--- Magely.auraNames, so `names` being set is already proof the engine is.
-local function DetectedInGroup(groups, ord, names)
-    if not groups or not ord or not names then return false end
-    local eng = Magely.engine
-    for _, gn in ipairs(ord) do
-        for _, m in ipairs(groups[gn] or {}) do
-            local status = eng:ReadAura(m.unit, names)
-            if status == "HAS" or status == "BLOCKED" then return true end
-        end
-    end
-    return false
-end
-
--- The engine's isVisible rule for one buff, over the roster it is about to
--- draw. Intellect always shows (when known and tracked - the engine decides
--- that part); Amplify and Dampen each follow their own mode.
---
--- The detect mode matches on the names Magely.lua resolves from spell IDs at
--- runtime (Magely.auraNames), so it stays correct in every locale. Before
--- they are published nothing can be matched, and nothing is detected.
-function Magely_ShouldShowBuff(defId, groups, ord)
-    local mode = Magely_GetBuffMode(defId)
-    if not mode then return true end
-    if not MagelyDB then return false end
-    if mode == "always" then return true end
-    if mode == "detect" then
-        local names = Magely.auraNames and Magely.auraNames[defId]
-        return DetectedInGroup(groups, ord, names)
-    end
-    return g_InInstance[defId] == true
+    local key = INSTANCE_MAPS[which]
+    if not key or not name then return end
+    settings:SetIn(key, name, tracked and true or false)
 end
 
 -- ─── Accessors ──────────────────────────────────────────────────────────────
@@ -476,10 +301,8 @@ end
 
 function Magely_IsBuffEnabled(defId)
     if not MagelyDB then return true end
-    if defId == "intellect" then return MagelyDB.trackIntellect ~= false end
-    if defId == "amplify"   then return MagelyDB.trackAmplify ~= false end
-    if defId == "dampen"    then return MagelyDB.trackDampen ~= false end
-    return true
+    local key = MAGE.enabledKeys[defId]
+    return not key or MagelyDB[key] ~= false
 end
 
 function Magely_GetFrameAlpha()
@@ -701,15 +524,6 @@ end
 
 -- ─── Instance tab ───────────────────────────────────────────────────────────
 
--- Changing which instances count can add or remove a row, so every control
--- that touches the list re-checks where the player stands and asks for the
--- same rebuild - Priestly's bulk buttons once updated the detector and
--- stopped there, leaving the row stale until something unrelated rebuilt.
-local function InstanceChanged()
-    CheckCurrentInstance()
-    Rebuild()
-end
-
 local function BuildInstanceTab(parent, panelWidth)
     local scroll = SafeFrame("ScrollFrame", parent:GetName() .. "Scroll", parent,
         "UIPanelScrollFrameTemplate")
@@ -734,8 +548,8 @@ local function BuildInstanceTab(parent, panelWidth)
     iy.v = iy.v - (TextHeight(desc, 32) + 10)
 
     local categories, catOrder = {}, {}
-    for _, entry in ipairs(INSTANCE_DB) do
-        local cat = entry[2]
+    for _, entry in ipairs(MAGE.instances) do
+        local cat = entry.category
         if not categories[cat] then
             categories[cat] = {}
             catOrder[#catOrder + 1] = cat
@@ -749,7 +563,7 @@ local function BuildInstanceTab(parent, panelWidth)
     for _, cat in ipairs(catOrder) do
         MakeHeader(child, iy, cat, panelWidth)
         for _, entry in ipairs(categories[cat]) do
-            local instName, tooltip = entry[1], entry[5] or ""
+            local instName, tooltip = entry.key, entry.tooltip or ""
             local slug = instName:gsub("%W", "")
 
             local row = CreateFrame("Frame", "MagelyInstRow_" .. slug, child)
@@ -760,21 +574,20 @@ local function BuildInstanceTab(parent, panelWidth)
             nameFs:SetPoint("LEFT", row, "LEFT", 0, 0)
             nameFs:SetWidth(NAME_W)
             nameFs:SetJustifyH("LEFT")
-            nameFs:SetText(instName)
+            nameFs:SetText(entry.label or instName)
 
             -- Named per buff AND per instance: the index restarts per
             -- category, so an index-based name would let two instances
             -- share one global and _G would keep only one of them.
             for col, which in ipairs({ "amplify", "dampen" }) do
-                local map = INSTANCE_MAPS[which]
                 local box = MakeCheckButton(child, "MagelyInst_" .. which .. "_" .. slug,
                     which == "amplify" and "Amp" or "Damp")
                 box:SetPoint("LEFT", row, "LEFT", NAME_W + 8 + (col - 1) * COL_W, 0)
-                box:SetChecked(MagelyDB[map.key][instName] == true)
+                box:SetChecked(MagelyDB[INSTANCE_MAPS[which]][instName] == true)
                 box._instName, box._which = instName, which
                 box:SetScript("OnClick", function(self)
                     Magely_SetInstance(self._which, self._instName, self:GetChecked() and true or false)
-                    InstanceChanged()
+                    Rebuild()
                 end)
                 boxes[#boxes + 1] = box
             end
@@ -783,7 +596,7 @@ local function BuildInstanceTab(parent, panelWidth)
                 row:EnableMouse(true)
                 row:SetScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:AddLine(instName, ACCENT[1], ACCENT[2], ACCENT[3])
+                    GameTooltip:AddLine(entry.label or instName, ACCENT[1], ACCENT[2], ACCENT[3])
                     GameTooltip:AddLine(" ")
                     GameTooltip:AddLine(tooltip, 1, 1, 1, true)
                     GameTooltip:Show()
@@ -802,15 +615,15 @@ local function BuildInstanceTab(parent, panelWidth)
     btnDefaults:SetPoint("TOPLEFT", child, "TOPLEFT", 0, iy.v)
     btnDefaults:SetText("Reset Defaults")
     btnDefaults:SetScript("OnClick", function()
-        for _, entry in ipairs(INSTANCE_DB) do
-            for which, map in pairs(INSTANCE_MAPS) do
-                Magely_SetInstance(which, entry[1], entry[map.column])
+        for _, entry in ipairs(MAGE.instances) do
+            for which in pairs(INSTANCE_MAPS) do
+                Magely_SetInstance(which, entry.key, entry[which])
             end
         end
         for _, box in ipairs(boxes) do
-            box:SetChecked(MagelyDB[INSTANCE_MAPS[box._which].key][box._instName] == true)
+            box:SetChecked(MagelyDB[INSTANCE_MAPS[box._which]][box._instName] == true)
         end
-        InstanceChanged()
+        Rebuild()
     end)
 
     iy.v = iy.v - 30
@@ -830,7 +643,6 @@ local function BuildModeSection(child, y, which, label, width)
         { key = "instance", label = "Show by instance (configure in the |cff3fc7ebInstances|r tab)" },
     }, Magely_GetBuffMode(which), function(key)
         Magely_SetConfig(which .. "Mode", key)
-        CheckCurrentInstance()
         Rebuild()
     end)
 end
@@ -1119,8 +931,8 @@ local function IsMage()
     return class == "MAGE"
 end
 
--- Zoning is where a row can appear by instance, so every zone change
--- re-checks where the player stands and asks for a rebuild. Through
+-- Zoning is where a row can appear by instance, so every zone change asks for a
+-- rebuild, and the rule looks at where the player stands then. Through
 -- Magely_ForceRebuild, not a refresh: a refresh does nothing for a window
 -- that is not open, and a window that closed itself for want of rows has to
 -- be able to come back when a zone gives it one. Magely.lua's ForceRebuild
@@ -1132,13 +944,11 @@ cfgFrame:SetScript("OnEvent", function(self, event, isInitialLogin, isReloadingU
     if event == "PLAYER_LOGIN" then
         Magely_EnsureDefaults()
         RegisterPanel()
-        CheckCurrentInstance()
         return
     end
     if event == "PLAYER_ENTERING_WORLD" then
         Magely_HandleEnteringWorld(isInitialLogin, isReloadingUi)
     end
-    CheckCurrentInstance()
     Rebuild()
 end)
 
@@ -1156,14 +966,9 @@ end
 Magely._testConfig = {
     TextHeight           = TextHeight,
     DEFAULTS             = DEFAULTS,
-    BUFF_MODES           = BUFF_MODES,
-    INSTANCE_DB          = INSTANCE_DB,
     INSTANCE_MAPS        = INSTANCE_MAPS,
     DurationStore        = DurationStore,
     ClientInterface      = ClientInterface,
-    CheckCurrentInstance = CheckCurrentInstance,
-    inInstance           = function(defId) return g_InInstance[defId] end,
-    forgetReported       = function() g_ReportedUnknown = {} end,
     IsMage               = IsMage,
     eventFrame           = function() return cfgFrame end,
 }
