@@ -234,6 +234,9 @@ function Deploy-Magely {
         }
     $familyDest = Join-Path $dest "Family"
     if (Test-Path -LiteralPath $familyDest) {
+        # As the client's folder really is: -AddOnsPath may be relative or hold a
+        # "..", and the cut below needs the same spelling as FullName's.
+        $familyDest = (Resolve-Path -LiteralPath $familyDest).ProviderPath
         Get-ChildItem -LiteralPath $familyDest -File -Recurse |
             Where-Object { $files -notcontains ("Family/" + $_.FullName.Substring($familyDest.Length + 1).Replace('\', '/')) } |
             ForEach-Object {
