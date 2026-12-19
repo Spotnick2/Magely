@@ -268,6 +268,16 @@ do
     at = #WoW.messages
     slash("help")
     H.check(said(at):find(case[2], 1, true), "help says what left-click is set to (" .. case[1] .. "): " .. said(at))
+    -- The popover's own left click: the skip doesn't cover it (Codex, #110).
+    H.eq(said(at):find("left can cast Arcane Brilliance and spend a powder", 1, true) ~= nil, case[1] ~= "never",
+        "and whether a click on a member can spend a powder (" .. case[1] .. ")")
+    H.eq(said(at):find("skips a group recast", 1, true), nil, "not that recasts are skipped, while they aren't")
+    MagelyDB.buffDuration = true
+    at = #WoW.messages
+    slash("help")
+    H.eq(said(at):find("skips a group recast nobody needs (this click only", 1, true) ~= nil, case[1] ~= "never",
+        "with skipping on, help says so, for the row's click only (" .. case[1] .. ")")
+    MagelyDB.buffDuration = false
 end
 
 -- Reset works while locked, and says the window is still locked.

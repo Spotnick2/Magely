@@ -111,4 +111,10 @@ $extra += @(Get-ChildItem (Join-Path $RepoRoot "Tools") -Recurse -Filter "*.lua"
 . (Join-Path $PSScriptRoot "kit.ps1")
 $kit = Get-WowTestKit -RepoRoot $RepoRoot -KitDev:$KitDev
 & (Join-Path $kit "scripts\run.ps1") -RepoRoot $RepoRoot -Toc "Magely.toc" -Extra $extra -Lua $Lua
-exit $LASTEXITCODE
+$luaExit = $LASTEXITCODE
+
+# Tools/deploy.ps1, into temporary folders only (Wildly #94, #108). Here and
+# not in CI: it is a Windows script, and CI runs on Linux.
+& pwsh -NoProfile -File (Join-Path $PSScriptRoot "test_deploy.ps1") -Lua $Lua -Library $Library -LibGlass $LibGlass
+if ($LASTEXITCODE -ne 0) { exit 1 }
+exit $luaExit

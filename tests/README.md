@@ -71,6 +71,10 @@ exactly that, and fetches the kit at its pin with `tests/fetch_kit.sh`.
   **`pins.ps1`** (dot-sourced by `run.ps1` and `Tools/deploy.ps1`; Buffy's, copied whole, #88) says
   whether a local checkout is at its pin. A plain copy without `.git` (the cached pins included)
   reports its MINOR, matched against a `tag: rN` pin; a `.git` git can't read is never at the pin.
+- **`test_deploy.ps1`** (Wildly's, for Magely's TOC) runs `Tools/deploy.ps1` into temporary folders,
+  through an absolute path, a relative one, one holding `..`, one ending in a slash and a drive root
+  (a `subst` letter, removed after): each deploy must hold exactly the files the TOC lists, with
+  stale ones purged. `run.ps1` runs it last. CI doesn't: it runs on Linux.
 - **`check_package.py`** (Buffy's, copied unchanged, Buffy #88) — is a package (a ZIP or a folder)
   exactly the addon at a commit and its pinned libraries: the exact file set, the TOC with only its
   version filled in, the addon's files equal to the git blobs, the libraries equal to checkouts at

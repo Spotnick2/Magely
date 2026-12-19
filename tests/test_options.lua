@@ -234,6 +234,11 @@ H.eq(controls.buffDuration:IsVisible(), false, "and there is no group recast to 
 H.pick(controls.groupMode, "Whenever you click")
 H.eq(T.ui.host.groupMin(), nil, "whenever: no minimum")
 H.eq(T.ui.host.buffDuration(), false, "and recast at will")
+controls.buffDuration._scripts.OnEnter(controls.buffDuration)
+H.check(WoW.tooltipText():find("only the row's own left click", 1, true) ~= nil
+    and WoW.tooltipText():find("can still spend a powder", 1, true) ~= nil,
+    "hovering it says what it covers, and that a click on a member can still spend a powder")
+controls.buffDuration._scripts.OnLeave(controls.buffDuration)
 H.tick(controls.buffDuration, true)
 H.eq(T.ui.host.buffDuration(), true, "until skipping is ticked")
 H.tick(controls.buffDuration, false)

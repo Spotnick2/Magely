@@ -496,6 +496,9 @@ SlashCmdList["MAGELY"] = function(msg)
                 left = "Arcane Brilliance in a group when " .. min .. " or more need it, else Arcane Intellect"
             end
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   " .. left .. " (Intellect row); Amplify/Dampen on their rows")
+            if min ~= 0 and Magely_BuffDuration and Magely_BuffDuration() then
+                DEFAULT_CHAT_FRAME:AddMessage("               skips a group recast nobody needs (this click only, not the popover's)")
+            end
             DEFAULT_CHAT_FRAME:AddMessage("  Right-click  single buff on the first person missing it")
         else
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   buff the first person missing it")
@@ -504,7 +507,10 @@ SlashCmdList["MAGELY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Mouseover    open per-member popover")
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")
-        DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person (left casts Brilliance where the row would, even if they have it)")
+        DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person")
+        if INTELLECT.hasGroup and not (Magely_GroupMin and Magely_GroupMin() == 0) then
+            DEFAULT_CHAT_FRAME:AddMessage("               in a group, left can cast Arcane Brilliance and spend a powder, needed or not")
+        end
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
