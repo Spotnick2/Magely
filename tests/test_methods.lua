@@ -7,7 +7,7 @@
 -- tests cannot tell a FontString:SetTexCoord from a Texture's. This one
 -- exercises the addon as widely as is cheap - load, login, the window with
 -- every row kind, the popover and its hover, combat in and out, every slash
--- command, the options panel and every control in it - and then checks each
+-- command, both options pages and every control in them - and then checks each
 -- recorded Type:Method against the build's widget lists. The calls include
 -- the libraries' (LibGroupBuffs draws the window, LibGlass its material):
 -- they run in the addon's frames, so they are checked too.
@@ -72,17 +72,26 @@ for _, cmd in ipairs({ "help", "show", "hide", "show", "pos", "reset", "config",
 end
 WoW.flushTimers(1)
 
--- The options panel, built on its OnShow, and every control in it.
-local panel = _G["MagelyOptionsPanel"]
-H.check(panel ~= nil, "the options panel exists")
-run(panel, "OnShow")
-for name, w in pairs(_G) do
-    if type(name) == "string" and name:find("^Magely") and type(w) == "table" and rawget(w, "_scripts") then
-        run(w, "OnEnter")
-        run(w, "OnClick", "LeftButton")
-        run(w, "OnLeave")
-    end
+-- Both options pages, every control in them, and the instance dialog.
+local O = Magely._testOptions.O
+MagelyDB.amplifyMode, MagelyDB.groupMode = "instance", "min"
+H.openSettings("Window")
+H.openSettings("Magely")
+for key, control in pairs(O.controls) do
+    run(control, "OnEnter")
+    if control.menuGenerator then H.choices(control)
+    elseif control.Slider then H.slide(control, select(2, control.Slider:GetMinMaxValues()))
+    else H.tick(control, not MagelyDB[key]) end
+    run(control, "OnLeave")
 end
+local picker = O.pages.Magely.picker
+picker.Open(T.DEFS[2], nil)
+for _, filter in ipairs({ "Raids", "Dungeons", "selected", "all" }) do picker.SetFilter(filter) end
+for _, row in ipairs(picker.shown) do
+    run(row, "OnEnter") run(row, "OnClick", "LeftButton") run(row, "OnLeave")
+end
+picker.UseRecommended()
+picker.Save()
 WoW.flushTimers(1)
 
 -- The window's close button, last.

@@ -30,8 +30,11 @@ three.
 
 * **One row per group, per buff**, colour-coded by how many people are missing it, with the lowest
   remaining timer on the bar.
-* **One-click buffing.** Left-click casts Arcane Brilliance, right-click buffs the first person
-  missing Arcane Intellect. No targeting.
+* **One-click buffing.** In a group, left-click casts Arcane Brilliance. Right-click buffs the first
+  person missing Arcane Intellect. No targeting.
+* **You decide when a powder is spent.** Left-click can cast Arcane Brilliance whenever you click, only
+  when enough members need it, or never. It can also skip a recast nobody needs. Solo, it always
+  casts Arcane Intellect.
 * **Works before you have Arcane Brilliance.** While you only know Arcane Intellect, left-click
   simply buffs whoever needs it. Nothing is wired to a spell you do not have.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in
@@ -60,7 +63,7 @@ In the popover, **? beside the class icon** means spell range is unknown.
 /magely          toggle the window
 /magely show     force open
 /magely hide     close
-/magely config   open the options panel
+/magely config   open the options
 /magely reset    reset the window position
 /magely pos      why the window is where it is
 /magely help     full command and click reference, then the spell names Magely reads

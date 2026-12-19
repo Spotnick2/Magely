@@ -231,14 +231,14 @@ WoW.reset()
 WoW.build = "70123"                 -- any build: no copy says anything about it (#94)
 WoW.SetUnit("player", { name = "Karuzo Elegia", class = "DRUID" })
 MagelyDB, MagelySVCheck = nil, nil
-local panelFrame = _G["MagelyOptionsPanel"]
-panelFrame._category = nil
+local categories = Magely._testOptions.categories
+categories.main = nil
 WoW.dispatch("PLAYER_LOGIN")
 WoW.dispatch("PLAYER_ENTERING_WORLD", true, false)
 H.eq(#WoW.messages, 0, "a Druid hears nothing from Magely: " .. table.concat(WoW.messages, " | "))
 H.eq(MagelyDB, nil, "gets no saved table")
 H.eq(MagelySVCheck, nil, "in either scope")
-H.eq(panelFrame._category, nil, "and no options page")
+H.eq(categories.main, nil, "and no options page")
 H.eq(Magely_IsBuffEnabled("intellect"), true, "while the accessors still answer without a table")
 -- Nor does zoning do anything for it: no instance check, no rebuild asked.
 WoW.instanceName, WoW.instanceType = "Some New Dungeon", "party"
@@ -250,7 +250,7 @@ WoW.SetUnit("player", { name = "Karuzo Elegia", class = "MAGE" })
 WoW.dispatch("PLAYER_LOGIN")
 WoW.dispatch("PLAYER_ENTERING_WORLD", true, false)
 H.check(MagelyDB ~= nil, "a Mage gets the saved table")
-H.check(panelFrame._category ~= nil, "and the options page")
+H.check(categories.main ~= nil, "and the options page")
 H.check(type(MagelyDB.svLoadCheck) == "table" and type(MagelySVCheck.svLoadCheck) == "table",
     "and the load check ran, writing its marker in both scopes")
 H.check(not table.concat(WoW.messages, " "):find("build", 1, true),

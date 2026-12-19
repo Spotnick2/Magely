@@ -1,10 +1,9 @@
 -- ============================================================================
--- MagelyConfig.lua  –  Options panel and settings for Magely Forever
--- Registers through Retail's Settings framework (WoW: Forever 1.60.1)
+-- MagelyConfig.lua  –  Magely's settings: defaults, saved data and every write
+-- to it. The options pages are MagelyOptions.lua.
 -- ============================================================================
 
 local _, ns = ...
-local ADDON_NAME = "Magely"
 local API = Magely.API
 
 -- MagelyCompat.lua has already said in chat why Magely cannot start if the
@@ -21,7 +20,9 @@ local MAGE = ns.mage
 
 -- Magely's own list: the settings MagelyDB stores. The recipe has defaults for
 -- more (Buffy's restock, grow direction, scale), which Magely does not seed;
--- tests/test_family.lua checks the shared values are equal.
+-- tests/test_family.lua checks the shared values are equal. The last three are
+-- the window's, not the recipe's: they say what a group's left click may cast
+-- (#107), under the keys and defaults Buffy uses.
 local DEFAULTS = {
     trackIntellect  = true,
     trackAmplify    = true,
@@ -34,6 +35,9 @@ local DEFAULTS = {
     popoverSide     = "auto",     -- "auto" | "left" | "right"
     lockFrame       = false,
     showClickHints  = true,
+    buffDuration    = false,      -- true: the group buff only when someone needs it
+    groupMode       = "always",   -- "always" | "min" | "never"
+    groupMinCount   = 3,          -- 1-40, read in "min"
 }
 
 -- Deliberately NOT in DEFAULTS:
@@ -145,6 +149,14 @@ end
 -- Which saved map belongs to which buff.
 local INSTANCE_MAPS = { amplify = "amplifyInstances", dampen = "dampenInstances" }
 
+-- Whether Magely saves a setting, for the options pages: Buffy's shared sheet
+-- leaves out a control whose key the addon does not store. Magely's own answer,
+-- not a look in MagelyDB, where an old key could linger.
+local STORED = {}
+for key in pairs(DEFAULTS) do STORED[key] = true end
+for _, key in pairs(INSTANCE_MAPS) do STORED[key] = true end
+function ns.storesSetting(key) return STORED[key] == true end
+
 -- ─── Ensure defaults ────────────────────────────────────────────────────────
 
 -- The client's Interface, GetBuildInfo()'s 4th value (16001 on 1.60.1), or
@@ -185,6 +197,20 @@ function Magely_EnsureDefaults()
             settings:Changed(key)
         end
     end
+
+    -- The left-click settings, repaired to what they default to when they hold
+    -- something no page can write: the window would read them one way and the
+    -- page show another.
+    local function Repair(key, good)
+        if good then return end
+        db[key] = DEFAULTS[key]
+        settings:Changed(key)
+    end
+    local count = db.groupMinCount
+    Repair("buffDuration", type(db.buffDuration) == "boolean")
+    Repair("groupMode", db.groupMode == "always" or db.groupMode == "min" or db.groupMode == "never")
+    Repair("groupMinCount", type(count) == "number" and count >= 1 and count <= 40
+        and count == math.floor(count))
 
     -- Backfill instances the saved maps do not name yet. Deliberately NOT
     -- pruning names the list no longer has, as Priestly does not: an entry
@@ -332,6 +358,22 @@ function Magely_ShowSolo()
     return MagelyDB and MagelyDB.showSolo == true
 end
 
+-- PallyPower's "Buff Duration", its polarity and its default: false, a group
+-- row's left click casts Arcane Brilliance at will; true, only when somebody
+-- needs it (LibGroupBuffs r44).
+function Magely_BuffDuration()
+    return MagelyDB ~= nil and MagelyDB.buffDuration == true
+end
+
+-- When that click may spend a powder at all (LibGroupBuffs r45): nil whenever
+-- it would, 0 never, N only when at least N members need it.
+function Magely_GroupMin()
+    local mode = MagelyDB and MagelyDB.groupMode
+    if mode == "never" then return 0 end
+    if mode == "min" then return MagelyDB.groupMinCount end
+    return nil
+end
+
 -- ─── Has Blizzard fixed it? ──────────────────────────────────────────────────
 --
 -- The check lives in LibGroupBuffs-1.0's Settings. It keeps a `svLoadCheck`
@@ -347,579 +389,7 @@ function Magely_HandleEnteringWorld(isInitialLogin, isReloadingUi)
     settings:HandleEnteringWorld(isInitialLogin, isReloadingUi)
 end
 
--- ═════════════════════════════════════════════════════════════════════════════
--- OPTIONS PANEL  –  Two tabs: Settings | Instances
--- ═════════════════════════════════════════════════════════════════════════════
-
-local panel = CreateFrame("Frame", "MagelyOptionsPanel")
-panel.name = ADDON_NAME
-
--- Magely's accent, the #3fc7eb of its title.
-local ACCENT = { 0.25, 0.78, 0.92 }
-
--- ─── Widget helpers ─────────────────────────────────────────────────────────
---
--- The TBC build leaned on InterfaceOptionsCheckButtonTemplate and
--- OptionsSliderTemplate. Neither is guaranteed in the Retail UI this client
--- ships, and a template CreateFrame rejects is a load blocker, not a cosmetic
--- problem. So: ask for a template, accept that it may not be there, and draw
--- our own art when it is not.
-
-local CHECK_ART = {
-    normal    = "Interface\\Buttons\\UI-CheckBox-Up",
-    pushed    = "Interface\\Buttons\\UI-CheckBox-Down",
-    highlight = "Interface\\Buttons\\UI-CheckBox-Highlight",
-    checked   = "Interface\\Buttons\\UI-CheckBox-Check",
-}
-
--- Returns frame, templateApplied.
---
--- Never returns nil: callers go straight on to :SetPoint() and a nil here would
--- just move the load-blocking error one line down. If the template is missing
--- we fall back to a bare frame; if even that fails nothing about the UI can
--- work anyway, so let it raise.
-local function SafeFrame(frameType, name, parent, template, proof)
-    if template then
-        local ok, f = pcall(CreateFrame, frameType, name, parent, template)
-        if ok and f then
-            -- `proof` names a region the template is supposed to bring. Without
-            -- it we cannot tell an applied template from a missing one, because
-            -- a missing template does not throw - CreateFrame just returns a
-            -- bare frame (Priestly's docs/FOREVER-PROBE.md, section 3). The
-            -- region may be a parentKey in either case ("text" / "Text") or
-            -- only a global: templates name it "$parentText", capitalised.
-            local applied = true
-            if proof then
-                local Proof = proof:sub(1, 1):upper() .. proof:sub(2)
-                local fname = f.GetName and f:GetName()
-                applied = f[proof] ~= nil or f[Proof] ~= nil
-                    or (fname ~= nil and (_G[fname .. Proof] ~= nil or _G[fname .. proof] ~= nil))
-            end
-            return f, applied
-        end
-    end
-    return CreateFrame(frameType, name, parent), false
-end
-
--- A check button that looks right whether or not the template exists, with a
--- label we own (template label fields have moved around between UI versions).
-local function MakeCheckButton(parent, name, label, labelWidth)
-    local cb, templated = SafeFrame("CheckButton", name, parent, "UICheckButtonTemplate", "text")
-    cb:SetSize(24, 24)
-    if not templated then
-        cb:SetNormalTexture(CHECK_ART.normal)
-        cb:SetPushedTexture(CHECK_ART.pushed)
-        cb:SetHighlightTexture(CHECK_ART.highlight)
-        cb:SetCheckedTexture(CHECK_ART.checked)
-    end
-    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    fs:SetPoint("LEFT", cb, "RIGHT", 2, 0)
-    fs:SetJustifyH("LEFT")
-    if labelWidth then fs:SetWidth(labelWidth) end
-    fs:SetText(label or "")
-    cb.label = fs
-    return cb
-end
-
--- GetStringHeight returns 0 for a FontString that has not been laid out yet,
--- which is the normal state inside a scroll child built during OnShow. `0 or 16`
--- is 0 in Lua, so every one of these needs a real check or the next control
--- lands on top of the text.
-local function TextHeight(fs, fallback)
-    local h = fs and fs:GetStringHeight()
-    if not h or h <= 0 then return fallback or 16 end
-    return h
-end
-
--- One rebuild per change, which re-reads every setting. Out of combat it
--- redraws the window now. In combat nothing about the rows can change - they
--- are secure buttons - so a change made mid-fight takes effect when the
--- library rebuilds the visible window at combat end (ui:OnCombatEnd, which
--- Magely.lua calls on PLAYER_REGEN_ENABLED). A ScheduleRefresh as well would
--- only redraw the timers, which no setting here changes.
-local function Rebuild()
-    if Magely_ForceRebuild then Magely_ForceRebuild() end
-end
-
-local function MakeHeader(parent, yRef, text, width)
-    yRef.v = yRef.v - 14
-    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    fs:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, yRef.v)
-    fs:SetText(text)
-    yRef.v = yRef.v - TextHeight(fs) - 2
-    local line = parent:CreateTexture(nil, "ARTWORK")
-    line:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.45)
-    line:SetHeight(1)
-    line:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, yRef.v)
-    line:SetWidth(width or 480)
-    yRef.v = yRef.v - 8
-end
-
-local function MakeCheckbox(parent, yRef, label, dbKey, onChange)
-    yRef.v = yRef.v - 4
-    local cb = MakeCheckButton(parent, "MagelyCB_" .. dbKey, label)
-    cb:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, yRef.v)
-    cb:SetChecked(MagelyDB[dbKey] ~= false)
-    cb:SetScript("OnClick", function(self)
-        Magely_SetConfig(dbKey, self:GetChecked() and true or false)
-        if onChange then onChange(self:GetChecked()) end
-        Rebuild()
-    end)
-    yRef.v = yRef.v - 26
-    return cb
-end
-
-local function MakeDesc(parent, yRef, text, indent)
-    indent = indent or 32
-    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    fs:SetPoint("TOPLEFT", parent, "TOPLEFT", indent, yRef.v)
-    fs:SetWidth(440)
-    fs:SetJustifyH("LEFT")
-    fs:SetText("|cff999999" .. text .. "|r")
-    yRef.v = yRef.v - (TextHeight(fs) + 6)
-    return fs
-end
-
--- `group` prefixes the global names, so two radio groups whose keys match -
--- Amplify's and Dampen's are the same three - cannot collide in _G.
-local function MakeRadioGroup(parent, yRef, group, options, currentKey, onSelect)
-    local radios = {}
-    for _, opt in ipairs(options) do
-        yRef.v = yRef.v - 4
-        -- UIRadioButtonTemplate ships on this client, but fall back to the
-        -- checkbox art rather than risk a load-blocking CreateFrame throw.
-        local rb, templated = SafeFrame("CheckButton", "MagelyRB_" .. group .. "_" .. opt.key,
-            parent, "UIRadioButtonTemplate", "text")
-        rb:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, yRef.v)
-        if not templated then
-            rb:SetSize(20, 20)
-            rb:SetNormalTexture(CHECK_ART.normal)
-            rb:SetHighlightTexture(CHECK_ART.highlight)
-            rb:SetCheckedTexture(CHECK_ART.checked)
-        end
-        local textObj = rb.text or rb.Text or (rb:GetName() and _G[rb:GetName() .. "Text"])
-        if not textObj then
-            textObj = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            textObj:SetPoint("LEFT", rb, "RIGHT", 4, 0)
-            textObj:SetJustifyH("LEFT")
-        end
-        textObj:SetText(opt.label)
-        textObj:SetFontObject("GameFontHighlight")
-        rb._key = opt.key
-        radios[#radios + 1] = rb
-        rb:SetScript("OnClick", function(self)
-            for _, other in ipairs(radios) do
-                other:SetChecked(other._key == self._key)
-            end
-            onSelect(self._key)
-        end)
-        yRef.v = yRef.v - 22
-    end
-    -- Set initial state AFTER all are built
-    for _, rb in ipairs(radios) do
-        rb:SetChecked(rb._key == currentKey)
-    end
-    return radios
-end
-
--- ─── Instance tab ───────────────────────────────────────────────────────────
-
-local function BuildInstanceTab(parent, panelWidth)
-    local scroll = SafeFrame("ScrollFrame", parent:GetName() .. "Scroll", parent,
-        "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 0, 0)
-    scroll:SetPoint("BOTTOMRIGHT", -16, 0)
-
-    local child = CreateFrame("Frame", parent:GetName() .. "Child")
-    child:SetSize(panelWidth, 900)
-    scroll:SetScrollChild(child)
-
-    local iy = { v = 0 }
-
-    iy.v = iy.v - 4
-    local desc = child:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", child, "TOPLEFT", 0, iy.v)
-    desc:SetWidth(panelWidth - 20)
-    desc:SetJustifyH("LEFT")
-    desc:SetText("|cff999999When Amplify Magic or Dampen Magic is set to \"by instance\" in " ..
-        "Settings, its row appears when you zone into an instance checked in its column. " ..
-        "Hover an instance for advice. Forever's own dungeons are not catalogued yet, so " ..
-        "they start unchecked. Either way a row only appears once you have learned the spell.|r")
-    iy.v = iy.v - (TextHeight(desc, 32) + 10)
-
-    local categories, catOrder = {}, {}
-    for _, entry in ipairs(MAGE.instances) do
-        local cat = entry.category
-        if not categories[cat] then
-            categories[cat] = {}
-            catOrder[#catOrder + 1] = cat
-        end
-        categories[cat][#categories[cat] + 1] = entry
-    end
-
-    local NAME_W, COL_W, ROW_H = 250, 74, 24
-    local boxes = {}   -- { box, which, instName }
-
-    for _, cat in ipairs(catOrder) do
-        MakeHeader(child, iy, cat, panelWidth)
-        for _, entry in ipairs(categories[cat]) do
-            local instName, tooltip = entry.key, entry.tooltip or ""
-            local slug = instName:gsub("%W", "")
-
-            local row = CreateFrame("Frame", "MagelyInstRow_" .. slug, child)
-            row:SetSize(panelWidth - 20, ROW_H - 2)
-            row:SetPoint("TOPLEFT", child, "TOPLEFT", 0, iy.v)
-
-            local nameFs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            nameFs:SetPoint("LEFT", row, "LEFT", 0, 0)
-            nameFs:SetWidth(NAME_W)
-            nameFs:SetJustifyH("LEFT")
-            nameFs:SetText(entry.label or instName)
-
-            -- Named per buff AND per instance: the index restarts per
-            -- category, so an index-based name would let two instances
-            -- share one global and _G would keep only one of them.
-            for col, which in ipairs({ "amplify", "dampen" }) do
-                local box = MakeCheckButton(child, "MagelyInst_" .. which .. "_" .. slug,
-                    which == "amplify" and "Amp" or "Damp")
-                box:SetPoint("LEFT", row, "LEFT", NAME_W + 8 + (col - 1) * COL_W, 0)
-                box:SetChecked(MagelyDB[INSTANCE_MAPS[which]][instName] == true)
-                box._instName, box._which = instName, which
-                box:SetScript("OnClick", function(self)
-                    Magely_SetInstance(self._which, self._instName, self:GetChecked() and true or false)
-                    Rebuild()
-                end)
-                boxes[#boxes + 1] = box
-            end
-
-            if tooltip ~= "" then
-                row:EnableMouse(true)
-                row:SetScript("OnEnter", function(self)
-                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:AddLine(entry.label or instName, ACCENT[1], ACCENT[2], ACCENT[3])
-                    GameTooltip:AddLine(" ")
-                    GameTooltip:AddLine(tooltip, 1, 1, 1, true)
-                    GameTooltip:Show()
-                end)
-                row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            end
-
-            iy.v = iy.v - ROW_H
-        end
-        iy.v = iy.v - 4
-    end
-
-    iy.v = iy.v - 6
-    local btnDefaults = SafeFrame("Button", parent:GetName() .. "Defaults", child, "UIPanelButtonTemplate")
-    btnDefaults:SetSize(130, 22)
-    btnDefaults:SetPoint("TOPLEFT", child, "TOPLEFT", 0, iy.v)
-    btnDefaults:SetText("Reset Defaults")
-    btnDefaults:SetScript("OnClick", function()
-        for _, entry in ipairs(MAGE.instances) do
-            for which in pairs(INSTANCE_MAPS) do
-                Magely_SetInstance(which, entry.key, entry[which])
-            end
-        end
-        for _, box in ipairs(boxes) do
-            box:SetChecked(MagelyDB[INSTANCE_MAPS[box._which]][box._instName] == true)
-        end
-        Rebuild()
-    end)
-
-    iy.v = iy.v - 30
-    child:SetHeight(math.abs(iy.v) + 20)
-    return scroll
-end
-
--- ─── Build the panel ────────────────────────────────────────────────────────
-
--- The radios for one of the optional buffs, and what "detected" and "by
--- instance" mean for it.
-local function BuildModeSection(child, y, which, label, width)
-    MakeHeader(child, y, label, width)
-    MakeRadioGroup(child, y, which, {
-        { key = "always",   label = "Always show " .. label },
-        { key = "detect",   label = "Show when detected on a group member" },
-        { key = "instance", label = "Show by instance (configure in the |cff3fc7ebInstances|r tab)" },
-    }, Magely_GetBuffMode(which), function(key)
-        Magely_SetConfig(which .. "Mode", key)
-        Rebuild()
-    end)
-end
-
-local function BuildPanel(panel)
-    if panel._built then return end
-    panel._built = true
-    Magely_EnsureDefaults()
-
-    local PANEL_W = 490
-
-    local titleFs = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-    titleFs:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, -14)
-    titleFs:SetText("|cff3fc7ebMagely|r")
-
-    local verFs = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    verFs:SetPoint("LEFT", titleFs, "RIGHT", 6, 0)
-    verFs:SetText("|cff555577" .. API.AddonVersion(ADDON_NAME) .. "|r")
-
-    -- ── Tab bar ─────────────────────────────────────────────────────────────
-    local TAB_Y = -38
-    local tabNames = { "Settings", "Instances" }
-    local tabButtons, tabFrames = {}, {}
-
-    local function SelectTab(idx)
-        for i, btn in ipairs(tabButtons) do
-            if i == idx then
-                btn:SetNormalFontObject("GameFontHighlight")
-                btn.bg:SetColorTexture(0.08, 0.20, 0.28, 0.90)
-                btn.underline:Show()
-            else
-                btn:SetNormalFontObject("GameFontNormalSmall")
-                btn.bg:SetColorTexture(0.08, 0.08, 0.15, 0.60)
-                btn.underline:Hide()
-            end
-        end
-        for i, f in ipairs(tabFrames) do
-            if i == idx then f:Show() else f:Hide() end
-        end
-    end
-
-    local tabX = 14
-    for i, name in ipairs(tabNames) do
-        local btn = CreateFrame("Button", "MagelyTab" .. i, panel)
-        btn:SetSize(100, 24)
-        btn:SetPoint("TOPLEFT", panel, "TOPLEFT", tabX, TAB_Y)
-        btn:SetNormalFontObject("GameFontNormalSmall")
-        btn:SetText(name)
-
-        btn.bg = btn:CreateTexture(nil, "BACKGROUND")
-        btn.bg:SetAllPoints()
-        btn.bg:SetColorTexture(0.08, 0.08, 0.15, 0.60)
-
-        btn.underline = btn:CreateTexture(nil, "ARTWORK")
-        btn.underline:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.85)
-        btn.underline:SetHeight(2)
-        btn.underline:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 2, 0)
-        btn.underline:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -2, 0)
-        btn.underline:Hide()
-
-        btn:SetScript("OnClick", function() SelectTab(i) end)
-        tabButtons[i] = btn
-        tabX = tabX + 104
-    end
-
-    local tabSep = panel:CreateTexture(nil, "ARTWORK")
-    tabSep:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.40)
-    tabSep:SetHeight(1)
-    tabSep:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, TAB_Y - 26)
-    tabSep:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -14, TAB_Y - 26)
-
-    local CONTENT_TOP = TAB_Y - 32
-
-    -- ═════════════════════════════════════════════════════════════════════════
-    -- TAB 1: Settings
-    -- ═════════════════════════════════════════════════════════════════════════
-
-    local scroll = SafeFrame("ScrollFrame", "MagelySettingsScroll", panel, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, CONTENT_TOP)
-    scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -30, 10)
-
-    local child = CreateFrame("Frame", "MagelySettingsChild")
-    child:SetSize(PANEL_W, 760)
-    scroll:SetScrollChild(child)
-    tabFrames[1] = scroll
-
-    local y = { v = 0 }
-
-    -- ── General ──────────────────────────────────────────────────────────────
-    MakeHeader(child, y, "General", PANEL_W)
-    MakeCheckbox(child, y,
-        "Show when solo (always display, even outside a group)", "showSolo",
-        function(enabled)
-            -- Immediately show or hide via the dedicated handler
-            if Magely_OnSoloToggle then Magely_OnSoloToggle(enabled) end
-        end)
-    MakeDesc(child, y,
-        "The Magely frame stays visible without a party or raid. Use /magely hide to close.")
-
-    -- ── Buff Tracking ────────────────────────────────────────────────────────
-    MakeHeader(child, y, "Buff Tracking", PANEL_W)
-    MakeCheckbox(child, y, "Track |cffffffffArcane Intellect|r / Arcane Brilliance", "trackIntellect")
-    MakeCheckbox(child, y, "Track |cffffffffAmplify Magic|r", "trackAmplify")
-    MakeCheckbox(child, y, "Track |cffffffffDampen Magic|r", "trackDampen")
-    MakeDesc(child, y,
-        "Amplify and Dampen are single-target buffs, each with its own rule below. Both rows can "
-        .. "show at once.")
-
-    -- ── Amplify / Dampen ─────────────────────────────────────────────────────
-    BuildModeSection(child, y, "amplify", "Amplify Magic", PANEL_W)
-    MakeDesc(child, y,
-        "Amplify Magic raises healing received as well as magic damage taken, so it suits "
-        .. "physical content.", 8)
-    BuildModeSection(child, y, "dampen", "Dampen Magic", PANEL_W)
-    MakeDesc(child, y,
-        "\"Detected\" shows the row when any group member already has the buff. \"By instance\" "
-        .. "shows it when you enter an instance checked for it.", 8)
-
-    -- ── Pet Tracking ─────────────────────────────────────────────────────────
-    MakeHeader(child, y, "Pet Tracking", PANEL_W)
-    MakeCheckbox(child, y, "Track pets (Hunter, Warlock and Mage pets)", "trackPets")
-    MakeDesc(child, y, "Pets appear in a separate group at the bottom of the frame.")
-
-    -- ── Appearance ───────────────────────────────────────────────────────────
-    MakeHeader(child, y, "Appearance", PANEL_W)
-
-    y.v = y.v - 4
-    local alphaLabel = child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    alphaLabel:SetPoint("TOPLEFT", child, "TOPLEFT", 0, y.v)
-    alphaLabel:SetText("Frame Opacity")
-    y.v = y.v - 18
-
-    local SLIDER_W = 220
-
-    local trackBg = child:CreateTexture(nil, "BACKGROUND")
-    trackBg:SetColorTexture(0.10, 0.10, 0.18, 0.95)
-    trackBg:SetSize(SLIDER_W, 10)
-    trackBg:SetPoint("TOPLEFT", child, "TOPLEFT", 8, y.v - 6)
-
-    for _, info in ipairs({
-        { "TOPLEFT", "TOPRIGHT" },
-        { "BOTTOMLEFT", "BOTTOMRIGHT" },
-    }) do
-        local t = child:CreateTexture(nil, "BORDER")
-        t:SetColorTexture(0.35, 0.35, 0.55, 0.80)
-        t:SetHeight(1)
-        t:SetPoint(info[1], trackBg, info[1])
-        t:SetPoint(info[2], trackBg, info[2])
-    end
-    for _, side in ipairs({ "LEFT", "RIGHT" }) do
-        local t = child:CreateTexture(nil, "BORDER")
-        t:SetColorTexture(0.35, 0.35, 0.55, 0.80)
-        t:SetWidth(1)
-        t:SetPoint("TOP" .. side, trackBg, "TOP" .. side)
-        t:SetPoint("BOTTOM" .. side, trackBg, "BOTTOM" .. side)
-    end
-
-    local trackFill = child:CreateTexture(nil, "ARTWORK")
-    trackFill:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 0.75)
-    trackFill:SetPoint("TOPLEFT", trackBg, "TOPLEFT", 1, -1)
-    trackFill:SetHeight(8)
-
-    -- Template-free slider. OptionsSliderTemplate belongs to the Classic
-    -- options UI and is not guaranteed here; the track and fill above are
-    -- already ours, so all this needs is a thumb and the input handling.
-    local alphaSlider = CreateFrame("Slider", "MagelyAlphaSlider", child)
-    -- The template used to turn the mouse on; without it nothing does, and a
-    -- slider that ignores the mouse cannot be dragged.
-    alphaSlider:EnableMouse(true)
-    alphaSlider:SetPoint("TOPLEFT", child, "TOPLEFT", 4, y.v)
-    alphaSlider:SetSize(SLIDER_W + 8, 18)
-    alphaSlider:SetOrientation("HORIZONTAL")
-    alphaSlider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-    local thumb = alphaSlider:GetThumbTexture()
-    if thumb then thumb:SetSize(16, 18) end
-    alphaSlider:SetMinMaxValues(0.20, 1.00)
-    alphaSlider:SetValueStep(0.05)
-    if alphaSlider.SetObeyStepOnDrag then alphaSlider:SetObeyStepOnDrag(true) end
-    alphaSlider:SetValue(MagelyDB.frameAlpha or 0.96)
-
-    local lowTxt = child:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    lowTxt:SetPoint("TOPLEFT", alphaSlider, "BOTTOMLEFT", 2, 2)
-    lowTxt:SetText("20%")
-    local highTxt = child:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    highTxt:SetPoint("TOPRIGHT", alphaSlider, "BOTTOMRIGHT", -2, 2)
-    highTxt:SetText("100%")
-
-    local alphaVal = child:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    alphaVal:SetPoint("LEFT", alphaSlider, "RIGHT", 10, 0)
-    alphaVal:SetText(string.format("%d%%", (MagelyDB.frameAlpha or 0.96) * 100))
-
-    local function UpdateFill()
-        local min, max = alphaSlider:GetMinMaxValues()
-        local val = alphaSlider:GetValue()
-        local pct = (val - min) / (max - min)
-        trackFill:SetWidth(math.max(1, pct * (SLIDER_W - 2)))
-    end
-
-    alphaSlider:SetScript("OnValueChanged", function(self, value)
-        value = math.floor(value * 20 + 0.5) / 20
-        Magely_SetConfig("frameAlpha", value)
-        alphaVal:SetText(string.format("%d%%", value * 100))
-        UpdateFill()
-        if Magely_ApplyAlpha then Magely_ApplyAlpha() end
-    end)
-
-    alphaSlider:HookScript("OnShow", function() C_Timer.After(0.02, UpdateFill) end)
-    C_Timer.After(0.1, UpdateFill)
-
-    y.v = y.v - 40
-    MakeDesc(child, y,
-        "Controls the background opacity of the main Magely frame and popover.", 4)
-
-    y.v = y.v - 6
-    MakeCheckbox(child, y, "Lock frame position", "lockFrame")
-    MakeDesc(child, y,
-        "Stops the window being dragged by the header. |cff999999/magely reset|r still recentres "
-        .. "it, so a locked window can always be recovered.")
-    MakeCheckbox(child, y, "Show click hints on mouseover", "showClickHints")
-    MakeDesc(child, y,
-        "Hovering a row explains what each mouse button will cast, and on whom. What left-click "
-        .. "does depends on whether you know Arcane Brilliance, so it is worth reading once.")
-
-    y.v = y.v - 10
-    local sideLabel = child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    sideLabel:SetPoint("TOPLEFT", child, "TOPLEFT", 0, y.v)
-    sideLabel:SetText("Popover Side")
-    -- Reserve the label's own height: MakeRadioGroup anchors a ~20px button by
-    -- its TOPLEFT and only subtracts 4 of its own, so a smaller step here puts
-    -- the first radio through the label.
-    y.v = y.v - 18
-
-    MakeRadioGroup(child, y, "side", {
-        { key = "auto",  label = "Automatic - open it wherever there is room" },
-        { key = "left",  label = "Always on the left" },
-        { key = "right", label = "Always on the right" },
-    }, Magely_PopoverSide(), function(key)
-        Magely_SetConfig("popoverSide", key)
-        -- The side is chosen fresh every time the popover opens, so the next
-        -- hover would pick this up on its own. The rebuild is for the popover
-        -- that is open right now, so the change shows without moving the mouse.
-        Rebuild()
-    end)
-
-    MakeDesc(child, y,
-        "Which side of the frame the per-member popover opens on. Automatic follows the frame: "
-        .. "put Magely on the left of your screen and the popover opens to the right.", 4)
-
-    child:SetHeight(math.abs(y.v) + 20)
-
-    -- ═════════════════════════════════════════════════════════════════════════
-    -- TAB 2: Instances
-    -- ═════════════════════════════════════════════════════════════════════════
-
-    local instContainer = CreateFrame("Frame", "MagelyInstanceContainer", panel)
-    instContainer:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, CONTENT_TOP)
-    instContainer:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -14, 10)
-    tabFrames[2] = instContainer
-    BuildInstanceTab(instContainer, PANEL_W)
-
-    SelectTab(1)
-    panel._selectTab = SelectTab
-end
-
-panel:SetScript("OnShow", function(self) BuildPanel(self) end)
-
--- ─── Register ───────────────────────────────────────────────────────────────
-
--- Retail's Settings framework only. InterfaceOptions_AddCategory belongs to
--- the UI this client replaced.
-local function RegisterPanel()
-    if Settings and Settings.RegisterCanvasLayoutCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-        Settings.RegisterAddOnCategory(category)
-        panel._category = category
-    end
-end
+-- ─── Events ─────────────────────────────────────────────────────────────────
 
 -- Magely is class-specific. On anyone else it registers no options page,
 -- creates no saved table and says nothing in chat: the build and settings
@@ -943,28 +413,18 @@ cfgFrame:SetScript("OnEvent", function(self, event, isInitialLogin, isReloadingU
     if not IsMage() then return end
     if event == "PLAYER_LOGIN" then
         Magely_EnsureDefaults()
-        RegisterPanel()
+        if ns.RegisterOptions then ns.RegisterOptions() end   -- MagelyOptions.lua
         return
     end
     if event == "PLAYER_ENTERING_WORLD" then
         Magely_HandleEnteringWorld(isInitialLogin, isReloadingUi)
     end
-    Rebuild()
+    if Magely_ForceRebuild then Magely_ForceRebuild() end
 end)
-
-function Magely_OpenConfig()
-    if Settings and Settings.OpenToCategory and panel._category then
-        Settings.OpenToCategory(panel._category:GetID())
-    elseif DEFAULT_CHAT_FRAME then
-        DEFAULT_CHAT_FRAME:AddMessage(
-            "|cff3fc7eb[Magely]|r Options are in Game Menu > Options > AddOns > Magely.")
-    end
-end
 
 -- ─── Test seam ───────────────────────────────────────────────────────────────
 
 Magely._testConfig = {
-    TextHeight           = TextHeight,
     DEFAULTS             = DEFAULTS,
     INSTANCE_MAPS        = INSTANCE_MAPS,
     DurationStore        = DurationStore,

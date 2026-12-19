@@ -42,6 +42,10 @@ local function Missing()
     end
     if type(F.instances) ~= "table" then return "Family/Instances.lua" end
     if type(F.recipes) ~= "table" or type(F.recipes.MAGE) ~= "function" then return "Family/Mage.lua" end
+    -- The settings pages' files (MagelyOptions.lua).
+    for _, part in ipairs({ "Settings", "ClassSheet", "InstancePicker" }) do
+        if type(F[part]) ~= "function" then return "Family/" .. part .. ".lua" end
+    end
 end
 local missing = Missing()
 if missing then
@@ -83,6 +87,9 @@ local host = {
 
 local MAGE = F.recipes.MAGE(host)
 ns.mage = MAGE
+-- MagelyOptions.lua adds what only the settings pages use: the writes, with
+-- what each does to the window, and the words.
+ns.host = host
 
 -- The shared rules over that recipe. One ShowRule for the session: it
 -- remembers which unknown instances it has reported.

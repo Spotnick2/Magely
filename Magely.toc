@@ -15,6 +15,10 @@ MagelyCompat.lua
 Family/Family.lua
 Family/Instances.lua
 Family/Mage.lua
+Family/Settings.lua
+Family/ClassSheet.lua
+Family/InstancePicker.lua
 MagelyFamily.lua
 MagelyConfig.lua
+MagelyOptions.lua
 Magely.lua

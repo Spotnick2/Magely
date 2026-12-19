@@ -58,12 +58,15 @@ Mage and host behaviour start in Buffy. **A fix found in Magely is filed on Buff
 first**, then reaches Magely through its pin, in its own PR.
 
 **Since #92, `Family/` is Buffy's.** `Family/Family.lua` (the shared rules), `Family/Instances.lua`
-(the instance registry) and `Family/Mage.lua` (the Mage recipe) are a byte-for-byte copy of Buffy's
+(the instance registry), `Family/Mage.lua` (the Mage recipe) and, since #107, the settings pages'
+`Family/Settings.lua` (widgets), `Family/ClassSheet.lua` (the Mage's sheet) and
+`Family/InstancePicker.lua` (the "Edit instances" dialog) are a byte-for-byte copy of Buffy's
 at the commit `family.pin` names. CI's `tests/verify_family.sh` (Buffy's checker, exported with
 them) fails on a missing, extra or edited file, or a commit that isn't on Buffy's `main`.
 `.gitattributes` stores them with LF, because the check compares git blobs. **Never edit `Family/`,
 `family.pin` or `tests/verify_family.sh` here.** To take a newer recipe:
-1. From Buffy's checkout: `bash Tools/family/export.sh ../Magely MAGE [--sha <commit>]`. It
+1. From Buffy's checkout: `bash Tools/family/export.sh ../Magely MAGE --settings [--sha <commit>]`.
+   Without `--settings` it removes the three settings files. It
    rewrites `Family/`, `family.pin` and `tests/verify_family.sh`, and commits nothing.
 2. Run the suite. `tests/test_family.lua` holds Magely to what its players see: its defaults equal
    to the recipe's for the keys `MagelyDB` stores, and a scripted session over five `MagelyDB`
@@ -136,8 +139,10 @@ with a **secret** `spellID`, talents live in a traits config. Its code is in git
 - `MagelyFamily.lua` — the adapter: builds the host they read Magely through, and calls them once
   into the addon's private table (`ns.mage`, `ns.isVisible`, `ns.buffMode`, `ns.auraMayReopen`),
   never a global.
-- `MagelyConfig.lua` — options panel, `MagelyDB`'s defaults and every write to it, exported config
+- `MagelyConfig.lua` — `MagelyDB`'s defaults, repairs and every write to it, exported config
   helpers. See "Config" below.
+- `MagelyOptions.lua` — the options pages, built with Buffy's settings files. See "The options
+  pages" below.
 - `Magely.lua` — the engine and the window built from the recipe, event handling, slash commands
   and the test seam. See "The host" below. Everything else is
   LibGroupBuffs (one file, `LibGroupBuffs.lua`, since r26; the names below are its sections, each
@@ -341,7 +346,7 @@ Water Elemental is a TBC spell.
 
 ## Config
 
-`MagelyConfig.lua` is `WildlyConfig.lua`'s shape with an Instances tab. There is **no
+There is **no
 class gate at file scope**: on any class but Mage its event frame does nothing - no options page,
 no `MagelyDB`, no chat - and every accessor copes with `MagelyDB` being nil.
 
@@ -349,10 +354,41 @@ It exposes, for `Magely.lua`: `Magely_EnsureDefaults`, `Magely_ShowSolo`, `Magel
 `Magely_IsBuffEnabled` (`intellect` / `amplify` / `dampen`), `Magely_GetBuffMode`,
 `Magely_GetFrameAlpha`,
 `Magely_FrameLocked`, `Magely_ShowClickHints`, `Magely_PopoverSide`, `Magely_LearnDuration` /
-`Magely_GetLearnedDuration`, `Magely_OpenConfig`, the write paths `Magely_SetConfig(key, value)`
+`Magely_GetLearnedDuration`, `Magely_BuffDuration`, `Magely_GroupMin`, the write paths `Magely_SetConfig(key, value)`
 and `Magely_SetInstance(which, name, tracked)`, their hook `Magely_OnConfigChanged(key)` (empty
-today), and `Magely_HandleEnteringWorld` (`Magely_CheckClientBuild` went with the build notice, #94). It calls, guarded, the hooks
-`Magely.lua` defines: `Magely_ForceRebuild`, `Magely_OnSoloToggle`, `Magely_ApplyAlpha`.
+today), and `Magely_HandleEnteringWorld` (`Magely_CheckClientBuild` went with the build notice, #94). It calls
+`Magely_ForceRebuild`, guarded, on zoning.
+
+### The options pages
+
+`MagelyOptions.lua` (#107) registers two pages at login, each built on its first show: **Magely**
+(Buffy's class sheet, with Magely's "Left click in a group" rows under it through `opts.extra`) and
+**Window**. The widgets, the sheet and the instance dialog are `Family/`'s and never changed here.
+The pages, their order and their words are Magely's. Never copy Buffy's own pages
+(`BuffyOptions.lua`): they read Buffy's globals.
+
+- The pages write through `ns.host`: `SetConfig` and `SetInstance` are **complete writes**, the value
+  through `Magely_SetConfig` / `Magely_SetInstance` and then what the window needs (`EFFECTS`:
+  opacity re-applies, a left-click setting refreshes the wired aim, the rest rebuilds). Each hook
+  (`Magely_ForceRebuild`, `Magely_OnSoloToggle`, `Magely_ApplyAlpha`, `Magely_ScheduleRefresh`) is
+  looked up guarded: a setting saves even if `Magely.lua` failed to load.
+- `host.Stores(key)` (`ns.storesSetting`) is Magely's own answer, from `DEFAULTS` and the instance
+  maps. The shared sheet leaves out a control whose key isn't stored.
+- A new setting needs its default in `DEFAULTS`, a control, and a repair in `EnsureDefaults` when a
+  bad value would read one way and show another. `tests/test_options.lua` fails for a setting
+  without a control, or a control without a setting.
+- Frames are anonymous. Tests reach the controls through `Magely._testOptions.O.controls[key]`.
+- Never register with the game menu's Escape (`RegisterGameMenuEscHandler`): it taints every Escape
+  after it (Buffy #121).
+
+### The left click in a group
+
+`buffDuration`, `groupMode` (`always` / `min` / `never`) and `groupMinCount` (1-40) are the window's
+`buffDuration` and `groupMin` options (LibGroupBuffs r44, r45), under Buffy's keys and defaults. Off
+and `always` is PallyPower's behaviour: the group spell at will, a powder a click. They govern the
+left click on the Intellect row. In the popover `groupMode` applies but `buffDuration` doesn't: a
+left click on a member is the player's own choice of target, so it always casts. Solo it casts Arcane Intellect whatever they say. Who "needs
+it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
 
 ### Amplify and Dampen
 
@@ -583,11 +619,12 @@ What the procedure covers is the list below; `docs/FOREVER-NOTES.md` keeps the c
 - Rows appear for what the Mage actually knows; no Brilliance wiring when it is not known.
 - Amplify Magic (level 18) and Dampen Magic (level 12) in each mode, alone and together.
 - Instance mode inside a listed dungeon; a close survives zoning in.
+- The left click under each "Left click in a group" choice (level 56), and solo.
 - Left and right click cast, out of combat and in combat, on yourself and a party member.
 - Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: Arcane Powder only once Brilliance is known, and its count.
-- Options panel: every control.
+- Options pages: every control of both, and the "Edit instances" dialog (Save, Cancel, the X).
 
 ## Workflow
 

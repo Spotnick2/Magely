@@ -177,8 +177,41 @@ local function copyList(which)
     return copy
 end
 
+-- A start that was stopped leaves its snapshot, and that one holds your real
+-- settings: it is kept. But it may be from an older Magely or an older probe,
+-- and a setting it doesn't hold would never be put back while the restore
+-- still passed (Codex, #109: rev 4's lacks the left-click settings, so a later
+-- click could spend a powder you had turned off). So what is missing is added
+-- as it is now, before this run changes anything.
+local function completeSaved()
+    local saved = DB.saved
+    if not saved.values then saved = { values = saved } end   -- an older probe's flat table
+    saved.instances = saved.instances or {}
+    local added = {}
+    for _, key in ipairs(settingKeys()) do
+        if saved.values[key] == nil then
+            saved.values[key] = effective(key)
+            added[#added + 1] = key
+        end
+    end
+    for which in pairs(INSTANCE_LISTS) do
+        local list = saved.instances[which] or {}
+        saved.instances[which] = list
+        for name, on in pairs(copyList(which)) do
+            if list[name] == nil then
+                list[name] = on
+                added[#added + 1] = which .. ":" .. name
+            end
+        end
+    end
+    DB.saved = saved
+    table.sort(added)
+    say("settings already saved from an earlier start: keeping those"
+        .. (#added > 0 and ", and adding what they lacked: " .. table.concat(added, ", ") or ""))
+end
+
 local function saveSettings()
-    if DB.saved then say("settings already saved from an earlier start: keeping those") return end
+    if DB.saved then return completeSaved() end
     local values = {}
     for _, key in ipairs(settingKeys()) do values[key] = effective(key) end
     DB.saved = { values = values, instances = { amplify = copyList("amplify"), dampen = copyList("dampen") } }
@@ -336,8 +369,8 @@ end
 
 Probe:Steps("check", {
     -- 2: Read refuses outdoors; restore hint. 3: observe only, every setting, buff casts (Codex, #78).
-    -- 4: the dungeon step finds the instance by map ID (#92).
-    rev = 4,
+    -- 4: the dungeon step finds the instance by map ID (#92). 5: the two options pages (#107).
+    rev = 5,
     title = "Magely's in-game check (Mage-specific)",
     { text = "On a Mage of level 18 or higher (Amplify Magic), out of combat, alone or in a party. "
           .. "Type /console scriptErrors 1 once, then press Next. This check changes your Amplify and "
@@ -461,8 +494,8 @@ Probe:Steps("check", {
           local brilliance = knows(SPELL.brilliance)
           return (n > 0) == brilliance, "Brilliance known " .. show(brilliance) .. ", footer items " .. n
       end },
-    { text = "Open /magely config. Click through every checkbox, both mode groups, the slider and the "
-          .. "Instances tab (all of it is put back at the end). All work, nothing odd?",
+    { text = "Open /magely config. Use every control on the Magely and Window pages, and the Edit instances "
+          .. "window (all of it is put back at the end). All work, nothing odd?",
       ask = true, screenshot = "options" },
 
     -- put it back

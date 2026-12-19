@@ -80,7 +80,8 @@ H.check(not tostring(directive("SavedVariables")):find("MagelyDB", 1, true),
 -- MagelyCompat, which asks it for Magely's instance; every file after it reads
 -- that at load time. Then Buffy's recipe (#92): Family.lua first, which makes
 -- the private table's ns.family the others register in, the instance registry
--- before the recipe that reads it, then the adapter that calls it. Anything
+-- before the recipe that reads it, then Buffy's settings files (#107), then the
+-- adapter that calls them all. Anything
 -- out of order and they get nil. The Family/ paths take "/": the client reads
 -- either, and the tests, the deploy and CI load them as given.
 ------------------------------------------------------------
@@ -100,16 +101,19 @@ H.eq(entries[3], "MagelyCompat.lua", "then the bridge that asks it for Magely's 
 H.eq(entries[4], "Family/Family.lua", "then the recipe registry and the shared rules, Buffy's")
 H.eq(entries[5], "Family/Instances.lua", "then the instance registry")
 H.eq(entries[6], "Family/Mage.lua", "then the Mage recipe, which builds its list from it")
-H.eq(entries[7], "MagelyFamily.lua", "then the adapter that calls the recipe")
-H.eq(entries[8], "MagelyConfig.lua", "then the config, which reads the recipe at file scope")
-H.eq(entries[9], "Magely.lua", "then the addon proper")
-H.eq(#entries, 9, "and nothing else loads")
+H.eq(entries[7], "Family/Settings.lua", "then Buffy's settings widgets (#107)")
+H.eq(entries[8], "Family/ClassSheet.lua", "then the class sheet")
+H.eq(entries[9], "Family/InstancePicker.lua", "then the instance dialog")
+H.eq(entries[10], "MagelyFamily.lua", "then the adapter that calls the recipe")
+H.eq(entries[11], "MagelyConfig.lua", "then the config, which reads the recipe at file scope")
+H.eq(entries[12], "MagelyOptions.lua", "then the options pages, over both")
+H.eq(entries[13], "Magely.lua", "then the addon proper")
+H.eq(#entries, 13, "and nothing else loads")
 -- Exactly what family.pin names, so a re-export that adds a file adds it to the
 -- TOC too, and the package check (which reads the TOC) ships it.
 local pin = assert(H.readFile("family.pin"), "family.pin not found")
 local pinned = (pin:match("\nfiles=([^\n]*)") or ""):gsub("%s+$", "")
-H.eq(pinned, table.concat({ entries[4], entries[5], entries[6] }, " "),
-    "family.pin names the three Family/ files the TOC loads")
+H.eq(pinned, table.concat(entries, " ", 4, 9), "family.pin names the six Family/ files the TOC loads, in its order")
 
 ------------------------------------------------------------
 -- Both libraries are embedded, pinned, and never committed

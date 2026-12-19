@@ -141,6 +141,10 @@ local ui = Magely.GB.UI({
     locked      = function() return Magely_FrameLocked and Magely_FrameLocked() or false end,
     popoverSide = function() return Magely_PopoverSide and Magely_PopoverSide() or "auto" end,
     showClickHints = function() return not Magely_ShowClickHints or Magely_ShowClickHints() end,
+    -- What a left click on a group's Intellect row may cast (#107). Asked at
+    -- every pick. Solo it is Arcane Intellect whatever these say.
+    buffDuration = function() return Magely_BuffDuration ~= nil and Magely_BuffDuration() end,
+    groupMin     = function() if Magely_GroupMin then return Magely_GroupMin() end end,
     getPos = function()
         if not MagelyDB then return nil, "MagelyDB was nil" end
         if not MagelyDB.pos then return nil, "MagelyDB.pos was nil" end
@@ -476,7 +480,7 @@ SlashCmdList["MAGELY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely|r            toggle window")
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely show|r       force open")
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely hide|r       close")
-        DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely config|r     open options panel")
+        DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely config|r     open the options")
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely reset|r      reset window position")
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely pos|r        why the window is where it is")
         DEFAULT_CHAT_FRAME:AddMessage("  |cffffffff/magely help|r       this message")
@@ -484,7 +488,14 @@ SlashCmdList["MAGELY"] = function(msg)
         -- Brilliance left-click is single-target.
         Say("Main frame rows:")
         if INTELLECT.hasGroup then
-            DEFAULT_CHAT_FRAME:AddMessage("  Left-click   Arcane Brilliance (Intellect row); Amplify/Dampen on their rows")
+            local min = Magely_GroupMin and Magely_GroupMin()
+            local left = "Arcane Brilliance in a group, Arcane Intellect solo"
+            if min == 0 then
+                left = "Arcane Intellect (set to single buffs only)"
+            elseif min then
+                left = "Arcane Brilliance in a group when " .. min .. " or more need it, else Arcane Intellect"
+            end
+            DEFAULT_CHAT_FRAME:AddMessage("  Left-click   " .. left .. " (Intellect row); Amplify/Dampen on their rows")
             DEFAULT_CHAT_FRAME:AddMessage("  Right-click  single buff on the first person missing it")
         else
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   buff the first person missing it")
@@ -493,7 +504,7 @@ SlashCmdList["MAGELY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Mouseover    open per-member popover")
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")
-        DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person (left casts Brilliance when known)")
+        DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person (left casts Brilliance where the row would, even if they have it)")
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
@@ -517,7 +528,7 @@ SlashCmdList["MAGELY"] = function(msg)
         -- position is not saved".
         if Magely_FrameLocked and Magely_FrameLocked() then
             Say("|cffffcc00The window is locked|r - untick " ..
-                "|cffffffffLock frame position|r in |cffffffff/magely config|r to move it.")
+                "|cffffffffLock window position|r in |cffffffff/magely config|r to move it.")
         end
 
     elseif cmd == "pos" then

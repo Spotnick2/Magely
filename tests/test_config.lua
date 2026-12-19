@@ -405,5 +405,42 @@ H.eq(Magely_GetFrameAlpha(), 0.96, "no saved table: default opacity")
 H.check(not Magely_FrameLocked(), "no saved table: unlocked")
 H.check(Magely_ShowClickHints(), "no saved table: hints on")
 H.check(not Magely_ShowSolo(), "no saved table: not solo")
+H.eq(Magely_BuffDuration(), false, "no saved table: recast at will")
+H.eq(Magely_GroupMin(), nil, "no saved table: no minimum")
+
+------------------------------------------------------------
+-- What a group's left click may cast (#107): defaults, repairs, and what the
+-- window is told
+------------------------------------------------------------
+
+Magely_EnsureDefaults()
+H.eq(MagelyDB.buffDuration, false, "recast at will is the default")
+H.eq(MagelyDB.groupMode, "always", "with no condition on it")
+H.eq(MagelyDB.groupMinCount, 3, "and 3 ready as the minimum")
+-- A player's choices are kept over a login.
+MagelyDB.buffDuration, MagelyDB.groupMode, MagelyDB.groupMinCount = true, "min", 40
+Magely_EnsureDefaults()
+H.eq(Magely_BuffDuration(), true, "a saved choice survives a login")
+H.eq(Magely_GroupMin(), 40, "so does a minimum, at the top of its range")
+MagelyDB.groupMinCount = 1
+Magely_EnsureDefaults()
+H.eq(Magely_GroupMin(), 1, "and at the bottom")
+MagelyDB.groupMode = "never"
+H.eq(Magely_GroupMin(), 0, "never is 0 to the library")
+-- What no page can write is put back to the default, and reported.
+local reportedKeys, hook = {}, Magely_OnConfigChanged
+Magely_OnConfigChanged = function(key) reportedKeys[key] = true end
+for _, bad in ipairs({ 0, 41, 2.5, -1, 0/0, "3", false }) do
+    MagelyDB.groupMinCount, reportedKeys = bad, {}
+    Magely_EnsureDefaults()
+    H.eq(MagelyDB.groupMinCount, 3, "a minimum of " .. tostring(bad) .. " is repaired")
+    H.check(reportedKeys.groupMinCount, "and reported")
+end
+MagelyDB.buffDuration, MagelyDB.groupMode, reportedKeys = "yes", "sometimes", {}
+Magely_EnsureDefaults()
+H.eq(MagelyDB.buffDuration, false, "a switch that isn't one is repaired")
+H.eq(MagelyDB.groupMode, "always", "and an unknown choice")
+H.check(reportedKeys.buffDuration and reportedKeys.groupMode, "both reported")
+Magely_OnConfigChanged = hook
 
 H.done("test_config")
