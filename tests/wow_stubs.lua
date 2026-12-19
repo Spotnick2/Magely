@@ -63,6 +63,15 @@ WoW.allowGlobal(
     "Magely_BuffDuration", "Magely_GroupMin"
 )
 
+-- Which addons are loaded (#57): only Buffy is ever asked about. The shared stub
+-- has C_AddOns without this call. The client gives two values, loadedOrLoading
+-- and loaded (forever-api 71542, C_AddOns.IsAddOnLoaded).
+WoW.addonsLoaded = {}
+C_AddOns.IsAddOnLoaded = function(name)
+    local loaded = WoW.addonsLoaded[name] == true
+    return loaded, loaded
+end
+
 ------------------------------------------------------------
 -- WowTestKit #155: the Settings window and the two templates the options pages
 -- use (#107), which neither the kit nor the shared stub models yet. Copied from

@@ -18,7 +18,8 @@
 --
 -- Besides the recipes, this file holds the rules every class with modes shares:
 -- F.Mode, F.ShowRule (the engine's isVisible), F.AuraMayReopen (#96) and
--- F.AuraAction, what an aura change means for the window (#128).
+-- F.AuraAction, what an aura change means for the window (#128), and
+-- F.PlanRestock, what a vendor visit buys (#130).
 -- ============================================================================
 
 local _, ns = ...
@@ -162,4 +163,80 @@ function F.AuraAction(host, C, unit, visible, inCombat)
         return MayReopen(host, C, nil) and "latch" or nil
     end
     return F.AuraMayReopen(host, C, unit) and "reopen" or nil
+end
+
+-- ─── What a vendor visit buys (#130) ────────────────────────────────────────
+--
+-- F.PlanRestock(visit) decides what to buy and how many, and in which calls. It
+-- reads nothing and buys nothing: the host gathers the facts, makes the calls,
+-- keeps its pending records and says what arrived. Pure, so every host plans
+-- the same purchase from the same facts.
+--
+--   visit.target   how many of each item the host wants in the bags
+--   visit.money    copper, or nil when unknown (a secret: LibGroupBuffs r49
+--                  API.Money). Unknown buys nothing.
+--   visit.offers   in vendor order, one per item the host wants and isn't
+--                  already waiting for:
+--     index        the vendor's index
+--     itemID
+--     info         the vendor's item info (API.MerchantItem): stackCount (the
+--                  pack), price, numAvailable (-1 unlimited), isPurchasable,
+--                  hasExtendedCost, currencyID
+--     count        how many are in the bags now
+--     partial, empty, stackSize   the bag room's parts (API.BagRoom): room in
+--                  the item's own partial stacks, ordinary empty slots (the same
+--                  slots for every item) and the item's stack size. partial nil:
+--                  unknown, so the item isn't bought.
+--     maxPerCall   the vendor's per-purchase limit (API.MerchantItemMaxStack),
+--                  or nil: then the item's stack size
+--
+-- Returns a list, in vendor order, of { index, itemID, quantity, calls }: calls
+-- are the BuyMerchantItem quantities, each at most the limit, in whole packs.
+-- One call over the limit buys nothing ("Internal Bag Error"); several calls of
+-- up to it in one visit all deliver (Buffy ACCEPTANCE, runs #892, #895, #899).
+-- Money and empty slots are spent across the items in order, so two items can't
+-- both count the same slot or the same copper. An item is planned once.
+function F.PlanRestock(visit)
+    local plan = {}
+    local money = visit and visit.money
+    if type(money) ~= "number" or type(visit.target) ~= "number" then return plan end
+    local emptyLeft
+    local planned = {}
+    for _, o in ipairs(visit.offers or {}) do
+        local info = o.info
+        local pack = info and info.stackCount or 1
+        local price = info and info.price
+        local stock = info and info.numAvailable
+        if emptyLeft == nil and type(o.empty) == "number" then emptyLeft = o.empty end
+        if o.itemID and not planned[o.itemID] and info and info.isPurchasable
+            and not info.hasExtendedCost and not info.currencyID
+            and type(pack) == "number" and pack > 0 and type(price) == "number" and price > 0
+            and type(stock) == "number" and (stock == -1 or stock >= pack)
+            and type(o.count) == "number" and type(o.partial) == "number"
+            and type(o.stackSize) == "number" and o.stackSize > 0 then
+            local stackSize = o.stackSize
+            local room = o.partial + (emptyLeft or 0) * stackSize
+            local quantity = math.min(visit.target - o.count, room, math.floor(money / price) * pack)
+            if stock >= 0 then quantity = math.min(quantity, stock) end
+            quantity = math.floor(quantity / pack) * pack
+            local limit = (type(o.maxPerCall) == "number" and o.maxPerCall > 0 and o.maxPerCall) or stackSize
+            local per = math.floor(limit / pack) * pack
+            if quantity > 0 and per > 0 then
+                local calls, left = {}, quantity
+                while left > 0 do
+                    local n = math.min(per, left)
+                    calls[#calls + 1] = n
+                    left = left - n
+                end
+                plan[#plan + 1] = { index = o.index, itemID = o.itemID, quantity = quantity, calls = calls }
+                planned[o.itemID] = true
+                money = money - (quantity / pack) * price
+                local overflow = quantity - o.partial
+                if overflow > 0 then
+                    emptyLeft = (emptyLeft or 0) - math.ceil(overflow / stackSize)
+                end
+            end
+        end
+    end
+    return plan
 end

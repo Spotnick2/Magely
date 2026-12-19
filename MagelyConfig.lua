@@ -38,6 +38,8 @@ local DEFAULTS = {
     buffDuration    = false,      -- true: the group buff only when someone needs it
     groupMode       = "always",   -- "always" | "min" | "never"
     groupMinCount   = 3,          -- 1-40, read in "min"
+    autoBuyPowder   = false,      -- buy Arcane Powder at vendors (#57)
+    powderTarget    = 80,         -- 1-200, up to this many in the bags
 }
 
 -- Deliberately NOT in DEFAULTS:
@@ -157,6 +159,16 @@ for key in pairs(DEFAULTS) do STORED[key] = true end
 for _, key in pairs(INSTANCE_MAPS) do STORED[key] = true end
 function ns.storesSetting(key) return STORED[key] == true end
 
+-- "Buffy always" (the owner's rule, Buffy #130): while Buffy is loaded, Magely
+-- buys nothing at vendors, even with Buffy's own restocking off, so two addons
+-- never fill the same bags. Asked at each visit and by the options page: the
+-- setting itself is kept for when Buffy isn't loaded.
+function ns.buffyLoaded()
+    if not (C_AddOns and C_AddOns.IsAddOnLoaded) then return false end
+    local ok, loaded = pcall(C_AddOns.IsAddOnLoaded, "Buffy")
+    return ok and loaded == true
+end
+
 -- ─── Ensure defaults ────────────────────────────────────────────────────────
 
 -- The client's Interface, GetBuildInfo()'s 4th value (16001 on 1.60.1), or
@@ -211,6 +223,11 @@ function Magely_EnsureDefaults()
     Repair("groupMode", db.groupMode == "always" or db.groupMode == "min" or db.groupMode == "never")
     Repair("groupMinCount", type(count) == "number" and count >= 1 and count <= 40
         and count == math.floor(count))
+    -- Restocking spends gold: anything but a plain true is off.
+    local target = db.powderTarget
+    Repair("autoBuyPowder", type(db.autoBuyPowder) == "boolean")
+    Repair("powderTarget", type(target) == "number" and target >= 1 and target <= 200
+        and target == math.floor(target))
 
     -- Backfill instances the saved maps do not name yet. Deliberately NOT
     -- pruning names the list no longer has, as Priestly does not: an entry

@@ -274,6 +274,56 @@ S.Stop()
 H.check(P.restore(), "restore by hand after a stopped check")
 H.eq(MagelyDB.amplifyMode, "detect", "puts the owner's mode back")
 
+------------------------------------------------------------
+-- The restock procedure (#57): judged by the bags, alone and with Buffy
+------------------------------------------------------------
+
+local function restockRecord() return ForeverProbeDB.steps.records["MagelyProbe/restock"] end
+-- One run up to the vendor step's result. `arrives` is what the bags gain.
+local function visitVendor(buffy, arrives, sells)
+    WoW.flushTimers(11)
+    WoW.addonsLoaded.Buffy = buffy or nil
+    WoW.itemCounts = { [17020] = 30 }
+    WoW.money, WoW.purchases = 1000000, {}
+    WoW.merchantItems = { { itemID = sells or 17020, price = 100, numAvailable = -1, stackCount = 1, isPurchasable = true } }
+    fp("steps mp restock")
+    S.Next()                                                   -- 1; 2 is automatic
+    S.Run()                                                    -- 3: turn it on
+    H.eq(MagelyDB.powderTarget, 75, "armed 45 above the 30 in the bags")
+    H.eq(MagelyDB.autoBuyPowder, true, "with restocking on")
+    WoW.dispatch("MERCHANT_SHOW")
+    WoW.itemCounts[17020] = 30 + arrives
+    WoW.dispatch("BAG_UPDATE_DELAYED")
+    for _ = 1, 8 do WoW.flushTimers(1); WoW.advance(1); S.Poll() end
+    return restockRecord()
+end
+MagelyDB.autoBuyPowder, MagelyDB.powderTarget = false, 60
+local r = visitVendor(false, 45)
+H.eq(r.results[4].check, "PASS", "alone: 45 arrived, as asked")
+H.eq(#WoW.purchases, 3, "in three calls, over the vendor's limit of 20")
+S.Answer(true)
+H.eq(MagelyDB.autoBuyPowder, false, "the player's restocking choice is back")
+H.eq(MagelyDB.powderTarget, 60, "and their target")
+S.Stop()
+r = visitVendor(true, 0)
+H.eq(r.results[4].check, "PASS", "with Buffy loaded: nothing arrived, as it should")
+H.eq(#WoW.purchases, 0, "and Magely asked for nothing")
+S.Stop()
+H.check(P.restore(), "restore by hand after stopping it")
+r = visitVendor(true, 20)
+H.eq(r.results[4].check, "FAIL", "with Buffy loaded, any powder that arrives fails it")
+S.Stop()
+P.restore()
+r = visitVendor(false, 20)
+H.eq(r.at, 4, "alone, part of it is not enough: it keeps waiting")
+S.Stop()
+P.restore()
+visitVendor(false, 45, 17056)
+H.eq(restockRecord().at, 4, "a vendor without powder doesn't count as the visit")
+S.Stop()
+P.restore()
+WoW.addonsLoaded.Buffy = nil
+
 H.eq(#WoW.messages > 0, true, "(the /magely commands it ran printed, as typed)")
 
 H.done("test_probe")

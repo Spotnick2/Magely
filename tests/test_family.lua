@@ -75,11 +75,11 @@ else
     H.eq(value, MAGE.defaults[key], "and the same value for " .. key)
     shared = shared + 1
 end end
-H.eq(shared, 11, "and eleven settings come from the recipe")
+H.eq(shared, 13, "and thirteen settings come from the recipe")
 WoW.reset()
 MagelyDB = nil
 Magely_EnsureDefaults()
-for _, key in ipairs({ "growDirection", "showReagents", "autoBuyPowder", "powderTarget", "frameScale" }) do
+for _, key in ipairs({ "growDirection", "showReagents", "frameScale" }) do
     H.check(MAGE.defaults[key] ~= nil, "the recipe has Buffy's " .. key)
     H.eq(MagelyDB[key], nil, "which Magely does not seed: " .. key)
 end
@@ -89,6 +89,10 @@ for id, key in pairs(MAGE.modeKeys) do
     H.check(TC.DEFAULTS[key] ~= nil, id .. "'s mode is a Magely setting: " .. key)
     H.eq(TC.INSTANCE_MAPS[id], id .. "Instances", "and its instances are kept where the rule looks")
 end
+for _, key in ipairs({ MAGE.restock.enabledKey, MAGE.restock.targetKey }) do
+    H.check(TC.DEFAULTS[key] ~= nil, "restocking's " .. key .. " is a Magely setting")
+end
+H.eq(TC.DEFAULTS[MAGE.restock.enabledKey], false, "and restocking is off until it is asked for")
 for id, key in pairs(MAGE.enabledKeys) do
     H.check(TC.DEFAULTS[key] ~= nil, id .. "'s checkbox is a Magely setting: " .. key)
 end
@@ -165,7 +169,7 @@ end
 local ADAPTER_ON = { "MagelyFamily.lua", "MagelyConfig.lua", "MagelyOptions.lua", "Magely.lua" }
 local function family(without)
     local f = { API = 1, recipes = { MAGE = function() return {} end }, instances = {},
-        Mode = function() end, ShowRule = function() end, AuraAction = function() end,
+        Mode = function() end, ShowRule = function() end, AuraAction = function() end, PlanRestock = function() end,
         Settings = function() end, ClassSheet = function() end, InstancePicker = function() end }
     if without then f[without] = nil end
     return { family = f }
@@ -173,7 +177,7 @@ end
 local other = family()
 other.family.API = 2
 refused("another recipe interface", other, ADAPTER_ON, "found 2")
-for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction" }) do
+for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "PlanRestock" }) do
     refused("an older Family.lua without " .. rule, family(rule), ADAPTER_ON, rule)
 end
 

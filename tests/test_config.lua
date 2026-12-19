@@ -441,6 +441,27 @@ Magely_EnsureDefaults()
 H.eq(MagelyDB.buffDuration, false, "a switch that isn't one is repaired")
 H.eq(MagelyDB.groupMode, "always", "and an unknown choice")
 H.check(reportedKeys.buffDuration and reportedKeys.groupMode, "both reported")
+-- Restocking (#57): off and 80 by default, kept when valid, repaired otherwise.
+MagelyDB.autoBuyPowder, MagelyDB.powderTarget = nil, nil
+Magely_EnsureDefaults()
+H.eq(MagelyDB.autoBuyPowder, false, "nothing is bought by default")
+H.eq(MagelyDB.powderTarget, 80, "the target is 80 by default")
+for _, good in ipairs({ 1, 200 }) do
+    MagelyDB.autoBuyPowder, MagelyDB.powderTarget = true, good
+    Magely_EnsureDefaults()
+    H.eq(MagelyDB.powderTarget, good, "a target of " .. good .. " is kept")
+    H.eq(MagelyDB.autoBuyPowder, true, "and so is the choice to buy")
+end
+for _, bad in ipairs({ 0, 201, 2.5, 0/0, "80" }) do
+    MagelyDB.powderTarget = bad
+    Magely_EnsureDefaults()
+    H.eq(MagelyDB.powderTarget, 80, "a target of " .. tostring(bad) .. " is repaired")
+end
+for _, bad in ipairs({ 1, "true" }) do
+    MagelyDB.autoBuyPowder = bad
+    Magely_EnsureDefaults()
+    H.eq(MagelyDB.autoBuyPowder, false, "a choice to buy of " .. tostring(bad) .. " is off")
+end
 Magely_OnConfigChanged = hook
 
 H.done("test_config")

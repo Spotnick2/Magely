@@ -195,7 +195,8 @@ end
 -- Settings added since the record (#107). The session leaves them out of what it
 -- writes down, so the record still says what it did on 556a56c: everything that
 -- was there then reads and saves the same. test_config.lua tests these.
-local ADDED = { buffDuration = true, groupMode = true, groupMinCount = true }
+local ADDED = { buffDuration = true, groupMode = true, groupMinCount = true,
+    autoBuyPowder = true, powderTarget = true }
 
 return function(T, H)
     local out = {}

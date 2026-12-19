@@ -9,6 +9,9 @@
 --   /fp mp clear          empty the saved log
 --   /fp steps mp check    the guided check (AGENTS.md, Validation): what is
 --                         Mage-specific and not yet seen in play
+--   /fp steps mp restock  Magely's vendor restocking (#57): one purchase over
+--                         the vendor's limit, or none with Buffy loaded. It
+--                         spends your gold on up to 45 Arcane Powder
 --
 -- The check changes some of Magely's settings so each mode can be seen
 -- (amplifyMode, dampenMode, trackIntellect/Amplify/Dampen, showSolo), and
@@ -501,6 +504,83 @@ Probe:Steps("check", {
     -- put it back
     { text = "Putting your settings back.", auto = true,
       run = function() return restore() end,
+      check = function() return DB.saved == nil, DB.saved and "not restored: /fp mp restore" or "restored" end },
+    { text = "Type /reload (or press Reload now) to save the results.", reload = true },
+})
+
+-- ─── restock (#57) ──────────────────────────────────────────────────────────
+-- One vendor visit, judged by the bags and the purse, never by what Magely says.
+-- Alone, Magely must buy exactly what it was short of, in more than one call (45
+-- against a limit of 20 measured for candles, Buffy run #892). With Buffy loaded
+-- it must buy nothing: Buffy's own restocking is off for that run, so any powder
+-- that arrives is Magely's.
+
+local POWDER, SHORT = 17020, 45
+local visit   -- { before, money, target, buffy, opened, limit }
+
+local merchantWatch = G("CreateFrame")("Frame")
+Probe:RegisterEvents(merchantWatch, { "MERCHANT_SHOW" })
+merchantWatch:SetScript("OnEvent", function()
+    if not visit or visit.opened then return end
+    local API = magely().API
+    for index = 1, API.MerchantItemCount() do
+        if API.MerchantItem(index) == POWDER then
+            visit.opened, visit.limit = G("GetTime")(), API.MerchantItemMaxStack(index)
+            say("vendor with Arcane Powder open; its limit per purchase " .. show(visit.limit))
+            return
+        end
+    end
+    say("this vendor doesn't sell Arcane Powder")
+end)
+
+local function armVisit()
+    local API, loaded = magely().API, G("C_AddOns").IsAddOnLoaded("Buffy")
+    local count = API.CountItem(POWDER)
+    if count + SHORT > 200 then
+        error("you carry " .. count .. " Arcane Powder; the target can't go above 200. Bank some, then press again", 0)
+    end
+    visit = { before = count, money = API.Money(), target = count + SHORT, buffy = loaded and true or false }
+    apply({ trackIntellect = true, autoBuyPowder = true, powderTarget = visit.target })
+    say("armed: " .. count .. " in the bags, target " .. visit.target .. ", Buffy loaded " .. show(visit.buffy))
+    return count, visit.target, visit.buffy
+end
+
+local function gained() return magely().API.CountItem(POWDER) - visit.before end
+
+-- With Buffy nothing should come, so the wait is 5 s for anything that does.
+local function visitOver()
+    if not visit or not visit.opened then return false, "open a vendor who sells Arcane Powder" end
+    local n = gained()
+    if visit.buffy then
+        if G("GetTime")() - visit.opened < 5 then return false, "waiting 5 s for anything bought" end
+    elseif n < SHORT then
+        return false, n .. " of " .. SHORT .. " arrived"
+    end
+    local now = magely().API.Money()
+    return true, n, visit.money and now and visit.money - now or nil, visit.limit
+end
+
+local function visitOK()
+    if not visit or not visit.opened then return false, "no vendor was opened" end
+    local n, want = gained(), visit.buffy and 0 or SHORT
+    return n == want, (visit.buffy and "Buffy loaded: " or "Magely alone: ") .. n .. " arrived, " .. want .. " expected"
+end
+
+Probe:Steps("restock", {
+    rev = 1,
+    title = "Magely's vendor restocking (spends gold)",
+    { text = "On a Mage who knows Arcane Brilliance, near a vendor who sells Arcane Powder, with his window "
+          .. "closed. Magely will buy 45 powders. With Buffy loaded it should buy none: turn Buffy's own "
+          .. "restocking off first. If you Stop part-way, type /fp mp restore." },
+    { text = "Saving your settings, and checking you know Arcane Brilliance.", auto = true,
+      run = function() saveSettings() return knows(SPELL.brilliance) end,
+      check = function() return knows(SPELL.brilliance), "Arcane Brilliance known " .. show(knows(SPELL.brilliance)) end },
+    { text = "Turn Magely's restocking on, 45 above what you carry.", button = "Turn it on", run = armVisit },
+    { text = "Open the vendor, buy nothing yourself, and leave his window open.", timeout = 120,
+      wait = visitOver, check = visitOK, screenshot = "restock" },
+    { text = "Did chat say \"Bought 45 Arcane Powder.\" once, or nothing at all if Buffy is loaded?", ask = true },
+    { text = "Putting your settings back.", auto = true,
+      run = function() visit = nil return restore() end,
       check = function() return DB.saved == nil, DB.saved and "not restored: /fp mp restore" or "restored" end },
     { text = "Type /reload (or press Reload now) to save the results.", reload = true },
 })
