@@ -509,14 +509,25 @@ Probe:Steps("check", {
 })
 
 -- ─── restock (#57) ──────────────────────────────────────────────────────────
--- One vendor visit, judged by the bags and the purse, never by what Magely says.
--- Alone, Magely must buy exactly what it was short of, in more than one call (45
--- against a limit of 20 measured for candles, Buffy run #892). With Buffy loaded
+-- One vendor visit, judged by the bags, the purse and the calls, never by what
+-- Magely says. Alone, Magely must buy exactly what it was short of, in calls this
+-- vendor's own limit allows, and for the listed price. A limit that can't be read,
+-- or of 45 or more, fails the check: the run then shows nothing about a split
+-- purchase (Codex on #114; 20 is measured for candles, Buffy run #892, and not
+-- yet for Arcane Powder). With Buffy loaded
 -- it must buy nothing: Buffy's own restocking is off for that run, so any powder
 -- that arrives is Magely's.
 
 local POWDER, SHORT = 17020, 45
-local visit   -- { before, money, target, buffy, opened, limit, stack }
+-- { before, money, target, buffy, calls } when armed; { opened, limit, stack, cost }
+-- from the vendor; arrived, when the bags had it all.
+local visit
+
+-- Every purchase call from the moment it's armed: Magely may buy before this
+-- probe's own MERCHANT_SHOW.
+G("hooksecurefunc")("BuyMerchantItem", function(_, quantity)
+    if visit then visit.calls[#visit.calls + 1] = tonumber(quantity) or 0 end
+end)
 
 local merchantWatch = G("CreateFrame")("Frame")
 Probe:RegisterEvents(merchantWatch, { "MERCHANT_SHOW" })
@@ -524,7 +535,10 @@ merchantWatch:SetScript("OnEvent", function()
     if not visit or visit.opened then return end
     local API = magely().API
     for index = 1, API.MerchantItemCount() do
-        if API.MerchantItem(index) == POWDER then
+        local itemID, info = API.MerchantItem(index)
+        if itemID == POWDER then
+            local price, pack = tonumber(info.price), tonumber(info.stackCount)
+            visit.cost = price and pack and pack > 0 and math.floor(price * SHORT / pack + 0.5) or nil
             visit.opened, visit.limit = G("GetTime")(), API.MerchantItemMaxStack(index)
             -- Whether the client knows the item yet: without its stack size the
             -- plan skips it, and a first visit with no powder may come too early
@@ -532,6 +546,7 @@ merchantWatch:SetScript("OnEvent", function()
             local cached = G("C_Item").IsItemDataCachedByID(POWDER)
             visit.stack = select(3, API.BagRoom(POWDER))
             say("vendor with Arcane Powder open; its limit per purchase " .. show(visit.limit)
+                .. ", " .. SHORT .. " cost " .. show(visit.cost) .. " copper"
                 .. ", stack size " .. show(visit.stack) .. ", item data cached " .. show(cached))
             return
         end
@@ -548,15 +563,22 @@ local function armVisit()
     if count + SHORT > 200 then
         error("you carry " .. count .. " Arcane Powder; the target can't go above 200. Bank some, then press again", 0)
     end
-    visit = { before = count, money = API.Money(), target = count + SHORT, buffy = loaded }
+    local money = API.Money()
+    if not money then error("the client hides your gold, so Magely buys nothing", 0) end
+    visit = { before = count, money = money, target = count + SHORT, buffy = loaded, calls = {} }
     apply({ trackIntellect = true, autoBuyPowder = true, powderTarget = visit.target })
     say("armed: " .. count .. " in the bags, target " .. visit.target .. ", Buffy loaded " .. show(visit.buffy))
     return count, visit.target, visit.buffy
 end
 
 local function gained() return magely().API.CountItem(POWDER) - visit.before end
+local function spent()
+    local now = magely().API.Money()
+    return now and visit.money - now or nil
+end
 
 -- With Buffy nothing should come, so the wait is 5 s for anything that does.
+-- Alone, the gold may change after the bags do: up to 5 s for that too.
 local function visitOver()
     if not visit or not visit.opened then return false, "open a vendor who sells Arcane Powder" end
     local n = gained()
@@ -564,19 +586,31 @@ local function visitOver()
         if G("GetTime")() - visit.opened < 5 then return false, "waiting 5 s for anything bought" end
     elseif n < SHORT then
         return false, n .. " of " .. SHORT .. " arrived"
+    else
+        visit.arrived = visit.arrived or G("GetTime")()
+        if spent() ~= visit.cost and G("GetTime")() - visit.arrived < 5 then return false, "waiting for the gold" end
     end
-    local now = magely().API.Money()
-    return true, n, visit.money and now and visit.money - now or nil, visit.limit, visit.stack
+    return true, n, spent(), visit.limit, visit.stack
 end
 
 local function visitOK()
     if not visit or not visit.opened then return false, "no vendor was opened" end
-    local n, want = gained(), visit.buffy and 0 or SHORT
-    return n == want, (visit.buffy and "Buffy loaded: " or "Magely alone: ") .. n .. " arrived, " .. want .. " expected"
+    local n, want, paid, cost = gained(), visit.buffy and 0 or SHORT, spent(), visit.cost
+    if visit.buffy then cost = 0 end
+    local asked, largest = 0, 0
+    for _, q in ipairs(visit.calls) do asked, largest = asked + q, math.max(largest, q) end
+    local said = ("%s: %d arrived, %d expected; %s copper spent, %s expected; calls %s; limit %s"):format(
+        visit.buffy and "Buffy loaded" or "Magely alone", n, want, show(paid), show(cost),
+        #visit.calls > 0 and table.concat(visit.calls, "+") or "none", show(visit.limit))
+    if n ~= want or asked ~= want or cost == nil or paid ~= cost then return false, said end
+    if visit.buffy then return true, said end
+    if type(visit.limit) ~= "number" then return false, said .. ". The limit can't be read, so a split isn't shown" end
+    if visit.limit >= SHORT then return false, said .. ". One call is enough here, so a split isn't shown" end
+    return largest <= visit.limit, said
 end
 
 Probe:Steps("restock", {
-    rev = 1,
+    rev = 2,
     title = "Magely's vendor restocking (spends gold)",
     { text = "On a Mage who knows Arcane Brilliance, near a vendor who sells Arcane Powder, with his window "
           .. "closed. Magely will buy 45 powders. With Buffy loaded it should buy none: turn Buffy's own "
@@ -585,9 +619,9 @@ Probe:Steps("restock", {
       run = function() saveSettings() return knows(SPELL.brilliance) end,
       check = function() return knows(SPELL.brilliance), "Arcane Brilliance known " .. show(knows(SPELL.brilliance)) end },
     { text = "Turn Magely's restocking on, 45 above what you carry.", button = "Turn it on", run = armVisit },
-    { text = "Open the vendor, buy nothing yourself, and leave his window open.", timeout = 120,
+    { text = "Open the vendor and leave his window open. Don't buy, sell or repair.", timeout = 120,
       wait = visitOver, check = visitOK, screenshot = "restock" },
-    { text = "Did chat say \"Bought 45 Arcane Powder.\" once, or nothing at all if Buffy is loaded?", ask = true },
+    { text = "Did chat say \"Restock: 45 more Arcane Powder in your bags.\" once, or nothing at all if Buffy is loaded?", ask = true },
     { text = "Putting your settings back.", auto = true,
       run = function() visit = nil return restore() end,
       check = function() return DB.saved == nil, DB.saved and "not restored: /fp mp restore" or "restored" end },

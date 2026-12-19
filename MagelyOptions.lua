@@ -92,7 +92,7 @@ local SKIP_TIP = "On: a left click on a group's row casts Arcane Brilliance only
 
 local RESTOCK_TIP = "When you open a vendor who sells Arcane Powder, Magely buys enough to reach the target, once "
     .. "you know Arcane Brilliance and track the Intellect buff. It stops at your gold, your bag room and "
-    .. "the vendor's stock, and says in chat what arrived. While Buffy is loaded, Magely buys nothing, "
+    .. "the vendor's stock, and says in chat how many more you have. While Buffy is loaded, Magely buys nothing, "
     .. "even with Buffy's own restocking off."
 
 -- Arcane Brilliance learned without Arcane Intellect (a book, where the single is

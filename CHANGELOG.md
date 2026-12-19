@@ -5,7 +5,7 @@
 ### Added
 - Magely can buy Arcane Powder for you (#57). Turn on "Buy Arcane Powder at vendors" in the options
   and set a target (80 at first): when you open a vendor who sells it, Magely buys enough to reach
-  the target and says what arrived. It's off by default, and only buys once you know Arcane
+  the target and says how many more you have. It's off by default, and only buys once you know Arcane
   Brilliance and track the Intellect buff. While Buffy is loaded, Magely buys nothing, even with
   Buffy's own restocking off. Checked in offline tests; not yet checked in game.
 - You can now set when a left click casts Arcane Brilliance: whenever you click, only when at least

@@ -69,12 +69,12 @@ visit()
 open()
 H.eq(total(), 60, "20 in the bags, a target of 80: 60 are bought")
 H.eq(calls(), "20,20,20", "in calls of the vendor's limit, since one call over it buys nothing")
-H.eq(said("Bought"), 0, "asking is not reported")
+H.eq(said("Restock:"), 0, "asking is not reported")
 bags(80)
-H.eq(said("Bought 60 Arcane Powder."), 1, "what arrived is")
+H.eq(said("Restock: 60 more Arcane Powder in your bags."), 1, "what arrived is")
 WoW.dispatch("BAG_UPDATE_DELAYED")
 WoW.flushTimers(11)
-H.eq(said("Bought"), 1, "once")
+H.eq(said("Restock:"), 1, "once")
 open()
 H.eq(total(), 60, "at the target, the next visit buys nothing")
 
@@ -162,22 +162,22 @@ WoW.dispatch("BAG_UPDATE_DELAYED")
 open()
 H.eq(total(), 60, "nor after a bag update about something else")
 bags(60)
-H.eq(said("Bought"), 0, "40 of 60 arrived: not reported yet")
+H.eq(said("Restock:"), 0, "40 of 60 arrived: not reported yet")
 bags(80)
-H.eq(said("Bought 60 Arcane Powder."), 1, "reported when all of it has")
+H.eq(said("Restock: 60 more Arcane Powder in your bags."), 1, "reported when all of it has")
 
 visit()
 open()
 bags(50)
 WoW.flushTimers(11)
-H.eq(said("Bought 30 Arcane Powder."), 1, "only part arrived: said at the timeout, with what did")
+H.eq(said("Restock: 30 more Arcane Powder in your bags."), 1, "only part arrived: said at the timeout, with what did")
 open()
 H.eq(total(), 90, "and the next visit buys the rest")
 
 visit()
 open()
 WoW.flushTimers(11)
-H.eq(said("Bought"), 0, "nothing arrived by the timeout: nothing said")
+H.eq(said("Restock:"), 0, "nothing arrived by the timeout: nothing said")
 
 -- An older purchase's timer leaves a newer one's record alone.
 visit()
@@ -192,12 +192,21 @@ WoW.flushTimers(7.5)
 open()
 H.eq(total(), 40, "the first one's timer, at 10 s, does not free the second to be bought again")
 bags(80)
-H.eq(said("Bought 40 Arcane Powder."), 1, "and the second is reported when it arrives")
+H.eq(said("Restock: 40 more Arcane Powder in your bags."), 1, "and the second is reported when it arrives")
 
 visit()
 open()
 bags(85)
-H.eq(said("Bought 60 Arcane Powder."), 1, "five more bought by hand are not claimed")
+H.eq(said("Restock: 65 more Arcane Powder in your bags."), 1, "five more bought by hand: the bags' gain is what it says")
+
+-- 40 of the 60 arrive, and the player buys 20 by hand: the gain is true, and
+-- nothing says Magely bought it all (Codex on #114).
+visit()
+open()
+bags(60)
+bags(80)
+H.eq(said("Restock: 60 more Arcane Powder in your bags."), 1, "a purchase by hand that makes up the rest is in the gain")
+H.eq(said("ought"), 0, "and the line never says who bought it")
 
 -- A call that raises an error ends the purchase; the record is for what was asked.
 visit()
@@ -211,7 +220,7 @@ open()
 BuyMerchantItem = realBuy
 H.eq(calls(), "20", "no call after one that raised an error")
 bags(40)
-H.eq(said("Bought 20 Arcane Powder."), 1, "and the 20 asked for are reported")
+H.eq(said("Restock: 20 more Arcane Powder in your bags."), 1, "and the 20 asked for are reported")
 
 ------------------------------------------------------------
 -- Buffy always: while it is loaded, Magely buys nothing
@@ -231,7 +240,7 @@ visit()
 open()
 WoW.addonsLoaded.Buffy = true
 bags(80)
-H.eq(said("Bought 60 Arcane Powder."), 1, "a purchase already made is still reported")
+H.eq(said("Restock: 60 more Arcane Powder in your bags."), 1, "a purchase already made is still reported")
 
 -- A client that can't say whether Buffy is loaded must never cause a double
 -- purchase: nothing is bought, and nothing errors (the call exists on 71542).

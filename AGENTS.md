@@ -411,6 +411,8 @@ buyer: it gathers the facts (LibGroupBuffs r49), makes the calls and reports wha
 
 - `pendingRestock[itemID]` is both the report's record and the guard against buying twice. It ends when
   everything asked for arrived, or at its own 10 s timeout. Never clear it on a bag update.
+- The chat line is the bags' gain ("Restock: 60 more Arcane Powder in your bags."), never "Bought": the
+  client doesn't say which purchase an item came from (Codex on #114).
 - **Buffy always** (the owner's rule, Buffy #130): while Buffy is loaded (`ns.buffyLoaded()`, asked at
   each visit) Magely buys nothing, even with Buffy's restocking off. The setting is kept. A client that
   can't answer (nil) buys nothing either: never a double purchase.
