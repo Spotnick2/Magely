@@ -301,6 +301,11 @@ MagelyDB.autoBuyPowder, MagelyDB.powderTarget = false, 60
 local r = visitVendor(false, 45)
 H.eq(r.results[4].check, "PASS", "alone: 45 arrived, as asked")
 H.eq(#WoW.purchases, 3, "in three calls, over the vendor's limit of 20")
+local logged = false
+for _, line in ipairs(P.db().log) do
+    if tostring(type(line) == "table" and (line.msg or line.text or line[2] or line[1]) or line):find("stack size 20", 1, true) then logged = true end
+end
+H.check(logged, "with the stack size the client gave in the log")
 S.Answer(true)
 H.eq(MagelyDB.autoBuyPowder, false, "the player's restocking choice is back")
 H.eq(MagelyDB.powderTarget, 60, "and their target")

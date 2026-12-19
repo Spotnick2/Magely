@@ -212,6 +212,10 @@ Powder, so it needs the gold, and judges by the bags:
 - Buffy not loaded: exactly 45 arrive, in calls of at most the vendor's limit (20 measured for Sacred
   Candles by Buffy, run #892; Arcane Powder's own isn't measured).
 - Buffy loaded with its restocking off: none arrive.
+- A first visit with no powder in the bags, just after a client start: does it buy? The plan needs the
+  stack size, which `C_Item.GetItemMaxStackSizeByID` may not give for an item the client hasn't loaded
+  (documented as optional; measured only for items already loaded). If it doesn't, nothing is bought
+  until the vendor is opened again. The log has the stack size and whether the item was cached.
 
 ## In-game checklist for testers
 

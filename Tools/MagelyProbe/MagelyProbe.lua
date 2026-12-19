@@ -516,7 +516,7 @@ Probe:Steps("check", {
 -- that arrives is Magely's.
 
 local POWDER, SHORT = 17020, 45
-local visit   -- { before, money, target, buffy, opened, limit }
+local visit   -- { before, money, target, buffy, opened, limit, stack }
 
 local merchantWatch = G("CreateFrame")("Frame")
 Probe:RegisterEvents(merchantWatch, { "MERCHANT_SHOW" })
@@ -526,7 +526,13 @@ merchantWatch:SetScript("OnEvent", function()
     for index = 1, API.MerchantItemCount() do
         if API.MerchantItem(index) == POWDER then
             visit.opened, visit.limit = G("GetTime")(), API.MerchantItemMaxStack(index)
-            say("vendor with Arcane Powder open; its limit per purchase " .. show(visit.limit))
+            -- Whether the client knows the item yet: without its stack size the
+            -- plan skips it, and a first visit with no powder may come too early
+            -- (our review of #57; documented as optional, measured only warm).
+            local cached = G("C_Item").IsItemDataCachedByID(POWDER)
+            visit.stack = select(3, API.BagRoom(POWDER))
+            say("vendor with Arcane Powder open; its limit per purchase " .. show(visit.limit)
+                .. ", stack size " .. show(visit.stack) .. ", item data cached " .. show(cached))
             return
         end
     end
@@ -557,7 +563,7 @@ local function visitOver()
         return false, n .. " of " .. SHORT .. " arrived"
     end
     local now = magely().API.Money()
-    return true, n, visit.money and now and visit.money - now or nil, visit.limit
+    return true, n, visit.money and now and visit.money - now or nil, visit.limit, visit.stack
 end
 
 local function visitOK()
