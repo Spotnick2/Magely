@@ -296,7 +296,7 @@ end
 
 local function RestockReagents()
     local restock, db = MAGE.restock, MagelyDB
-    if type(db) ~= "table" or db[restock.enabledKey] ~= true or ns.buffyLoaded() then return end
+    if type(db) ~= "table" or db[restock.enabledKey] ~= true or ns.buffyLoaded() ~= false then return end
     local wanted = {}
     for _, itemID in ipairs(restock.items()) do wanted[itemID] = true end
     local offers = {}

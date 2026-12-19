@@ -162,11 +162,13 @@ function ns.storesSetting(key) return STORED[key] == true end
 -- "Buffy always" (the owner's rule, Buffy #130): while Buffy is loaded, Magely
 -- buys nothing at vendors, even with Buffy's own restocking off, so two addons
 -- never fill the same bags. Asked at each visit and by the options page: the
--- setting itself is kept for when Buffy isn't loaded.
+-- setting itself is kept for when Buffy isn't loaded. nil when the client can't
+-- answer: the buyer needs a plain false, so not knowing never buys twice.
 function ns.buffyLoaded()
-    if not (C_AddOns and C_AddOns.IsAddOnLoaded) then return false end
+    if not (C_AddOns and C_AddOns.IsAddOnLoaded) then return nil end
     local ok, loaded = pcall(C_AddOns.IsAddOnLoaded, "Buffy")
-    return ok and loaded == true
+    if ok and type(loaded) == "boolean" then return loaded end
+    return nil
 end
 
 -- ─── Ensure defaults ────────────────────────────────────────────────────────

@@ -233,16 +233,20 @@ WoW.addonsLoaded.Buffy = true
 bags(80)
 H.eq(said("Bought 60 Arcane Powder."), 1, "a purchase already made is still reported")
 
--- A client without the call (it exists on 71542), or one that errors: not loaded.
-for _, broken in ipairs({ "missing", "throws" }) do
+-- A client that can't say whether Buffy is loaded must never cause a double
+-- purchase: nothing is bought, and nothing errors (the call exists on 71542).
+for _, case in ipairs({ { "missing", nil }, { "throwing", function() error("no") end },
+    { "answering nothing", function() end } })
+do
     visit()
     local real = C_AddOns.IsAddOnLoaded
-    if broken == "missing" then C_AddOns.IsAddOnLoaded = nil
-    else C_AddOns.IsAddOnLoaded = function() error("no") end end
+    C_AddOns.IsAddOnLoaded = case[2]
     local ok, err = pcall(open)
     C_AddOns.IsAddOnLoaded = real
-    H.check(ok, "IsAddOnLoaded " .. broken .. ": no error: " .. tostring(err))
-    H.eq(total(), 60, "and Magely buys as if alone")
+    H.check(ok, "IsAddOnLoaded " .. case[1] .. ": no error: " .. tostring(err))
+    H.eq(calls(), "", "and nothing is bought")
+    open()
+    H.eq(total(), 60, "once the client answers, Magely buys")
 end
 
 -- Another class: Magely does nothing at all at a vendor.

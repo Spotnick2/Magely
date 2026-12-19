@@ -412,7 +412,8 @@ buyer: it gathers the facts (LibGroupBuffs r49), makes the calls and reports wha
 - `pendingRestock[itemID]` is both the report's record and the guard against buying twice. It ends when
   everything asked for arrived, or at its own 10 s timeout. Never clear it on a bag update.
 - **Buffy always** (the owner's rule, Buffy #130): while Buffy is loaded (`ns.buffyLoaded()`, asked at
-  each visit) Magely buys nothing, even with Buffy's restocking off. The setting is kept.
+  each visit) Magely buys nothing, even with Buffy's restocking off. The setting is kept. A client that
+  can't answer (nil) buys nothing either: never a double purchase.
 - Gold or bag room the client hides is unknown, and unknown buys nothing.
 - With the real Buffy: LibGroupBuffs' `tests/coexist.sh`, in both load orders. It has no vendor visit of
   its own yet; `tests/test_restock.lua` covers the rule with Buffy reported loaded.
