@@ -137,12 +137,14 @@ end
 H.eq(popoverCasts({ buffDuration = true }), "Arcane Brilliance",
     "a member clicked in the popover is cast on even with needless recasts skipped")
 H.eq(popoverCasts({ groupMode = "never" }), "Arcane Intellect", "and never spends a powder under single buffs only")
--- "Unless that member is dead or offline", as the tooltip says.
-for _, gone in ipairs({ "dead", "offline" }) do
+-- Nor does it promise a cast: the library clears the click on someone who can't take it.
+for _, gone in ipairs({ "dead", "offline", "gone from the group" }) do
     popoverCasts({ buffDuration = true })
     local pr = T.popRows()[1]
     local unit = WoW.units[pr._unit]
-    if gone == "dead" then unit.dead = true else unit.connected = false end
+    if gone == "dead" then unit.dead = true
+    elseif gone == "offline" then unit.connected = false
+    else WoW.units[pr._unit] = nil end                        -- still listed until the rebuild
     pr._scripts.PreClick(pr, "LeftButton", true)
     H.eq(pr:GetAttribute("spell1"), nil, "a click on a member who is " .. gone .. " casts nothing")
 end

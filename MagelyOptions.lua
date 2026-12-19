@@ -78,10 +78,10 @@ local MIN_TIP = "With fewer than this, the left click casts Arcane Intellect ins
     .. "Only members within Arcane Intellect's 30-yard range whose buffs can be read count: those "
     .. "missing the buff, or with under 10 minutes of it left. Arcane Brilliance may reach someone "
     .. "farther away, who isn't counted."
-local SKIP_TIP = "On: a left click on a group's row casts Arcane Brilliance only when someone is missing the buff or has "
-    .. "under 10 minutes of it left. Off: it recasts whenever you click, for an Arcane Powder each time. "
-    .. "A left click on one member in the list still casts when nobody needs the buff, unless "
-    .. "that member is dead or offline."
+local SKIP_TIP = "On: a left click on a group's row casts Arcane Brilliance only when someone is missing "
+    .. "the buff or has under 10 minutes of it left. Off: it recasts whenever you click, for an Arcane Powder each time. "
+    .. "This covers only the row's own left click. A left click on a member in the row's list doesn't "
+    .. "use it, and can still spend a powder when nobody needs the buff."
 
 -- Magely's own rows under the Mage's sheet: the window's inputs since
 -- LibGroupBuffs r44 and r45 (Magely.lua passes them as buffDuration and

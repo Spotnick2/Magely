@@ -387,8 +387,9 @@ The pages, their order and their words are Magely's. Never copy Buffy's own page
 `buffDuration` and `groupMin` options (LibGroupBuffs r44, r45), under Buffy's keys and defaults. Off
 and `always` is PallyPower's behaviour: the group spell at will, a powder a click. They govern the
 left click on the Intellect row. In the popover `groupMode` applies but `buffDuration` doesn't: a
-left click on a member is the player's own choice of target, so it casts even when nobody needs the
-buff, and casts nothing only at someone dead, offline or gone. Solo it casts Arcane Intellect
+left click on a member is the player's own choice of target, so it can spend a powder when nobody needs
+the buff. It casts nothing at someone dead, offline or gone, and the popover can list someone who
+just left until its rebuild: player-facing text never promises a cast. Solo it casts Arcane Intellect
 whatever they say. Who "needs it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
 
 ### Amplify and Dampen
