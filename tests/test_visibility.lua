@@ -582,7 +582,7 @@ fightEnds()
 H.check(shown(), "and its one check at combat's end finds the row")
 H.eq(updates, 1, "with one rebuild for the 25 events")
 H.eq(#WoW.combatWrites, 0, "nothing secure was written in combat")
--- What passes the gate (Family/Family.lua's AuraMayReopen): a learned, enabled
+-- What passes the gate out of combat (Family/Family.lua's AuraAction): a learned, enabled
 -- buff in detect mode, now on the unit whose aura changed. Everything else
 -- leaves the hidden window alone, rebuilding nothing. Each case sets itself up
 -- without an event, so only the dispatch under test could open the window.
@@ -607,6 +607,66 @@ gate("nor for one this mage has not learned (another Mage's Amplify)", function(
     WoW.Know(H.SPELL.DAMPEN, H.NAME.DAMPEN)
     T.RefreshSpellData()
 end, "party1", 0)
+-- In combat no aura is read, so the rule can't ask who has it: an aura is
+-- remembered for the fight's end only while a learned, enabled buff is in
+-- detect mode (Buffy #128). Otherwise nothing is rebuilt then either.
+local function latch(name, prepare, expected, open)
+    detectOnly()
+    prepare()
+    WoW.inCombat = true
+    WoW.auraReadsThrow = true
+    WoW.SetAura("party1", "Amplify Magic", 600, 400)
+    countUpdates()
+    for _ = 1, 5 do
+        WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+        settle()
+    end
+    H.eq(updates, 0, name .. ": nothing is rebuilt in the fight")
+    fightEnds()
+    H.eq(updates, expected, name .. ": rebuilds when it ends")
+    H.eq(shown(), open, name .. ": and the window is " .. (open and "open" or "still closed"))
+    H.eq(#WoW.combatWrites, 0, name .. ": nothing secure was written in combat")
+end
+latch("Amplify when detected", function() end, 1, true)
+latch("both by instance", function() MagelyDB.amplifyMode, MagelyDB.dampenMode = "instance", "instance" end, 0, false)
+latch("both untracked", function() MagelyDB.trackAmplify, MagelyDB.trackDampen = false, false end, 0, false)
+-- It can't tell in combat that the aura isn't the buff it waits for: one look
+-- afterwards, which finds nothing.
+latch("Amplify landing, only Dampen when detected", function() MagelyDB.trackAmplify = false end, 1, false)
+
+-- A later event with nothing to do doesn't clear what an earlier one latched.
+detectOnly()
+WoW.inCombat = true
+WoW.SetAura("party1", "Amplify Magic", 600, 400)
+WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+MagelyDB.amplifyMode, MagelyDB.dampenMode = "instance", "instance"
+WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+MagelyDB.amplifyMode = "detect"
+fightEnds()
+H.check(shown(), "an aura that counted is still checked after one that didn't")
+
+-- Detect mode chosen during the fight, after an aura that wasn't remembered:
+-- the setting's own rebuild finds the row (Codex on Buffy #128).
+detectOnly()
+MagelyDB.amplifyMode, MagelyDB.dampenMode = "instance", "instance"
+WoW.inCombat = true
+WoW.SetAura("party1", "Amplify Magic", 600, 400)
+WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+Magely._testOptions.host.SetConfig("amplifyMode", "detect")
+settle()
+fightEnds()
+H.check(shown(), "detect mode chosen in combat opens the window when the fight ends")
+
+-- The library's check runs even when there's nothing to do: it also clears the
+-- cast refusals it remembers (r48).
+detectOnly()
+MagelyDB.visible = false
+local asked, realRelevant = 0, T.engine.AuraEventIsRelevant
+T.engine.AuraEventIsRelevant = function(...) asked = asked + 1 return realRelevant(...) end
+WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+T.engine.AuraEventIsRelevant = nil
+H.eq(asked, 1, "the library hears of every aura event, with the window closed by hand too")
+
 -- A close is checked first, before any aura is read.
 detectOnly()
 MagelyDB.visible = false

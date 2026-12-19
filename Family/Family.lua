@@ -13,11 +13,12 @@
 --
 -- A host (Buffy, or a standalone's adapter) checks F.API before using any
 -- recipe. It changes only when the recipe interface breaks. A host also checks
--- that what it uses is there (F.recipes.MAGE, F.ShowRule, F.AuraMayReopen):
+-- that what it uses is there (F.recipes.MAGE, F.ShowRule, F.AuraAction):
 -- they are added without breaking anything, so F.API doesn't change for them.
 --
 -- Besides the recipes, this file holds the rules every class with modes shares:
--- F.Mode, F.ShowRule (the engine's isVisible) and F.AuraMayReopen (#96).
+-- F.Mode, F.ShowRule (the engine's isVisible), F.AuraMayReopen (#96) and
+-- F.AuraAction, what an aura change means for the window (#128).
 -- ============================================================================
 
 local _, ns = ...
@@ -122,13 +123,43 @@ end
 -- engine passes every one as relevant: on a hidden window that still WantsOpen,
 -- each would be a full rebuild. A manual close or no group stops it before any
 -- aura is read. In combat the host latches and asks again after the fight.
-function F.AuraMayReopen(host, C, unit)
-    if not host.WantsOpen() then return false end
+-- A recipe without C.reopenForAura (Druid) has nothing to reopen for, and
+-- neither the host's visibility nor its aura read is called.
+--
+-- One buff has to meet every condition: a buff in detect mode that's absent
+-- doesn't count because another, disabled one is present (Codex on #128).
+-- unit nil: is there such a buff at all, without reading any aura (combat).
+local function MayReopen(host, C, unit)
+    if not C.reopenForAura or not host.WantsOpen() then return false end
     for _, def in ipairs(C.defs) do
         if (def.hasSingle or def.hasGroup) and Mode(host, C, def) == "detect"
-            and host.IsBuffEnabled(def.id) and Detected(host, unit, def.names) then
+            and host.IsBuffEnabled(def.id)
+            and (unit == nil or Detected(host, unit, def.names)) then
             return true
         end
     end
     return false
+end
+
+function F.AuraMayReopen(host, C, unit)
+    return unit ~= nil and MayReopen(host, C, unit)
+end
+
+-- What a relevant aura change means for the window (#128). The host calls its
+-- engine's AuraEventIsRelevant first (it clears remembered cast refusals, so it
+-- runs whatever the window does), then acts on the answer:
+--   "refresh"  the window is shown: refresh it (ui:ScheduleRefresh)
+--   "latch"    hidden, in combat, and a learned, enabled buff is in detect mode:
+--              remember to ask once after the fight, after ui:OnCombatEnd(). No
+--              aura is read in combat. A buff learned, enabled or switched to
+--              detect during the fight gets its rebuild from that change
+--              (spells, settings), and the library keeps a show combat blocked.
+--   "reopen"   hidden, out of combat, and F.AuraMayReopen: vis:ContentChanged()
+--   nil        nothing to do. A latch already set stays set.
+function F.AuraAction(host, C, unit, visible, inCombat)
+    if visible then return "refresh" end
+    if inCombat then
+        return MayReopen(host, C, nil) and "latch" or nil
+    end
+    return F.AuraMayReopen(host, C, unit) and "reopen" or nil
 end

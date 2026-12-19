@@ -244,29 +244,21 @@ function Magely_ApplyAlpha()
     ui:ApplyAppearance()
 end
 
--- An aura arriving while the window is closed. Whether it could bring a row
--- back is the shared rule's (Family/Family.lua's AuraMayReopen, Buffy #96): only
--- for a window that would open by itself, and only when a learned, enabled buff
--- in detect mode is now on the unit whose aura changed. UNIT_AURA is the
--- noisiest event there is, and every update or removal counts as relevant, since
--- those arrive without a spell to filter on: before the gate, each one was a full
--- rebuild of the hidden window. A burst that does pass costs one rebuild
--- (ui:Open coalesces since LibGroupBuffs r14, #22).
+-- What a relevant aura change means for the window is the shared rule's
+-- (Family/Family.lua's AuraAction, Buffy #128): refresh an open one, and for a
+-- closed one, only when it would open by itself and a learned, enabled buff in
+-- detect mode could give it a row. UNIT_AURA is the noisiest event there is,
+-- and every update or removal counts as relevant, since those arrive without a
+-- spell to filter on: before that gate, each one was a full rebuild of the
+-- hidden window. A burst that does pass costs one rebuild (ui:Open coalesces
+-- since LibGroupBuffs r14, #22).
 --
--- The combat latch stays Magely's. Auras cannot be read in combat, so an aura
--- then is remembered, and the check runs once when the fight ends (#91, Buffy's
--- fix from 8e25929). A flag, not a queue, so a burst in combat still costs one
--- check, and the check is vis:ContentChanged(), so a close the player made still
--- wins and an aura gone by then opens nothing.
+-- The latch stays Magely's. Auras cannot be read in combat, so "latch" is
+-- remembered and checked once when the fight ends (#91, Buffy's fix from
+-- 8e25929). A flag, not a queue, and a later event with nothing to do doesn't
+-- clear it. The check is vis:ContentChanged(), so a close the player made
+-- still wins and an aura gone by then opens nothing.
 local auraRecheckPending = false
-
-local function ReopenForAura(unit)
-    if InCombatLockdown() then
-        auraRecheckPending = true
-    elseif ns.auraMayReopen(unit) then
-        vis:ContentChanged()
-    end
-end
 
 -- ─── Events ──────────────────────────────────────────────────────────────────
 
@@ -336,17 +328,18 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         vis:ReadyCheck()
 
     elseif event == "UNIT_AURA" then
-        -- Checked against every def, not only the visible ones: an Amplify
-        -- landing on somebody is what makes its row appear in detect mode.
+        -- First, whatever the window does: it also clears the cast refusals the
+        -- library remembers (r48). It checks against every def, not only the
+        -- visible ones: an Amplify landing on somebody is what makes its row
+        -- appear in detect mode.
         if AuraEventIsRelevant(arg1, arg2) then
-            if ui:IsVisible() then
+            local action = ns.auraAction(arg1, ui:IsVisible(), InCombatLockdown())
+            if action == "refresh" then
                 ui:ScheduleRefresh()
-            else
-                -- A refresh does nothing for a window that is not open, and
-                -- one that closed itself for want of rows - Intellect
-                -- untracked, the rest "when detected" and nobody buffed -
-                -- would never see its row appear.
-                ReopenForAura(arg1)
+            elseif action == "latch" then
+                auraRecheckPending = true
+            elseif action == "reopen" then
+                vis:ContentChanged()
             end
         end
 

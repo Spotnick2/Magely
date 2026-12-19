@@ -5,8 +5,8 @@
 -- family.pin names (Buffy docs/FAMILY.md): never edit them here, re-export
 -- instead. They own the Mage rules: the buffs, which pets Intellect skips, the
 -- spec look, the Arcane Powder footer, the instance list with its advice, when
--- the Amplify and Dampen rows appear, and whether an aura may reopen a window
--- that closed for want of rows. Magely keeps its product: MagelyDB (per
+-- the Amplify and Dampen rows appear, and what an aura change means for the
+-- window. Magely keeps its product: MagelyDB (per
 -- character), every write to it, its defaults, its window, its words.
 --
 -- This file builds the host those rules read Magely through, and calls them
@@ -37,7 +37,7 @@ local function Missing()
     if F.API ~= FAMILY_API then
         return "recipe interface " .. FAMILY_API .. ", found " .. tostring(F.API)
     end
-    for _, rule in ipairs({ "Mode", "ShowRule", "AuraMayReopen" }) do
+    for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction" }) do
         if type(F[rule]) ~= "function" then return "Family/Family.lua's " .. rule end
     end
     if type(F.instances) ~= "table" then return "Family/Instances.lua" end
@@ -95,4 +95,6 @@ ns.host = host
 -- remembers which unknown instances it has reported.
 ns.isVisible = F.ShowRule(host, MAGE)
 function ns.buffMode(def) return F.Mode(host, MAGE, def) end
-function ns.auraMayReopen(unit) return F.AuraMayReopen(host, MAGE, unit) end
+function ns.auraAction(unit, visible, inCombat)
+    return F.AuraAction(host, MAGE, unit, visible, inCombat)
+end

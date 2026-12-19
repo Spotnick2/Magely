@@ -294,16 +294,22 @@ auras cannot be read then and only Magely knows that about its own rows. Its tes
 `Magely._test`.
 
 One rule Wildly does not need: an Amplify or Dampen **landing** can give a closed window its row
-(Intellect untracked, the rest "when detected"). A relevant `UNIT_AURA` refreshes an open window;
-for a closed one `ReopenForAura(unit)` asks the shared gate (`F.AuraMayReopen`, Buffy #96: the
-window `WantsOpen`, and a learned, enabled, detect-mode buff is now on that unit), and only then
-calls `vis:ContentChanged()`, which opens it only when the
-library's rule would (never over the player's close), and the library coalesces a burst into one
-rebuild (since r14, LibGroupBuffs #22), with a player's close still winning through its generation
-check. **In combat** it only sets `auraRecheckPending`; `PLAYER_REGEN_ENABLED` reads the flag after
-`ui:OnCombatEnd()` and makes that one `ContentChanged()` call, so a burst in combat is one check, an
-aura gone by then opens nothing, and nothing secure is touched in the fight (#91, as Buffy does
-since 8e25929). Never call `ui:Open` from here.
+(Intellect untracked, the rest "when detected"). The `UNIT_AURA` handler calls
+`AuraEventIsRelevant` first, whatever the window does (it also clears the library's remembered cast
+refusals, r48), then acts on the shared `F.AuraAction` (`ns.auraAction`; Buffy #128, its
+FAMILY.md "Host events" is the contract):
+
+- `"refresh"`: the window is open, `ui:ScheduleRefresh()`.
+- `"reopen"`: closed, out of combat, the window `WantsOpen`, and a learned, enabled, detect-mode
+  buff is now on that unit. `vis:ContentChanged()` opens it only when the library's rule would
+  (never over the player's close), and a burst is one rebuild (r14, LibGroupBuffs #22).
+- `"latch"`: closed, in combat, with such a buff in detect mode. No aura is read, so it can't ask who
+  has it: it sets `auraRecheckPending`, which a later `nil` never clears. `PLAYER_REGEN_ENABLED`
+  reads it after `ui:OnCombatEnd()` and makes one `ContentChanged()` call, so an aura gone by then
+  opens nothing and nothing secure is touched in the fight (#91).
+- `nil`: nothing.
+
+Never call `ui:Open` from here.
 
 ### Buff definitions
 
