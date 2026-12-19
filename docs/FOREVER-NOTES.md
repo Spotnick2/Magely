@@ -192,6 +192,18 @@ Not run in game before the release: #93's fix (Amplify cast on someone in a figh
 untracked, bringing the window back after it), and the "by instance" and Brilliance items left open
 above. The owner checks them on the released version.
 
+## Not run in game yet: #107 (LibGroupBuffs r48, the shared settings)
+
+Offline tests only so far. To check on a Mage, with Buffy loaded and without it:
+
+- `/magely config` opens the Magely page, and the Window page under it. Every control works, and a
+  long page scrolls. With the Settings window already open, the command switches page in place.
+- "Edit instances": Save, Cancel, the X, Escape in the search box, and leaving the page. A plain
+  Escape afterwards still stops a cast and clears the target.
+- Solo, a left click on the Intellect row casts Arcane Intellect.
+- With Arcane Brilliance (level 56), in a group: each "Left click in a group" choice, with the powder
+  it spends, and "Skip unnecessary group recasts".
+
 ## In-game checklist for testers
 
 The guided form of this list is `/fp steps mp check` (`pwsh Tools\deploy.ps1 -Probe`, then
@@ -215,4 +227,4 @@ back. What it can't see (the options panel, a window closed by hand staying clos
 - Left and right click cast, out of combat and in combat, on yourself and a party member.
 - Enter combat: timers count down from the cache; a member never seen shows `?`, not `MISS`.
 - Roster churn: invite and leave, reshuffle subgroups, pets.
-- The options panel: every checkbox, both mode groups, the slider, the Instances tab.
+- The options pages: every control on Magely and Window, and the "Edit instances" window.

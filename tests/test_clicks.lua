@@ -95,6 +95,41 @@ H.eq(row:GetAttribute("spell1"), "Arcane Brilliance", "left-click is Arcane Bril
 H.eq(row:GetAttribute("spell2"), "Arcane Intellect", "right-click stays single-target")
 
 ------------------------------------------------------------
+-- What that left click casts is the player's choice (#107; LibGroupBuffs r44,
+-- r45, and r48 for who counts). Pressed as the player does: PreClick re-aims.
+------------------------------------------------------------
+
+-- In range as the live client says it: the single spell answers for a member,
+-- the group one never does (LibGroupBuffs #138).
+local function leftCasts(buffed, config, far)
+    setup({ "INT_SINGLE", "INT_GROUP" })
+    for _, unit in ipairs({ "player", "party1", "party2" }) do WoW.range[unit] = unit ~= far end
+    for key, value in pairs(config or {}) do MagelyDB[key] = value end
+    for _, unit in ipairs(buffed) do WoW.SetAura(unit, "Arcane Brilliance", 3600, 3000) end
+    T.UpdateUI()
+    local r = rowFor("intellect")
+    r._scripts.PreClick(r, "LeftButton", true)
+    return r:GetAttribute("spell1")
+end
+local ALL = { "player", "party1", "party2" }
+H.eq(leftCasts(ALL), "Arcane Brilliance", "by default, at will: even with everyone buffed")
+H.eq(leftCasts(ALL, { buffDuration = true }), nil, "skipping needless recasts: nothing to cast")
+H.eq(leftCasts({ "player", "party1" }, { buffDuration = true }), "Arcane Brilliance", "until someone needs it")
+H.eq(leftCasts({}, { groupMode = "never" }), "Arcane Intellect", "never: the single buff, whoever needs it")
+H.eq(leftCasts({ "player" }, { groupMode = "min", groupMinCount = 3 }), "Arcane Intellect",
+    "two need it, under a minimum of 3: the single buff")
+H.eq(leftCasts({ "player" }, { groupMode = "min", groupMinCount = 2 }), "Arcane Brilliance",
+    "two need it, at a minimum of 2: the group buff")
+H.eq(leftCasts({ "player" }, { groupMode = "min", groupMinCount = 2 }, "party2"), "Arcane Intellect",
+    "and one of the two out of range does not count")
+-- Solo, the single form: the group one would spend a powder on one person.
+setup({ "INT_SINGLE", "INT_GROUP" })
+MagelyDB.showSolo = true
+WoW.units.party1, WoW.units.party2, WoW.groupMembers = nil, nil, 0
+T.UpdateUI()
+H.eq(rowFor("intellect"):GetAttribute("spell1"), "Arcane Intellect", "solo, left-click is Arcane Intellect")
+
+------------------------------------------------------------
 -- Amplify and Dampen: the same spell on both buttons, both rows at once
 ------------------------------------------------------------
 

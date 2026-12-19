@@ -336,8 +336,8 @@ end
 
 Probe:Steps("check", {
     -- 2: Read refuses outdoors; restore hint. 3: observe only, every setting, buff casts (Codex, #78).
-    -- 4: the dungeon step finds the instance by map ID (#92).
-    rev = 4,
+    -- 4: the dungeon step finds the instance by map ID (#92). 5: the two options pages (#107).
+    rev = 5,
     title = "Magely's in-game check (Mage-specific)",
     { text = "On a Mage of level 18 or higher (Amplify Magic), out of combat, alone or in a party. "
           .. "Type /console scriptErrors 1 once, then press Next. This check changes your Amplify and "
@@ -461,8 +461,8 @@ Probe:Steps("check", {
           local brilliance = knows(SPELL.brilliance)
           return (n > 0) == brilliance, "Brilliance known " .. show(brilliance) .. ", footer items " .. n
       end },
-    { text = "Open /magely config. Click through every checkbox, both mode groups, the slider and the "
-          .. "Instances tab (all of it is put back at the end). All work, nothing odd?",
+    { text = "Open /magely config. Use every control on the Magely and Window pages, and the Edit instances "
+          .. "window (all of it is put back at the end). All work, nothing odd?",
       ask = true, screenshot = "options" },
 
     -- put it back

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+- You can now set when a left click casts Arcane Brilliance: whenever you click, only when at least
+  a number of members you choose need it, or never, so it always casts Arcane Intellect and spends
+  no Arcane Powder (#107).
+- "Skip unnecessary group recasts": left click casts Arcane Brilliance only when someone is missing
+  the buff or has under 10 minutes of it left. It is off by default (#107).
+
 ### Fixed
 - "Show by instance" now recognises an instance by its map ID instead of its English name.
   In that mode, Amplify Magic and Dampen Magic never showed in five instances the game names differently from
@@ -14,6 +21,15 @@
   changed.
 
 ### Changed
+- A left click on a group's Arcane Intellect row now casts Arcane Brilliance even when everyone has
+  it, for an Arcane Powder each time, as PallyPower does. Tick "Skip unnecessary group recasts" for
+  the old behaviour. When you're solo, it casts Arcane Intellect instead.
+- The options are two new pages, Magely and Window, with the same layout as Buffy's. Instances are
+  now ticked in a window that opens from "Edit instances", and nothing there is saved until you
+  press Save. Your settings are kept.
+- A member last seen without a buff before a fight is now shown in a muted colour, marked as last
+  known, and as **?** once you've cast it on them.
+- Updated the embedded LibGroupBuffs to r48 (was r42).
 - Magely's Mage rules (the buffs it tracks, the instance list, the spec colours, the Arcane
   Powder count) now come from the code Buffy shares with it, so a fix to them reaches both
   addons. Your settings are kept as they are (#92).

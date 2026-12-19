@@ -261,6 +261,14 @@ at = #WoW.messages
 slash("help")
 H.check(said(at):find("Left-click   Arcane Brilliance", 1, true) ~= nil,
     "with Brilliance, left-click is the group cast: " .. said(at))
+for _, case in ipairs({ { "never", "set to single buffs only" }, { "min", "when 4 or more need it" },
+    { "always", "Arcane Intellect solo" } })
+do
+    MagelyDB.groupMode, MagelyDB.groupMinCount = case[1], 4
+    at = #WoW.messages
+    slash("help")
+    H.check(said(at):find(case[2], 1, true), "help says what left-click is set to (" .. case[1] .. "): " .. said(at))
+end
 
 -- Reset works while locked, and says the window is still locked.
 MagelyDB.lockFrame = true

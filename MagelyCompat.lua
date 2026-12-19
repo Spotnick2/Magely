@@ -32,9 +32,12 @@ Magely = Magely or {}
 -- refusal memory (#97), which Magely opts into guarded by `ui.RefusalEvents`.
 -- r40 retires the build watch, so Settings no longer needs measuredOnBuild
 -- (#94; r39's New refused one missing); r41 and r42 fix a minimized window's
--- preview and its title, and Magely has no preview. The rule holds: keep this equal to the MINOR .pkgmeta
--- pins; tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 42
+-- preview and its title, and Magely has no preview. r44 and r45 are where the
+-- window asks its host what a group's left click may cast (buffDuration,
+-- groupMin: #107), and r48 is where "who needs it" counts anybody on this
+-- client, which gives no range for a group spell. The rule holds: keep this
+-- equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
+local NEEDS_MINOR = 48
 
 -- Magely's own record of the events this client rejected, for
 -- `/dump Magely.eventFailures`. The library also keeps it, as

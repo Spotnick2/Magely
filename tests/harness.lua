@@ -183,6 +183,33 @@ function H.TeachSpells(known, ranks)
     end
 end
 
+-- The options pages (#107). openSettings shows one of Magely's pages by the name
+-- it is registered under; tick, pick and slide are a player's click on a box
+-- (the client toggles it before OnClick), a dropdown's choice and a slider.
+function H.openSettings(name)
+    SettingsPanel:Show()
+    SettingsPanel:SelectCategory(WoW.settings[name] or error("no page " .. tostring(name), 2))
+    WoW.flushTimers()
+end
+function H.tick(box, state)
+    box:SetChecked(state)
+    box._scripts.OnClick(box)
+end
+function H.choices(dd)
+    dd:GenerateMenu()
+    local list = {}
+    for _, r in ipairs(dd.menu.radios) do list[#list + 1] = r.text end
+    return list, dd.selectedText
+end
+function H.pick(dd, choice)
+    dd:GenerateMenu()
+    for _, r in ipairs(dd.menu.radios) do
+        if r.text == choice then r.setSelected() dd:GenerateMenu() return true end
+    end
+    return false
+end
+function H.slide(slider, value) slider.Slider:SetValue(value) end
+
 -- Stand in an instance, as GetInstanceInfo reports it: its name, its kind and
 -- its map ID, which is what the instance list is matched on (#92). The IDs are
 -- the client's Map table's, written out rather than read from the source under

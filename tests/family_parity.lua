@@ -192,6 +192,11 @@ local function detected(T)
     return out
 end
 
+-- Settings added since the record (#107). The session leaves them out of what it
+-- writes down, so the record still says what it did on 556a56c: everything that
+-- was there then reads and saves the same. test_config.lua tests these.
+local ADDED = { buffDuration = true, groupMode = true, groupMinCount = true }
+
 return function(T, H)
     local out = {}
     for _, fixture in ipairs(FIXTURES) do
@@ -200,7 +205,9 @@ return function(T, H)
         MagelySVCheck = nil
         local reported = {}
         local realHook = Magely_OnConfigChanged
-        Magely_OnConfigChanged = function(key) reported[#reported + 1] = key end
+        Magely_OnConfigChanged = function(key)
+            if not ADDED[key] then reported[#reported + 1] = key end
+        end
 
         Magely_EnsureDefaults()
         H.TeachSpells({ "INT_SINGLE", "INT_GROUP", "AMPLIFY", "DAMPEN" })
@@ -225,8 +232,10 @@ return function(T, H)
         local mixed = { reads = reads(T), detected = detected(T) }
 
         Magely_OnConfigChanged = realHook
+        local saved = copy(MagelyDB)
+        for key in pairs(ADDED) do saved[key] = nil end
         out[#out + 1] = "== " .. fixture.name .. "\n" .. serialize({
-            atLogin = atLogin, byInstance = byInstance, mixed = mixed, saved = MagelyDB,
+            atLogin = atLogin, byInstance = byInstance, mixed = mixed, saved = saved,
         })
     end
     WoW.reset()

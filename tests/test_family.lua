@@ -63,13 +63,19 @@ H.check(ok and err == "detect", "a MagelyDB that isn't a table reads as nothing,
 -- decision, not a side effect.
 ------------------------------------------------------------
 
+-- The window's own three (#107), which the recipe doesn't hold: their defaults
+-- are Buffy's, set in its host.
+local WINDOW = { buffDuration = false, groupMode = "always", groupMinCount = 3 }
 local shared = 0
-for key, value in pairs(TC.DEFAULTS) do
+for key, value in pairs(TC.DEFAULTS) do if WINDOW[key] ~= nil then
+    H.eq(MAGE.defaults[key], nil, "the recipe has no " .. key .. ": drop it from this list if it gains one")
+    H.eq(value, WINDOW[key], "and Magely's default for it is Buffy's")
+else
     H.check(MAGE.defaults[key] ~= nil, "the recipe has Magely's default " .. key)
     H.eq(value, MAGE.defaults[key], "and the same value for " .. key)
     shared = shared + 1
-end
-H.eq(shared, 11, "Magely's eleven settings")
+end end
+H.eq(shared, 11, "and eleven settings come from the recipe")
 WoW.reset()
 MagelyDB = nil
 Magely_EnsureDefaults()
@@ -156,10 +162,11 @@ local function refused(name, ns, files, names)
         name .. ": saying Magely cannot start, and why (" .. names .. "): " .. said)
 end
 
-local ADAPTER_ON = { "MagelyFamily.lua", "MagelyConfig.lua", "Magely.lua" }
+local ADAPTER_ON = { "MagelyFamily.lua", "MagelyConfig.lua", "MagelyOptions.lua", "Magely.lua" }
 local function family(without)
     local f = { API = 1, recipes = { MAGE = function() return {} end }, instances = {},
-        Mode = function() end, ShowRule = function() end, AuraMayReopen = function() end }
+        Mode = function() end, ShowRule = function() end, AuraMayReopen = function() end,
+        Settings = function() end, ClassSheet = function() end, InstancePicker = function() end }
     if without then f[without] = nil end
     return { family = f }
 end
@@ -173,12 +180,14 @@ end
 -- The same partial installs as the client loads them: every file the TOC lists
 -- after the bridge, in its order, but one Family/ file missing. Buffy's other
 -- files then register nothing, or less, without a Lua error of their own.
-for _, file in ipairs({ "Family/Family.lua", "Family/Instances.lua", "Family/Mage.lua" }) do
+for _, file in ipairs({ "Family/Family.lua", "Family/Instances.lua", "Family/Mage.lua",
+    "Family/Settings.lua", "Family/ClassSheet.lua", "Family/InstancePicker.lua" })
+do
     local files = {}
     for _, listed in ipairs(H.tocFiles()) do
         if listed ~= "MagelyCompat.lua" and listed ~= file then files[#files + 1] = listed end
     end
-    H.eq(#files, 5, "the rest of the TOC loads without " .. file)
+    H.eq(#files, 9, "the rest of the TOC loads without " .. file)
     refused(file .. " missing", {}, files, file)
 end
 
