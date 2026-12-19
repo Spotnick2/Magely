@@ -264,10 +264,11 @@ for _, choice in ipairs({ "Whenever you click", "When enough members need it", "
     H.eq(main.onlyBrilliance:IsVisible(), true, choice .. ": the note shows")
     H.eq(controls.buffDuration:IsVisible(), true, choice .. ": and the skip stays")
 end
-H.check(main.onlyBrilliance:GetText():find("every click on the Intellect row uses Arcane Brilliance", 1, true) ~= nil,
-    "saying every click uses Arcane Brilliance")
+H.check(main.onlyBrilliance:GetText():find("the only spell a click on the Intellect row can cast", 1, true) ~= nil
+    and main.onlyBrilliance:GetText():find("Skip unnecessary group recasts still applies", 1, true) ~= nil,
+    "saying it is the only spell a click can cast, and that the skip still applies")
 controls.groupMode._scripts.OnEnter(controls.groupMode)
-H.check(WoW.tooltipText():find("If you haven't learned Arcane Intellect, every click there uses Arcane Brilliance", 1, true) ~= nil,
+H.check(WoW.tooltipText():find("If you haven't learned Arcane Intellect, Arcane Brilliance is the only spell a click there can cast", 1, true) ~= nil,
     "the dropdown's tooltip says it too")
 controls.groupMode._scripts.OnLeave(controls.groupMode)
 H.pick(controls.groupMode, "Whenever you click")

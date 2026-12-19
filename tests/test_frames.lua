@@ -287,10 +287,10 @@ for _, mode in ipairs({ "always", "min", "never" }) do
     at = #WoW.messages
     slash("help")
     local text = said(at)
-    H.check(text:find("Left-click   Arcane Brilliance, for a powder, solo too: Arcane Intellect isn't learned", 1, true),
+    H.check(text:find("Left-click   only Arcane Brilliance, for a powder, solo too: Arcane Intellect isn't learned", 1, true),
         "only Brilliance learned (" .. mode .. "): help says left-click casts it: " .. text)
-    H.check(text:find("Right-click  Arcane Brilliance too", 1, true), "and right-click (" .. mode .. ")")
-    H.check(text:find("either click uses Arcane Brilliance and spends a powder", 1, true), "and the popover (" .. mode .. ")")
+    H.check(text:find("Right-click  only Arcane Brilliance too", 1, true), "and right-click (" .. mode .. ")")
+    H.check(text:find("either can only cast Arcane Brilliance, for a powder", 1, true), "and the popover (" .. mode .. ")")
     H.check(text:find("skips a group recast nobody needs", 1, true), "and that the skip still applies (" .. mode .. ")")
     H.check(not text:find("single buff", 1, true), "with no single buff promised (" .. mode .. ")")
 end

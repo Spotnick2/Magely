@@ -5,9 +5,9 @@
 ### Added
 - You can now set when a left click casts Arcane Brilliance: whenever you click, only when at least
   a number of members you choose need it, or never, so it casts Arcane Intellect and spends
-  no Arcane Powder (#107). If you know Arcane Brilliance but not Arcane Intellect, every click on
-  that row uses Arcane Brilliance whatever you choose, and the options page and `/magely help` now
-  say so (#112).
+  no Arcane Powder (#107). If you know Arcane Brilliance but not Arcane Intellect, Arcane
+  Brilliance is the only spell a click on that row can cast, whatever you choose. The options page
+  and `/magely help` now say so (#112).
 - "Skip unnecessary group recasts": left click casts Arcane Brilliance only when someone is missing
   the buff or has under 10 minutes of it left. It is off by default, and covers only the row's
   own left click: a left click on a member in the row's list doesn't use it, and can still spend an

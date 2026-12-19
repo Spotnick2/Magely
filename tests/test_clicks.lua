@@ -173,6 +173,15 @@ for _, mode in ipairs({ "always", "min", "never", "solo" }) do
     H.eq(r:GetAttribute("spell1"), "Arcane Brilliance", "only Brilliance learned, " .. mode .. ": left click")
     H.eq(r:GetAttribute("spell2"), "Arcane Brilliance", "only Brilliance learned, " .. mode .. ": right click")
 end
+-- The only spell it CAN cast: with the skip on and everyone buffed, the left click
+-- casts nothing (Codex, #113).
+setup({ "INT_GROUP" })
+MagelyDB.groupMode, MagelyDB.buffDuration = "never", true
+for _, unit in ipairs(ALL) do WoW.range[unit] = true WoW.SetAura(unit, "Arcane Brilliance", 3600, 3000) end
+T.UpdateUI()
+local skipped = rowFor("intellect")
+skipped._scripts.PreClick(skipped, "LeftButton", true)
+H.eq(skipped:GetAttribute("spell1"), nil, "only Brilliance learned, skip on, nobody needs it: no cast")
 
 ------------------------------------------------------------
 -- Amplify and Dampen: the same spell on both buttons, both rows at once

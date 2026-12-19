@@ -396,8 +396,9 @@ left click on the Intellect row. In the popover `groupMode` applies but `buffDur
 left click on a member is the player's own choice of target, so it can spend a powder when nobody needs
 the buff. It casts nothing at someone dead, offline or gone, and the popover can list someone who
 just left until its rebuild: player-facing text never promises a cast. With Brilliance learned and not
-Intellect (`hasGroup` without `hasSingle`), the library has no single to swap in: either button casts
-Brilliance, solo too, whatever the settings, and the page, its tooltip and `/magely help` say so (#112). Otherwise, solo it
+Intellect (`hasGroup` without `hasSingle`), the library has no single to swap in: Brilliance is the only
+spell either button can cast, solo too, whatever the settings (`buffDuration` can still leave the
+row's left click empty), and the page, its tooltip and `/magely help` say so (#112). Otherwise, solo it
 casts Arcane Intellect whatever they say. Who "needs it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
 
 ### Amplify and Dampen

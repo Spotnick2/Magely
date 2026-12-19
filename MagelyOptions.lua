@@ -74,7 +74,8 @@ local categories = {}       -- the Settings categories: main, window
 
 local GROUP_TIP = "What a left click on a group's Arcane Intellect row casts once you know Arcane "
     .. "Brilliance. Solo, it casts Arcane Intellect, and so does any right click. If you haven't learned "
-    .. "Arcane Intellect, every click there uses Arcane Brilliance, for a powder, whatever you choose here."
+    .. "Arcane Intellect, Arcane Brilliance is the only spell a click there can cast, for a powder, whatever "
+    .. "you choose here."
 local MIN_TIP = "With fewer than this, the left click casts Arcane Intellect instead, if you've learned it, "
     .. "without a powder. "
     .. "Only members within Arcane Intellect's 30-yard range whose buffs can be read count: those "
@@ -86,16 +87,18 @@ local SKIP_TIP = "On: a left click on a group's row casts Arcane Brilliance only
     .. "use it, and can still spend a powder when nobody needs the buff."
 
 -- Arcane Brilliance learned without Arcane Intellect (a book, where the single is
--- trained): the library has no single to swap in, so the row casts Brilliance on
--- either button, solo too, whatever the choice (r48's ClickSpells and LeftForm;
--- #112). The page says so while it is the case.
+-- trained): the library has no single to swap in, so Brilliance is the only spell
+-- either button can cast, solo too, whatever the choice (r48's ClickSpells and
+-- LeftForm; #112). The page says so while it is the case. Not "every click casts
+-- it": the skip still leaves the row's left click empty when nobody needs it.
 local function OnlyBrilliance()
     for _, def in ipairs(MAGE.defs) do
         if def.id == "intellect" then return def.hasGroup and not def.hasSingle end
     end
 end
-local ONLY_BRILLIANCE = "You know Arcane Brilliance but not Arcane Intellect, so every click on the Intellect row uses "
-    .. "Arcane Brilliance, for an Arcane Powder, whatever you choose here."
+local ONLY_BRILLIANCE = "You know Arcane Brilliance but not Arcane Intellect, so Arcane Brilliance is the only spell a "
+    .. "click on the Intellect row can cast, for an Arcane Powder, whatever you choose here. Skip unnecessary "
+    .. "group recasts still applies to the row's left click."
 
 -- Magely's own rows under the Mage's sheet: the window's inputs since
 -- LibGroupBuffs r44 and r45 (Magely.lua passes them as buffDuration and
