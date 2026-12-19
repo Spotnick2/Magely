@@ -524,9 +524,10 @@ local POWDER, SHORT = 17020, 45
 local visit
 
 -- Every purchase call from the moment it's armed: Magely may buy before this
--- probe's own MERCHANT_SHOW.
+-- probe's own MERCHANT_SHOW. A call without a quantity, as the vendor window
+-- makes, is kept as "?": Magely always gives one (Codex on #114).
 G("hooksecurefunc")("BuyMerchantItem", function(_, quantity)
-    if visit then visit.calls[#visit.calls + 1] = tonumber(quantity) or 0 end
+    if visit then visit.calls[#visit.calls + 1] = tonumber(quantity) or "?" end
 end)
 
 local merchantWatch = G("CreateFrame")("Frame")
@@ -597,13 +598,16 @@ local function visitOK()
     if not visit or not visit.opened then return false, "no vendor was opened" end
     local n, want, paid, cost = gained(), visit.buffy and 0 or SHORT, spent(), visit.cost
     if visit.buffy then cost = 0 end
-    local asked, largest = 0, 0
-    for _, q in ipairs(visit.calls) do asked, largest = asked + q, math.max(largest, q) end
+    local asked, largest, unsized = 0, 0, false
+    for _, q in ipairs(visit.calls) do
+        if q == "?" then unsized = true else asked, largest = asked + q, math.max(largest, q) end
+    end
     local said = ("%s: %d arrived, %d expected; %s copper spent, %s expected; calls %s; limit %s"):format(
         visit.buffy and "Buffy loaded" or "Magely alone", n, want, show(paid), show(cost),
         #visit.calls > 0 and table.concat(visit.calls, "+") or "none", show(visit.limit))
     if n ~= want or asked ~= want or cost == nil or paid ~= cost then return false, said end
-    if visit.buffy then return true, said end
+    if visit.buffy then return #visit.calls == 0, said end
+    if unsized then return false, said .. ". A call without a quantity isn't Magely's" end
     if type(visit.limit) ~= "number" then return false, said .. ". The limit can't be read, so a split isn't shown" end
     if visit.limit >= SHORT then return false, said .. ". One call is enough here, so a split isn't shown" end
     return largest <= visit.limit, said

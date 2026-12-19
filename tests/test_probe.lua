@@ -281,7 +281,7 @@ H.eq(MagelyDB.amplifyMode, "detect", "puts the owner's mode back")
 local function restockRecord() return ForeverProbeDB.steps.records["MagelyProbe/restock"] end
 -- One run up to the vendor step's result. `arrives` is what the bags gain, and
 -- `o` changes the vendor: sells, maxStack (false: unreadable), pack, price, paid
--- (copper that leaves the purse), money (a function in GetMoney's place, at the end).
+-- (copper that leaves the purse), call (a purchase made by hand), money (a function in GetMoney's place, at the end).
 local function visitVendor(buffy, arrives, o)
     o = o or {}
     WoW.flushTimers(11)
@@ -296,6 +296,7 @@ local function visitVendor(buffy, arrives, o)
     H.eq(MagelyDB.powderTarget, 75, "armed 45 above the 30 in the bags")
     H.eq(MagelyDB.autoBuyPowder, true, "with restocking on")
     WoW.dispatch("MERCHANT_SHOW")
+    if o.call then o.call() end
     WoW.itemCounts[17020] = 30 + arrives
     WoW.money = WoW.money - (o.paid or arrives * 100)
     WoW.dispatch("BAG_UPDATE_DELAYED")
@@ -375,6 +376,18 @@ end
 r = visitVendor(false, 45)
 C_MerchantFrame.GetItemInfo = realInfo
 H.eq(r.results[4].check, "FAIL", "45 arrived, but a price it can't read fails it")
+S.Stop()
+P.restore()
+-- A purchase call the client refuses: no powder, no gold, but it was made. The
+-- vendor window gives no quantity.
+for _, buffy in ipairs({ true, false }) do
+    r = visitVendor(buffy, buffy and 0 or 45, { call = function() BuyMerchantItem(1) end })
+    H.eq(r.results[4].check, "FAIL", (buffy and "with Buffy loaded" or "alone") .. ", a refused call with no quantity fails it")
+    S.Stop()
+    P.restore()
+end
+r = visitVendor(true, 0, { call = function() BuyMerchantItem(1, 0) end })
+H.eq(r.results[4].check, "FAIL", "with Buffy loaded, so does a call for 0")
 S.Stop()
 P.restore()
 r = visitVendor(true, 0, { paid = 100 })
