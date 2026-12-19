@@ -379,7 +379,7 @@ T.CloseUI(true)
 MagelyDB.amplifyMode = "instance"
 H.TeachSpells({ "INT_SINGLE", "AMPLIFY" })
 T.RefreshSpellData()
-WoW.instanceName, WoW.instanceType = "The Deadmines", "party"
+H.enter("The Deadmines")
 WoW.dispatch("ZONE_CHANGED_NEW_AREA")
 settle()
 H.check(not shown(), "zoning into an Amplify instance leaves a closed window closed")
@@ -394,12 +394,12 @@ MagelyDB.trackDampen = false
 MagelyDB.amplifyMode = "instance"
 H.TeachSpells({ "INT_SINGLE", "AMPLIFY" })
 T.RefreshSpellData()
-WoW.instanceName, WoW.instanceType = "", nil
+H.leave()
 WoW.dispatch("PLAYER_LOGIN")
 settle()
 H.check(not shown(), "with nothing to show outdoors there is no window")
 H.eq(MagelyDB.visible, true, "which is not a close")
-WoW.instanceName, WoW.instanceType = "The Deadmines", "party"
+H.enter("The Deadmines")
 WoW.dispatch("ZONE_CHANGED_NEW_AREA")
 settle()
 H.check(shown(), "zoning into an Amplify instance brings the window back with its row")
@@ -408,12 +408,12 @@ for _, r in ipairs(T.rows()) do
     if r._active and r._def and r._def.id == "amplify" then ampRow = r end
 end
 H.check(ampRow ~= nil, "and the row is Amplify's")
-WoW.instanceName, WoW.instanceType = "", nil
+H.leave()
 WoW.dispatch("ZONE_CHANGED_NEW_AREA")
 settle()
 H.check(not shown(), "leaving the instance takes it away again")
 H.eq(MagelyDB.visible, true, "without that counting as a close either")
-WoW.instanceName, WoW.instanceType = "", nil
+H.leave()
 
 ------------------------------------------------------------
 -- A detect-mode buff landing brings back a window that closed for want of
@@ -555,7 +555,7 @@ for _ = 1, 25 do
     WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
 end
 settle()
-H.check(updates <= 1, "25 aura events that find nothing cost at most one rebuild: " .. updates)
+H.eq(updates, 0, "25 aura events that find nothing cost no rebuild at all (the gate, Buffy #96)")
 H.check(not shown(), "and with still nothing to show, the window stays closed")
 
 detectOnly()
@@ -582,6 +582,42 @@ fightEnds()
 H.check(shown(), "and its one check at combat's end finds the row")
 H.eq(updates, 1, "with one rebuild for the 25 events")
 H.eq(#WoW.combatWrites, 0, "nothing secure was written in combat")
+-- What passes the gate (Family/Family.lua's AuraMayReopen): a learned, enabled
+-- buff in detect mode, now on the unit whose aura changed. Everything else
+-- leaves the hidden window alone, rebuilding nothing. Each case sets itself up
+-- without an event, so only the dispatch under test could open the window.
+local function gate(name, prepare, unit, expected)
+    detectOnly()
+    prepare()
+    countUpdates()
+    for _ = 1, 20 do WoW.dispatch("UNIT_AURA", unit, { updatedAuraInstanceIDs = { 1 } }) end
+    settle()
+    H.eq(updates, expected, name)
+    H.eq(shown(), expected > 0, name .. ": and the window is " .. (expected > 0 and "open" or "still closed"))
+end
+local function amplified() WoW.SetAura("party1", "Amplify Magic", 600, 400) end
+gate("an aura change on the member who has Amplify rebuilds once", amplified, "party1", 1)
+gate("one on somebody else does not", amplified, "player", 0)
+gate("nor for an untracked buff", function() amplified(); MagelyDB.trackAmplify = false end, "party1", 0)
+gate("nor for one shown by instance", function() amplified(); MagelyDB.amplifyMode = "instance" end, "party1", 0)
+gate("nor for one this mage has not learned (another Mage's Amplify)", function()
+    amplified()
+    WoW.knownSpells[H.SPELL.AMPLIFY] = nil
+    WoW.spellbook = {}
+    WoW.Know(H.SPELL.DAMPEN, H.NAME.DAMPEN)
+    T.RefreshSpellData()
+end, "party1", 0)
+-- A close is checked first, before any aura is read.
+detectOnly()
+MagelyDB.visible = false
+amplified()
+local reads, realRead = 0, T.engine.ReadAura
+T.engine.ReadAura = function(...) reads = reads + 1 return realRead(...) end
+WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+settle()
+T.engine.ReadAura = nil
+H.eq(reads, 0, "a window the player closed reads no aura for the gate")
+H.check(not shown(), "and stays closed")
 ui.Update = nil   -- back to the shared method
 
 H.done("test_visibility")

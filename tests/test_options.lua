@@ -17,7 +17,14 @@
 
 dofile("tests/wow_stubs.lua")
 local H = dofile("tests/harness.lua")
-local _, TC = H.loadAddon()
+local T, TC = H.loadAddon()
+local INSTANCES = T.mage.instances
+
+-- Whether a buff's row would show where the player stands now: the rule the
+-- engine asks, with nobody in the group.
+local function showsHere(id)
+    for _, d in ipairs(T.DEFS) do if d.id == id then return T.IsVisible(d, {}, {}) end end
+end
 
 WoW.reset()
 MagelyDB = nil
@@ -141,7 +148,6 @@ H.eq(_G["MagelyRB_dampen_detect"]:GetChecked(), true, "and the saved Dampen mode
 -- The Instances tab
 ------------------------------------------------------------
 
-local TC2 = TC
 H.eq(_G["MagelyInstanceContainer"]:IsShown(), false, "the Instances tab starts hidden")
 click("MagelyTab2")
 H.eq(_G["MagelyInstanceContainer"]:IsShown(), true, "its tab shows it")
@@ -150,24 +156,24 @@ click("MagelyTab1")
 H.eq(_G["MagelySettingsScroll"]:IsShown(), true, "and back")
 
 -- Every instance has both boxes, checked from the saved maps.
-for _, entry in ipairs(TC2.INSTANCE_DB) do
-    local slug = entry[1]:gsub("%W", "")
-    for which, map in pairs(TC2.INSTANCE_MAPS) do
+H.eq(#INSTANCES, 31, "Forever's 31 instances")
+for _, entry in ipairs(INSTANCES) do
+    local slug = entry.key:gsub("%W", "")
+    for which, key in pairs(TC.INSTANCE_MAPS) do
         local box = _G["MagelyInst_" .. which .. "_" .. slug]
-        H.check(box ~= nil, entry[1] .. " has a " .. which .. " box")
+        H.check(box ~= nil, entry.key .. " has a " .. which .. " box")
         if box then
-            H.eq(box:GetChecked(), MagelyDB[map.key][entry[1]] == true,
-                entry[1] .. "'s " .. which .. " box shows its saved flag")
+            H.eq(box:GetChecked(), MagelyDB[key][entry.key] == true,
+                entry.key .. "'s " .. which .. " box shows its saved flag")
         end
     end
 end
 
--- Ticking one writes that buff's map, re-checks where the player stands, and
--- rebuilds: standing in it, the row can appear at once.
+-- Ticking one writes that buff's map and rebuilds: standing in it, the row can
+-- appear at once.
 MagelyDB.amplifyMode = "instance"
-WoW.instanceName, WoW.instanceType = "Scholomance", "party"
-TC2.CheckCurrentInstance()
-H.eq(TC2.inInstance("amplify"), false, "Scholomance starts without Amplify")
+H.enter("Scholomance")
+H.eq(showsHere("amplify"), false, "Scholomance starts without Amplify")
 local ampBox = _G["MagelyInst_amplify_Scholomance"]
 local markC, markR = #changed, #calls
 ampBox:SetChecked(true)
@@ -175,7 +181,7 @@ click("MagelyInst_amplify_Scholomance")
 H.eq(MagelyDB.amplifyInstances["Scholomance"], true, "the Amp box writes the Amplify map")
 H.eq(MagelyDB.dampenInstances["Scholomance"], true, "and leaves the Dampen one as it was")
 H.check(reported("amplifyInstances", markC), "through the setter")
-H.eq(TC2.inInstance("amplify"), true, "the instance check follows at once")
+H.eq(showsHere("amplify"), true, "the rule follows at once")
 H.check(called("Magely_ForceRebuild", markR) ~= nil, "and the window is asked to rebuild")
 
 -- Reset Defaults puts every flag, and every box, back.
@@ -185,13 +191,13 @@ click("MagelyInstanceContainerDefaults")
 H.eq(MagelyDB.amplifyInstances["Scholomance"], false, "Reset Defaults restores the Amplify default")
 H.eq(MagelyDB.dampenInstances["Scholomance"], true, "and the Dampen one")
 H.eq(ampBox:GetChecked(), false, "and the box shows it")
-H.eq(TC2.inInstance("amplify"), false, "and the instance check follows")
+H.eq(showsHere("amplify"), false, "and the rule follows")
 H.check(called("Magely_ForceRebuild", markR) ~= nil, "and rebuilds")
 
 -- Hovering an instance explains it.
-for _, entry in ipairs(TC2.INSTANCE_DB) do
-    local row = _G["MagelyInstRow_" .. entry[1]:gsub("%W", "")]
-    H.check(row ~= nil and row._scripts.OnEnter ~= nil, entry[1] .. " has a row to hover")
+for _, entry in ipairs(INSTANCES) do
+    local row = _G["MagelyInstRow_" .. entry.key:gsub("%W", "")]
+    H.check(row ~= nil and row._scripts.OnEnter ~= nil, entry.key .. " has a row to hover")
 end
 local row = _G["MagelyInstRow_Scholomance"]
 H.eq(row._mouseEnabled, true, "a row takes the mouse, or it could never be hovered")
@@ -200,27 +206,27 @@ local tip = WoW.tooltipText()
 H.check(tip:find("Scholomance", 1, true) and tip:find("Caster-heavy", 1, true),
     "naming the instance, with its advice: " .. tip)
 H.check(pcall(row._scripts.OnLeave, row), "and closes")
-WoW.instanceName, WoW.instanceType = "", nil
+H.leave()
 
 ------------------------------------------------------------
 -- Zoning asks for a rebuild
 --
--- A row can appear by instance, so a zone change re-checks and asks the
--- window to rebuild. Through ForceRebuild, never a plain refresh: a refresh
+-- A row can appear by instance, so a zone change asks the window to
+-- rebuild. Through ForceRebuild, never a plain refresh: a refresh
 -- does nothing for a window that closed for want of rows. (That ForceRebuild
 -- respects a player's close is Magely.lua's, tested in test_visibility.)
 ------------------------------------------------------------
 
 MagelyDB.dampenMode = "instance"
-WoW.instanceName, WoW.instanceType = "Stratholme", "party"
+H.enter("Stratholme")
 markR = #calls
 WoW.dispatch("ZONE_CHANGED_NEW_AREA")
-H.eq(TC2.inInstance("dampen"), true, "zoning into Stratholme is noticed")
+H.eq(showsHere("dampen"), true, "zoning into Stratholme is noticed")
 H.check(called("Magely_ForceRebuild", markR) ~= nil, "and the window is asked to rebuild")
 markR = #calls
-WoW.instanceName, WoW.instanceType = "", nil
+H.leave()
 WoW.dispatch("PLAYER_ENTERING_WORLD", false, false)
-H.eq(TC2.inInstance("dampen"), false, "leaving it is noticed too")
+H.eq(showsHere("dampen"), false, "leaving it is noticed too")
 H.check(called("Magely_ForceRebuild", markR) ~= nil, "and rebuilds again")
 
 ------------------------------------------------------------

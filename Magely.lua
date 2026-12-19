@@ -3,9 +3,9 @@
 -- World of Warcraft: Forever 1.60.1  ·  /magely [show|hide|help]
 --
 -- Every removed/moved API goes through Magely.API (MagelyCompat.lua). The
--- buff engine and the window are LibGroupBuffs-1.0's; this file supplies what
--- is Magely's own: DEFS, the Arcane Powder footer, the spec icon and colours,
--- and when the window opens.
+-- buff engine and the window are LibGroupBuffs-1.0's, and what a Mage does is
+-- Buffy's Mage recipe (Family/, through MagelyFamily.lua). This file puts them
+-- together: the events, the slash commands and Magely's words.
 --
 -- Main frame rows (per group, per buff):
 --   [Icon] [██████████████  2  27:54]   ← left-click = Arcane Brilliance, or
@@ -15,19 +15,25 @@
 --                                        ← mouseover = popover
 --
 -- Amplify Magic and Dampen Magic have no group form, so both clicks cast the
--- single spell. Each has its own rule for when its row appears
--- (MagelyConfig.lua), and both can show at once.
+-- single spell. Each has its own mode for when its row appears, and both can
+-- show at once.
 -- ============================================================================
 
+local _, ns = ...
 local addonName = "Magely"
 
 -- ─── Compat layer (MagelyCompat.lua, loaded first) ───────────────────────────
 local API = Magely.API
 
 -- MagelyCompat.lua has already said in chat why Magely cannot start if the
--- shared library is missing. Stop here rather than building half an addon and
--- failing further down, far from the cause.
-if not API then return end
+-- shared library is missing, and MagelyFamily.lua if its Mage rules are. Stop
+-- here rather than building half an addon and failing further down, far from
+-- the cause.
+if not API or not ns.mage then return end
+
+-- Buffy's Mage recipe, built for Magely by MagelyFamily.lua (#92): the buffs,
+-- who each row covers, the spec look and the Arcane Powder footer.
+local MAGE = ns.mage
 
 local VERSION = API.AddonVersion(addonName)
 
@@ -37,87 +43,29 @@ local VERSION = API.AddonVersion(addonName)
 -- popover lists, which is also how many pets share a pet row.
 local MAX_MEMBERS = 8
 
--- Library functions are looked up through API at call time, never copied into
--- a local when the file loads: API is shared with every addon that embeds
--- LibGroupBuffs, and a newer copy loading later upgrades it in place.
--- tests/test_bridge.lua fails on a new capture.
-local function ItemIcon(...) return API.ItemIcon(...) end
-local function KnowsSpell(...) return API.KnowsSpell(...) end
-
--- The mage class icon: the spec icon when no spec spell is known, and a
--- popover member whose class the client does not report.
-local MAGE_ICON = "Interface\\Icons\\ClassIcon_Mage"
+-- The mage class icon, for a popover member whose class the client does not
+-- report.
+local MAGE_ICON = MAGE.icon
 
 -- ─── Buff definitions ────────────────────────────────────────────────────────
 --
--- Spell IDs are the source of truth: names are resolved from them at runtime
--- (locale-proof), with the enUS literals as the fallback when the client does
--- not know the spell at all. The IDs are the rank 1 spells; casting by name
--- casts the highest rank known.
---
--- `duration` is only a seed for the timer gradient. The real value is learned
--- from live auras, per spell name, because Forever's durations differ from
--- both TBC and Vanilla and are still moving during the beta. Arcane Intellect
--- showed 59:56 remaining just after a cast on 70009 (docs/FOREVER-NOTES.md),
--- so Vanilla's 30 minutes was too short; 60 is provisional until a live read
--- reports the total. Arcane Brilliance shares the row's seed until it is
--- learned under its own name the first time it is seen.
-local DEFS = {
-    {
-        id          = "intellect",
-        snglID      = 1459,
-        grpID       = 23028,
-        sngl        = "Arcane Intellect",
-        grp         = "Arcane Brilliance",
-        fallbackIcon= "Interface\\Icons\\Spell_Holy_MagicalSentry",
-        duration    = 3600,
-    },
-    {
-        -- No group form: both clicks cast Amplify Magic, which is what the
-        -- TBC `leftUsesSingle` flag did by hand.
-        id          = "amplify",
-        snglID      = 1008,
-        sngl        = "Amplify Magic",
-        fallbackIcon= "Interface\\Icons\\Spell_Holy_FlashHeal",
-        duration    = 600,
-    },
-    {
-        id          = "dampen",
-        snglID      = 604,
-        sngl        = "Dampen Magic",
-        fallbackIcon= "Interface\\Icons\\Spell_Nature_AbolishMagic",
-        duration    = 600,
-    },
-}
+-- The recipe's, built fresh for Magely: the engine writes into them (names,
+-- hasSingle, hasGroup) when spells refresh. Spell IDs are the source of truth
+-- and names are resolved from them at runtime; `duration` is only a seed for
+-- the timer gradient, the real value learned from live auras
+-- (MagelyConfig.lua, per client Interface).
+local DEFS = MAGE.defs
 
--- The Arcane Intellect def, which the reagent and the help text ask about.
+-- The Arcane Intellect def, which the help text asks about.
 local INTELLECT = DEFS[1]
-
--- Forever's stat-buff restriction covers hunter and warlock pets. This is
--- specific to Intellect; Amplify/Dampen and other pet types remain unchanged.
-local function MembersFor(def, members)
-    if def.id ~= "intellect" then return members end
-    local out = {}
-    for _, m in ipairs(members) do
-        if m.class ~= "PET_HUNTER" and m.class ~= "PET_WARLOCK" then
-            out[#out + 1] = m
-        end
-    end
-    return out
-end
 
 -- ─── When a row appears ─────────────────────────────────────────────────────
 --
 -- Availability is the engine's: a row exists only for a spell the Mage knows,
 -- and only if its checkbox is ticked. On top of that, Amplify and Dampen each
--- follow their own mode - always, when detected on the group, or by instance
--- - which MagelyConfig.lua decides. Each is asked on its own, so both rows can
--- show at once; the TBC build could, and the library's rule is not
--- shadow-specific.
-local function IsVisible(def, groups, ord)
-    if def.id == "intellect" then return true end
-    return Magely_ShouldShowBuff(def.id, groups, ord) and true or false
-end
+-- follow their own mode - always, when detected on the group, or by instance -
+-- by the rule every class with modes shares (Family/Family.lua's ShowRule,
+-- ns.isVisible). It is asked one buff at a time, so both rows can show at once.
 
 -- ─── The buff engine (LibGroupBuffs-1.0's Engine.lua) ─────────────────────
 --
@@ -131,38 +79,27 @@ local engine = Magely.GB.Engine({
     showSolo      = function() return Magely_ShowSolo() end,
     trackPets     = function() return Magely_TrackPets() end,
     isBuffEnabled = function(defId) return Magely_IsBuffEnabled(defId) end,
-    isVisible       = IsVisible,
-    membersFor      = MembersFor,
+    isVisible       = ns.isVisible,
+    membersFor      = MAGE.membersFor,    -- Intellect skips hunter and warlock pets
     learnDuration   = function(spell, secs) Magely_LearnDuration(spell, secs) end,
     learnedDuration = function(spell) return Magely_GetLearnedDuration(spell) end,
 })
+
+-- The shared rules read auras through the engine (MagelyFamily.lua), which is
+-- built after them.
+Magely.engine = engine
 
 local ST_HAS     = Magely.GB.STATES.HAS
 local ST_MISSING = Magely.GB.STATES.MISSING
 local ST_UNKNOWN = Magely.GB.STATES.UNKNOWN
 
--- What RefreshSpellData derives from the spellbook, kept until it next runs:
--- the window asks for the look on every rebuild, and in a raid that is every
--- aura burst, while it only changes when spells do.
-local g_Spec
-
-local RefreshDerived   -- defined below, with the spec look
-
 -- Resolve localized names and what this mage knows. Rerun on SPELLS_CHANGED
--- and talent changes: what a mage knows changes as they level.
+-- and talent changes: what a mage knows changes as they level. The recipe's
+-- refresh re-reads the spec, which the window asks for on every rebuild - in a
+-- raid, every aura burst - while it only changes when spells do.
 local function RefreshSpellData()
     engine:RefreshSpells()
-    -- The config's "show when detected" mode needs the localized aura names,
-    -- and it loads before this file. The tables are the defs' own, refreshed
-    -- in place. It needs the engine too, to read those auras through whatever
-    -- aura pass is open rather than walking the roster a second time - and it
-    -- cannot take either at load, hence both being published here.
-    Magely.engine = engine
-    Magely.auraNames = Magely.auraNames or {}
-    for _, d in ipairs(DEFS) do
-        if d.id ~= "intellect" then Magely.auraNames[d.id] = d.names end
-    end
-    RefreshDerived()
+    MAGE.refresh()
 end
 
 local function ClickSpells(def) return engine:ClickSpells(def) end
@@ -181,105 +118,21 @@ local function SetConfig(key, value)
     if Magely_SetConfig then Magely_SetConfig(key, value) end
 end
 
--- ─── Spec look ───────────────────────────────────────────────────────────────
---
--- From a spell only that tree's 31-point talent teaches, by ID. The TBC scan
--- of talent tabs is gone - GetNumTalentTabs / GetTalentTabInfo do not exist on
--- this client - and Summon Water Elemental, which the TBC build also checked
--- for Frost, is a TBC spell. At the beta's current level cap no 31-point
--- talent is learnable, so every Mage shows the plain Mage look for now.
---
--- Icons and colours are the TBC build's.
-local SPECS = {
-    { id = 12042, key = "ARCANE", icon = "Interface\\Icons\\Spell_Nature_StarFall",
-      color = { 0.35, 0.62, 1.00 } },                                   -- Arcane Power
-    { id = 11129, key = "FIRE",   icon = "Interface\\Icons\\Spell_Fire_FireBolt02",
-      color = { 1.00, 0.43, 0.16 } },                                   -- Combustion
-    { id = 11426, key = "FROST",  icon = "Interface\\Icons\\Spell_Frost_FrostBolt02",
-      color = { 0.39, 0.90, 1.00 } },                                   -- Ice Barrier
-}
-local PLAIN_MAGE = { key = "MAGE", icon = MAGE_ICON, color = { 0.25, 0.78, 0.92 } }
-
-local function FindSpec()
-    for _, s in ipairs(SPECS) do
-        if KnowsSpell(s.id) then return s end
-    end
-    return PLAIN_MAGE
-end
-
-local function GetSpec() return g_Spec or PLAIN_MAGE end
-
--- ─── Colours ─────────────────────────────────────────────────────────────────
--- Magely's cyan border, #3fc7eb, and everything in the header follows the
--- spec: its icon, the title's colour, the header strip tinted towards the
--- spec colour, and the lines. The popover keeps the library's defaults, as the
--- TBC build's did.
-local BORDER = { 0.25, 0.78, 0.92, 0.85 }
-
-local function Hex(c)
-    return string.format("%02x%02x%02x",
-        math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
-end
-
-local function Appearance()
-    local spec = GetSpec()
-    local r, g, b = spec.color[1], spec.color[2], spec.color[3]
-    return {
-        icon       = spec.icon,
-        -- The library applies `title` on every rebuild, so a respec recolours
-        -- it; the version beside it stays the library's.
-        title      = "|cff" .. Hex(spec.color) .. "Magely|r",
-        border     = BORDER,
-        header     = { 0.03 + r * 0.20, 0.05 + g * 0.10, 0.10 + b * 0.08, 0.98 },
-        headerLine = { r, g, b, 0.70 },
-        footerLine = { r, g, b, 0.40 },
-    }
-end
-
--- ─── Reagent footer ──────────────────────────────────────────────────────────
---
--- Arcane Brilliance's reagent, Arcane Powder. Brilliance has one rank in
--- Vanilla content, learned at 56, so there is one reagent - shown once the
--- spell is known, and not before: a Mage who cannot cast it has nothing to
--- count.
-local ARCANE_POWDER = 17020
-
-RefreshDerived = function()
-    g_Spec = FindSpec()
-end
-
-local function FooterItems()
-    local items = {}
-    -- No Intellect row, no reason to count its reagent.
-    if Magely_IsBuffEnabled and not Magely_IsBuffEnabled("intellect") then return items end
-    if INTELLECT.hasGroup then
-        items[#items + 1] = {
-            itemID = ARCANE_POWDER, icon = ItemIcon(ARCANE_POWDER), usedBy = INTELLECT.grp,
-            color = function(count)
-                if count >= 50 then return 0.20, 1.00, 0.20 end
-                if count >= 25 then return 1.00, 0.88, 0.10 end
-                return 1.00, 0.22, 0.10
-            end,
-        }
-    end
-    return items
-end
-
 -- ─── The window (LibGroupBuffs-1.0's UI.lua) ─────────────────────────────────
 --
 -- Rows, popover, clicks, dragging, the ticker and what combat defers are shared
--- with Priestly and Wildly. Magely supplies its title, colours, spec icon,
--- reagent and config. WHEN the window opens is the library's too, through
--- the policy object built below; the events and slash
+-- with Priestly and Wildly. The recipe supplies the spec's title, icon and
+-- colours and the reagent, Magely the config. WHEN the window opens is the
+-- library's too, through the policy object built below; the events and slash
 -- commands below call the ui's methods.
 local ui = Magely.GB.UI({
     engine  = engine,                   -- owner is the instance's: GB.UI fills it in
     title   = "|cff3fc7ebMagely|r",
     version = VERSION,
     minimizable = true,
-    appearance = Appearance,
+    appearance = MAGE.appearance,
     unknownClassIcon = MAGE_ICON,
-    footerItems = FooterItems,
+    footerItems = MAGE.footerItems,
     alpha       = function() return Magely_GetFrameAlpha and Magely_GetFrameAlpha() or 0.96 end,
     -- `Magely_FrameLocked and` is not decoration: if MagelyConfig fails to
     -- load, calling a nil global would throw - silently, errors are off by
@@ -332,6 +185,7 @@ local vis = Magely.GB.Visibility({
     end,
     setPreference = function(v) SetConfig("visible", v) end,
 })
+Magely.visibility = vis     -- the reopen gate asks it (MagelyFamily.lua)
 
 -- Refusal memory (LibGroupBuffs r39, #97). When the client refuses a buff cast
 -- out of combat with "A more powerful spell is already active" (say, a top-up
@@ -386,35 +240,28 @@ function Magely_ApplyAlpha()
     ui:ApplyAppearance()
 end
 
--- An aura that could bring a row back, arriving while the window is closed.
--- Only a window that would open by itself - never over the player's close,
--- which the library decides - and never in combat, where the auras cannot be
--- read to decide anything.
+-- An aura arriving while the window is closed. Whether it could bring a row
+-- back is the shared rule's (Family/Family.lua's AuraMayReopen, Buffy #96): only
+-- for a window that would open by itself, and only when a learned, enabled buff
+-- in detect mode is now on the unit whose aura changed. UNIT_AURA is the
+-- noisiest event there is, and every update or removal counts as relevant, since
+-- those arrive without a spell to filter on: before the gate, each one was a full
+-- rebuild of the hidden window. A burst that does pass costs one rebuild
+-- (ui:Open coalesces since LibGroupBuffs r14, #22).
 --
--- UNIT_AURA is the noisiest event there is - every update or removal counts
--- as relevant, since those arrive without a spell to filter on - so a burst
--- must cost one rebuild. ui:Open coalesces since LibGroupBuffs r14 (#22): a
--- request no sooner than the one already waiting is dropped, and a close in
--- between still wins through its generation check. So this only guards; the
--- library does the coalescing.
--- The combat guard stays HERE, and only here: whether an aura is worth
--- reporting is Magely's to know - auras cannot be read in combat, so reopening
--- for one would show a window that cannot know what it is showing. What that
--- report MEANS for the window is the library's.
---
--- In combat the aura is not dropped, though: it is remembered, and the check
--- runs once when the fight ends (#91, Buffy's fix from 8e25929). A flag, not a
--- queue, so a burst of aura events in combat still costs one check, and the
--- check is the same vis:ContentChanged() as out of combat, so a close the
--- player made still wins, and an aura gone by then opens nothing.
+-- The combat latch stays Magely's. Auras cannot be read in combat, so an aura
+-- then is remembered, and the check runs once when the fight ends (#91, Buffy's
+-- fix from 8e25929). A flag, not a queue, so a burst in combat still costs one
+-- check, and the check is vis:ContentChanged(), so a close the player made still
+-- wins and an aura gone by then opens nothing.
 local auraRecheckPending = false
 
-local function ReopenForAura()
+local function ReopenForAura(unit)
     if InCombatLockdown() then
         auraRecheckPending = true
-        return
+    elseif ns.auraMayReopen(unit) then
+        vis:ContentChanged()
     end
-    vis:ContentChanged()
 end
 
 -- ─── Events ──────────────────────────────────────────────────────────────────
@@ -495,7 +342,7 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
                 -- one that closed itself for want of rows - Intellect
                 -- untracked, the rest "when detected" and nobody buffed -
                 -- would never see its row appear.
-                ReopenForAura()
+                ReopenForAura(arg1)
             end
         end
 
@@ -726,15 +573,12 @@ Magely._test = {
     ClickSpells      = ClickSpells,
     ActiveDefs       = ActiveDefs,
     PickTarget       = PickTarget,
-    IsVisible        = IsVisible,
+    mage             = MAGE,
+    IsVisible        = ns.isVisible,
     AuraEventIsRelevant = AuraEventIsRelevant,
-    GetSpec          = GetSpec,
-    FooterItems      = FooterItems,
-    Appearance       = Appearance,
-    SPECS            = SPECS,
-    PLAIN_MAGE       = PLAIN_MAGE,
+    FooterItems      = MAGE.footerItems,
+    Appearance       = MAGE.appearance,
     MAGE_ICON        = MAGE_ICON,
-    ARCANE_POWDER    = ARCANE_POWDER,
     states           = { HAS = ST_HAS, MISSING = ST_MISSING, UNKNOWN = ST_UNKNOWN },
     engine           = engine,
     ui               = ui,

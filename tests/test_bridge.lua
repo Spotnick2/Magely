@@ -548,9 +548,12 @@ local frames = 0
 local realCreateFrame = CreateFrame
 CreateFrame = function(...) frames = frames + 1 return realCreateFrame(...) end
 local stopped = 0
+-- Each file gets what the client gives it: the addon's name and one private
+-- table for the whole load (Family/ registers its recipe there, #92).
+local missingNs = {}
 for _, file in ipairs(H.tocFiles()) do
     if file ~= "MagelyCompat.lua" and not NOT_YET_PORTED[file] then
-        local ok, why = pcall(dofile, file)
+        local ok, why = pcall(function() assert(loadfile(file))("Magely", missingNs) end)
         H.check(ok, file .. " returns quietly when Magely.API is missing: " .. tostring(why))
         stopped = stopped + 1
     end

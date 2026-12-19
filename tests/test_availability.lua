@@ -127,8 +127,9 @@ H.eq(ids(T.ActiveDefs({}, {})), "intellect",
 ------------------------------------------------------------
 -- The modes decide Amplify and Dampen, each on its own
 --
--- Intellect has no mode: it always shows. The rest is the config's
--- Magely_ShouldShowBuff, tested fully in test_config; here it is wired in.
+-- Intellect has no mode: it always shows. The rest is the shared rule
+-- (Family/Family.lua's ShowRule), tested fully in test_config; here it is
+-- wired in.
 ------------------------------------------------------------
 
 WoW.SetUnit("party1", { name = "Zoruka Mortalis", guid = "P1", class = "WARRIOR" })
@@ -145,16 +146,9 @@ H.eq(ids(T.ActiveDefs(groups, ord)), "intellect,amplify,dampen", "and Amplify on
 
 MagelyDB.amplifyMode = "always"
 MagelyDB.dampenMode = "instance"
-WoW.instanceName, WoW.instanceType = "", nil
-Magely._testConfig.CheckCurrentInstance()
+H.leave()
 H.eq(ids(T.ActiveDefs(groups, ord)), "intellect,amplify",
     "Amplify 'always' and Dampen 'by instance' outdoors: each follows its own mode")
-
--- detect reads the names resolved from spell IDs, which RefreshSpellData
--- publishes for the config.
-H.eq(Magely.auraNames.amplify, defById("amplify").names, "the Amplify names are published")
-H.eq(Magely.auraNames.dampen, defById("dampen").names, "and Dampen's")
-H.eq(Magely.auraNames.intellect, nil, "Intellect has no mode, so no names are needed")
 
 ------------------------------------------------------------
 -- Localized names come from the client, not from our literals
@@ -170,6 +164,6 @@ WoW.Know(604, "Magie dämpfen")
 T.RefreshSpellData()
 H.eq(defById("intellect").sngl, "Arkane Intelligenz", "the name is whatever the client says")
 H.eq(defById("intellect").names[1], "Arkane Intelligenz", "and the aura lookup uses that name")
-H.eq(Magely.auraNames.dampen[1], "Magie dämpfen", "and so does detect mode")
+H.eq(defById("dampen").names[1], "Magie dämpfen", "which is what detect mode matches on")
 
 H.done("test_availability")

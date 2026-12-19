@@ -308,6 +308,20 @@ local function rowsMatch(wantAmplify, wantDampen)
     return ok, "amplify " .. show(r.amplify == true) .. ", dampen " .. show(r.dampen == true)
 end
 
+-- What your saved instance lists say for where you stand: the list's entry by
+-- map ID (#92), then its two boxes. Worked out here, not asked of Magely's
+-- rule, so the dungeon step compares the window with something else.
+local function instanceHere()
+    local name, kind, _, _, _, _, _, mapID = G("GetInstanceInfo")()
+    local t = T()
+    for _, entry in ipairs(kind ~= "none" and t and t.mage and t.mage.instances or {}) do
+        if entry.mapID == mapID then
+            return name, mapID, entry.key, copyList("amplify")[entry.key] == true, copyList("dampen")[entry.key] == true
+        end
+    end
+    return name, mapID, nil, false, false
+end
+
 -- A wait step's function: done once the rows match.
 local function rowWait(wantAmplify, wantDampen)
     return function() return rowsMatch(wantAmplify, wantDampen) end
@@ -321,7 +335,9 @@ local function showWindow()
 end
 
 Probe:Steps("check", {
-    rev = 3,  -- 2: Read refuses outdoors; restore hint. 3: observe only, every setting, buff casts (Codex, #78)
+    -- 2: Read refuses outdoors; restore hint. 3: observe only, every setting, buff casts (Codex, #78).
+    -- 4: the dungeon step finds the instance by map ID (#92).
+    rev = 4,
     title = "Magely's in-game check (Mage-specific)",
     { text = "On a Mage of level 18 or higher (Amplify Magic), out of combat, alone or in a party. "
           .. "Type /console scriptErrors 1 once, then press Next. This check changes your Amplify and "
@@ -401,16 +417,15 @@ Probe:Steps("check", {
           local _, here = G("GetInstanceInfo")()
           if here == "none" then error("not in an instance: press Skip if you skipped the dungeon", 0) end
           showWindow()
-          local name = G("GetInstanceInfo")()
-          local tc = TC()
-          return name, tc and tc.inInstance("amplify"), tc and tc.inInstance("dampen")
+          return instanceHere()
       end,
       check = function()
           local _, instanceType = G("GetInstanceInfo")()
           if instanceType == "none" then return false, "not in an instance (Skip this step if you skipped the dungeon)" end
-          local tc = TC()
-          if not tc then return false, "no config seam" end
-          return rowsMatch(tc.inInstance("amplify") == true, tc.inInstance("dampen") == true)
+          local name, mapID, key, amplify, dampen = instanceHere()
+          if not key then return false, "not in Magely's list: " .. show(name) .. ", map " .. show(mapID) end
+          local ok, detail = rowsMatch(amplify, dampen)
+          return ok, key .. " (map " .. show(mapID) .. "): " .. detail
       end },
 
     -- clicks
@@ -475,5 +490,5 @@ boot:SetScript("OnEvent", function(_, _, name)
 end)
 
 NS._test = { Probe = Probe, state = state, stateOK = stateOK, spells = spells, spellsOK = spellsOK,
-             rows = rows, restore = restore, saveSettings = saveSettings, setModes = setModes,
+             rows = rows, instanceHere = instanceHere, restore = restore, saveSettings = saveSettings, setModes = setModes,
              db = function() return DB end }

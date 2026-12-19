@@ -1,6 +1,8 @@
 ------------------------------------------------------------
--- test_host.lua - the parts of the window that are Magely's own: the Arcane
--- Powder footer, the spec look and the colours.
+-- test_host.lua - what Magely's window shows from the Mage recipe: the Arcane
+-- Powder footer, the spec look and the colours. Buffy's Family/Mage.lua holds
+-- them since #92; the expected values are written out here, so a re-export that
+-- changes what a Magely player sees fails.
 --
 --   & 'C:\Program Files (x86)\Lua\5.1\lua.exe' tests\test_host.lua
 ------------------------------------------------------------
@@ -75,20 +77,26 @@ H.check(T.footerButton(17020) ~= nil, "and one once it is learned")
 ------------------------------------------------------------
 
 setup({ "INT_SINGLE" })
-H.eq(T.GetSpec().key, "MAGE", "no spec spell: the plain Mage look")
-H.eq(T.GetSpec().icon, T.MAGE_ICON, "with the mage class icon")
-for _, spec in ipairs(T.SPECS) do
+H.eq(T.MAGE_ICON, "Interface\\Icons\\ClassIcon_Mage", "the class icon is the mage's")
+H.eq(T.Appearance().icon, T.MAGE_ICON, "no spec spell: the plain Mage look, with the class icon")
+-- Arcane Power, Combustion and Ice Barrier: Vanilla's 31-point talents. No
+-- Summon Water Elemental, which is TBC's.
+local SPECS = {
+    { id = 12042, icon = "Interface\\Icons\\Spell_Nature_StarFall",   title = "|cff599effMagely|r" },
+    { id = 11129, icon = "Interface\\Icons\\Spell_Fire_FireBolt02",  title = "|cffff6e29Magely|r" },
+    { id = 11426, icon = "Interface\\Icons\\Spell_Frost_FrostBolt02", title = "|cff63e6ffMagely|r" },
+}
+for _, spec in ipairs(SPECS) do
     setup({ "INT_SINGLE" })
     WoW.Know(spec.id, "Spec " .. spec.id)
     T.RefreshSpellData()
-    H.eq(T.GetSpec().key, spec.key, "spell " .. spec.id .. " picks " .. spec.key)
-    H.eq(T.Appearance().icon, spec.icon, "and its icon")
+    H.eq(T.Appearance().icon, spec.icon, "spell " .. spec.id .. " picks its tree's icon")
+    H.eq(T.Appearance().title, spec.title, "and colours Magely's title")
 end
-local ids = {}
-for _, spec in ipairs(T.SPECS) do ids[#ids + 1] = spec.id end
-H.eq(table.concat(ids, ","), "12042,11129,11426",
-    "Arcane Power, Combustion and Ice Barrier - Vanilla's 31-point talents; no Summon Water "
-    .. "Elemental, which is TBC's")
+setup({ "INT_SINGLE" })
+WoW.Know(31687, "Summon Water Elemental")
+T.RefreshSpellData()
+H.eq(T.Appearance().icon, T.MAGE_ICON, "TBC's Summon Water Elemental is no spec")
 
 -- The spellbook is read when spells change, not on every rebuild: the window
 -- asks for the look on each rebuild - in a raid, each aura burst.

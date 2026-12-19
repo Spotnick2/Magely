@@ -1,5 +1,25 @@
 # Magely Changelog
 
+## Unreleased
+
+### Fixed
+- "Show by instance" now recognises an instance by its map ID instead of its English name.
+  In that mode, Amplify Magic and Dampen Magic never showed in five instances the game names differently from
+  Magely's list: The Deadmines, The Stockade, The Temple of Atal'Hakkar (Sunken Temple),
+  Krol'Dok Stronghold and Shaper's Terrace. In a game client in another language, the mode could
+  miss any instance. Your saved choices are kept. Checked in offline tests; not yet checked in
+  game.
+- A window that closed itself for want of rows no longer rebuilds at every buff change in your
+  group. It now only looks again when Amplify or Dampen Magic is on the member whose buffs
+  changed.
+
+### Changed
+- Magely's Mage rules (the buffs it tracks, the instance list, the spec colours, the Arcane
+  Powder count) now come from the code Buffy shares with it, so a fix to them reaches both
+  addons. Your settings are kept as they are (#92).
+- An instance Magely doesn't know is now reported with its map ID, and when an Amplify or Dampen
+  row set to "by instance" is being decided, rather than on zoning in.
+
 ## v1.2.0 - 2026-12-10
 
 ### Fixed

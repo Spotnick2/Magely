@@ -183,6 +183,19 @@ function H.TeachSpells(known, ranks)
     end
 end
 
+-- Stand in an instance, as GetInstanceInfo reports it: its name, its kind and
+-- its map ID, which is what the instance list is matched on (#92). The IDs are
+-- the client's Map table's, written out rather than read from the source under
+-- test. H.leave() is outdoors, where the client names the continent.
+H.MAP_ID = { ["The Deadmines"] = 36, Scholomance = 289, Stratholme = 329 }
+function H.enter(name, kind, mapID)
+    WoW.instanceName, WoW.instanceType = name, kind or "party"
+    WoW.instanceMapID = mapID or H.MAP_ID[name] or error("no map ID for " .. tostring(name), 2)
+end
+function H.leave()
+    WoW.instanceName, WoW.instanceType, WoW.instanceMapID = "Eastern Kingdoms", "none", 0
+end
+
 -- Combat aura secrecy as measured on the live client: the flag is set AND
 -- every index read throws, while the by-name lookup quietly returns nil.
 function H.secrecy(on)
