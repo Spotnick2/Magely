@@ -386,7 +386,8 @@ The pages, their order and their words are Magely's. Never copy Buffy's own page
 `buffDuration`, `groupMode` (`always` / `min` / `never`) and `groupMinCount` (1-40) are the window's
 `buffDuration` and `groupMin` options (LibGroupBuffs r44, r45), under Buffy's keys and defaults. Off
 and `always` is PallyPower's behaviour: the group spell at will, a powder a click. They govern the
-left click on the Intellect row only. Solo it casts Arcane Intellect whatever they say. Who "needs
+left click on the Intellect row. In the popover `groupMode` applies but `buffDuration` doesn't: a
+left click on a member is the player's own choice of target, so it always casts. Solo it casts Arcane Intellect whatever they say. Who "needs
 it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
 
 ### Amplify and Dampen

@@ -122,6 +122,22 @@ H.eq(leftCasts({ "player" }, { groupMode = "min", groupMinCount = 2 }), "Arcane 
     "two need it, at a minimum of 2: the group buff")
 H.eq(leftCasts({ "player" }, { groupMode = "min", groupMinCount = 2 }, "party2"), "Arcane Intellect",
     "and one of the two out of range does not count")
+-- A member clicked in the popover is the player's own choice of target: the
+-- threshold still picks the spell, but the skip doesn't withhold the cast (the
+-- option's tooltip and /magely help say so).
+local function popoverCasts(config)
+    leftCasts(ALL, config)
+    local r = rowFor("intellect")
+    r._scripts.OnEnter(r)
+    local pr = T.popRows()[1]
+    H.check(pr and pr._active, "the popover lists the members")
+    pr._scripts.PreClick(pr, "LeftButton", true)
+    return pr:GetAttribute("spell1")
+end
+H.eq(popoverCasts({ buffDuration = true }), "Arcane Brilliance",
+    "a member clicked in the popover is cast on even with needless recasts skipped")
+H.eq(popoverCasts({ groupMode = "never" }), "Arcane Intellect", "and never spends a powder under single buffs only")
+
 -- Solo, the single form: the group one would spend a powder on one person.
 setup({ "INT_SINGLE", "INT_GROUP" })
 MagelyDB.showSolo = true

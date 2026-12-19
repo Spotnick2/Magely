@@ -7,7 +7,8 @@
   a number of members you choose need it, or never, so it always casts Arcane Intellect and spends
   no Arcane Powder (#107).
 - "Skip unnecessary group recasts": left click casts Arcane Brilliance only when someone is missing
-  the buff or has under 10 minutes of it left. It is off by default (#107).
+  the buff or has under 10 minutes of it left. It is off by default, and covers the group's row: a
+  left click on one member in the list always casts (#107).
 
 ### Fixed
 - "Show by instance" now recognises an instance by its map ID instead of its English name.
