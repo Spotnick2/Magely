@@ -59,7 +59,9 @@ Use the header **-** to minimize to the title bar and **+** to restore. Requests
 combat wait until combat ends. Minimized state lasts for this session; `/reload`
 or logging in expands the window again. **X** closes the window.
 
-In the popover, **? beside the class icon** means spell range is unknown.
+In the popover, **? beside the class icon** means spell range is unknown. While a left click casts
+Arcane Brilliance, that includes anyone beyond Arcane Intellect's 30 yards: Brilliance may still
+reach them, and the game doesn't say.
 **? instead of a timer** means the buff cannot be read and there is no cached reading.
 
 ```

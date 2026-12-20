@@ -43,6 +43,10 @@ restocking or "In selected instances", or a window that doesn't open or follow b
   and Dampen Magic never showed in The Deadmines, The Stockade, The Temple of Atal'Hakkar (Sunken
   Temple), Krol'Dok Stronghold or Shaper's Terrace, even when ticked, and could miss any instance in a
   game client in another language. Your ticked instances are kept (#92).
+- **The member list shows who is in range once you know Arcane Brilliance.** It showed `?` beside every
+  online member, because on Forever a group spell has no range to a target and Magely asked for that
+  one. It now uses Arcane Intellect's 30 yards. While a left click casts Brilliance, anyone farther
+  away still shows `?`, since Brilliance may reach them (LibGroupBuffs r48).
 - A window that closed itself for want of rows no longer rebuilds at every buff change in your group.
   It looks again only when Amplify or Dampen Magic is on the member whose buffs changed, or after a
   fight, and only if one of them is set to show when detected.
