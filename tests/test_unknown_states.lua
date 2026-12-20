@@ -84,5 +84,6 @@ WoW.dispatch("PLAYER_LOGIN")
 SlashCmdList.MAGELY("help")
 local help = table.concat(WoW.messages, " ")
 H.check(help:find("? beside the class icon = spell range unknown", 1, true), "help distinguishes range")
-H.check(help:find("? instead of a timer = buff state unreadable", 1, true), "help distinguishes aura state")
+H.check(help:find("? instead of a timer = can't be read now: never seen, or you cast it since the last reading", 1, true),
+    "help distinguishes aura state, and names both ways to a ? (Codex on #119)")
 H.done("test_unknown_states")

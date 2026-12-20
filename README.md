@@ -62,7 +62,8 @@ or logging in expands the window again. **X** closes the window.
 In the popover, **? beside the class icon** means spell range is unknown. While a left click casts
 Arcane Brilliance, that includes anyone beyond Arcane Intellect's 30 yards: Brilliance may still
 reach them, and the game doesn't say.
-**? instead of a timer** means the buff cannot be read and there is no cached reading.
+**? instead of a timer** means the buff cannot be read now, and Magely has never seen it on that
+member or you have cast it on them since the last reading.
 
 ```
 /magely          toggle the window
@@ -109,8 +110,9 @@ each character.
 grey `?` = buff state cannot be read right now (the client hides aura data during combat, so
 Magely keeps counting down from the last reading instead of guessing).
 
-**A muted MISS or count** means the buff was missing at the last reading, and can't be read now. Once
-you cast the buff on that member, they show `?` until Magely can read it again.
+**A muted MISS or count** means the buff was missing at the last reading, or its time has run out
+since, and it can't be read now. Once you cast the buff on that member, they show `?` until Magely
+can read it again.
 
 ---
 
@@ -164,8 +166,8 @@ The window's text uses a font for your client's language, so names on a Korean o
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the
 English client has no font for it.
 
-Forever can hide aura data during combat. Magely uses its last observation and shows `?` if no
-reliable reading is available. Window movement, closing and minimize/restore requests made during
+Forever can hide aura data during combat. Magely then uses its last reading, and shows `?` if it has
+none or you have cast the buff on that member since. Window movement, closing and minimize/restore requests made during
 combat take effect after combat ends. If the window closed itself for want of rows (Arcane
 Intellect untracked, Amplify and Dampen set to show when detected), an Amplify or Dampen Magic
 cast on someone during a fight brings it back when the fight ends, if the buff is still on someone in the group

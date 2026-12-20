@@ -25,10 +25,14 @@ shows **?** rather than guessing that a buff is gone.
 ## One click to rebuff
 
 In a group, left-click casts Arcane Brilliance once you know it. Until then it casts Arcane Intellect
-on someone who needs it. Right-click uses the single-target spell. No targeting.
+on someone who needs it. Right-click casts Arcane Intellect. No targeting.
 
 **You decide when an Arcane Powder is spent:** whenever you click, only when enough members need the
 buff, or never. One more option skips a Brilliance nobody needs when you click a row.
+
+"Enough members" and "never" need Arcane Intellect. If you learned Arcane Brilliance from a book
+without it, Brilliance is the only spell either button can cast on that row, so a click can spend a powder even
+on "never".
 
 If the game refuses Arcane Intellect because something stronger is already on a member, the
 click skips them for a while instead of trying again.
@@ -56,7 +60,7 @@ client show as text.
 
 - **Vendor restocking:** Magely can buy Arcane Powder up to a target you set. Off by default.
 - **Left-click choices:** cast Arcane Brilliance whenever you click, only when enough members need it,
-  or never.
+  or never. "Never" needs Arcane Intellect learned: without it, a click can still cast Brilliance.
 - **Changed:** a left click on a group's Arcane Intellect row now casts Brilliance even when everyone
   has it, for a powder each time. Tick "Skip unnecessary group recasts" for the old behaviour.
 - **New options pages,** with a searchable list of dungeons and raids. Your settings are kept.

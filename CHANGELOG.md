@@ -28,9 +28,9 @@ restocking or "In selected instances", or a window that doesn't open or follow b
 - **New options pages,** Magely and Window, laid out like Buffy's. You now tick instances in a window
   that opens from "Edit instances", and nothing there is saved until you press Save. Your settings
   are kept (#107).
-- When a member was missing a buff the last time Magely could read it, and the game now hides buffs,
-  they're shown in a muted colour. Once you've cast the buff on them, they show **?** until Magely
-  can read it again.
+- While the game hides buffs, a member who was missing a buff at the last reading, or whose buff has
+  run out since, is shown in a muted colour. Once you've cast the buff on them, they show **?** until
+  Magely can read it again.
 - With Amplify or Dampen Magic set to "In selected instances", Magely tells you when it doesn't know
   the instance you're in. It now gives the instance's map number as well as its name, so you can
   report both.
