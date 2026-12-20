@@ -356,6 +356,11 @@ There is **no
 class gate at file scope**: on any class but Mage its event frame does nothing - no options page,
 no `MagelyDB`, no chat - and every accessor copes with `MagelyDB` being nil.
 
+**`PLAYER_LOGIN` is the only event registered at file load (#116).** The rest are registered by the
+login handlers once they have read a Mage (`RegisterGameplayEvents` in `Magely.lua`, the two zone
+events in `MagelyConfig.lua`), so another class is never called for an aura, a bag or a vendor.
+Never register one at file scope. A new event goes in `tests/test_class_gate.lua`'s list.
+
 It exposes, for `Magely.lua`: `Magely_EnsureDefaults`, `Magely_ShowSolo`, `Magely_TrackPets`,
 `Magely_IsBuffEnabled` (`intellect` / `amplify` / `dampen`), `Magely_GetBuffMode`,
 `Magely_GetFrameAlpha`,

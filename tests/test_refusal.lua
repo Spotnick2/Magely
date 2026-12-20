@@ -31,6 +31,8 @@ local function setup(known)
     WoW.SetUnit("party2", { name = "Priest", guid = "P2", class = "PRIEST" })
     WoW.groupMembers = 3
     WoW.SetAura("player", H.NAME.INT_SINGLE, 3600, 3000, H.SPELL.INT_SINGLE)
+    -- The refusal events are registered at a Mage's login (#116).
+    WoW.dispatch("PLAYER_LOGIN")
 end
 
 local function intellectRow()
