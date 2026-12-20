@@ -42,7 +42,11 @@ end
 local function RefreshClicks()
     if Magely_ScheduleRefresh then Magely_ScheduleRefresh() end
 end
+-- Read at the next vendor visit; nothing on the window shows it.
+local function Nothing() end
 local EFFECTS = {
+    autoBuyPowder = Nothing,
+    powderTarget  = Nothing,
     frameAlpha    = ApplyAlpha,
     buffDuration  = RefreshClicks,
     groupMode     = RefreshClicks,
@@ -86,6 +90,11 @@ local SKIP_TIP = "On: a left click on a group's row casts Arcane Brilliance only
     .. "This covers only the row's own left click. A left click on a member in the row's list doesn't "
     .. "use it, and can still spend a powder when nobody needs the buff."
 
+local RESTOCK_TIP = "When you open a vendor who sells Arcane Powder, Magely buys enough to reach the target, once "
+    .. "you know Arcane Brilliance and track the Intellect buff. It stops at your gold, your bag room and "
+    .. "the vendor's stock, and says in chat how many more you have. While Buffy is loaded, Magely buys nothing, "
+    .. "even with Buffy's own restocking off."
+
 -- Arcane Brilliance learned without Arcane Intellect (a book, where the single is
 -- trained): the library has no single to swap in, so Brilliance is the only spell
 -- either button can cast, solo too, whatever the choice (r48's ClickSpells and
@@ -128,6 +137,20 @@ local function CastingRows(page)
         list[#list + 1] = page.groupMode
         list[#list + 1] = page.groupMinCount
         list[#list + 1] = page.buffDuration
+
+        -- The recipe's keys and words (MAGE.restock), Magely's rows (#57).
+        local restock = MAGE.restock
+        O.Section(col, "Vendor restocking")
+        local shop = O.Group(col)
+        list[#list + 1] = O.Check(shop, restock.enabledKey, restock.label,
+            { tooltip = RESTOCK_TIP, onChange = Relayout })
+        list[#list + 1] = O.Slider(shop, restock.targetKey, restock.targetLabel, {
+            min = 1, max = 200, steps = 199, default = 80,
+            format = function(v) return tostring(math.floor(v + 0.5)) end,
+            shown = function() return host.Get(restock.enabledKey) == true end,
+        })
+        page.buffyNote = O.Desc(shop, "Buffy is loaded, so Magely buys nothing at vendors. Buffy's own "
+            .. "restocking setting decides.", { separator = false, gap = 0, shown = ns.buffyLoaded })
     end
 end
 

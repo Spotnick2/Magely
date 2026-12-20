@@ -120,7 +120,7 @@ MagelyDB.shadowInBG, MagelyDB.thornsMode, MagelyDB.frameScale = nil, nil, nil
 for key, hooks in pairs({
     trackIntellect = "ForceRebuild", trackAmplify = "ForceRebuild", trackDampen = "ForceRebuild",
     trackPets = "ForceRebuild", lockFrame = "ForceRebuild", showClickHints = "ForceRebuild",
-    showSolo = "OnSoloToggle,ForceRebuild", buffDuration = "ScheduleRefresh",
+    showSolo = "OnSoloToggle,ForceRebuild", buffDuration = "ScheduleRefresh", autoBuyPowder = "",
 }) do
     local box = controls[key]
     H.eq(box:GetChecked(), MagelyDB[key], key .. "'s box shows the saved value")
@@ -273,6 +273,31 @@ H.check(WoW.tooltipText():find("If you haven't learned Arcane Intellect, Arcane 
 controls.groupMode._scripts.OnLeave(controls.groupMode)
 H.pick(controls.groupMode, "Whenever you click")
 learned(hadSingle, hadGroup)
+
+------------------------------------------------------------
+-- Vendor restocking (#57)
+------------------------------------------------------------
+
+H.eq(MagelyDB.autoBuyPowder, false, "restocking is off by default")
+H.eq(controls.powderTarget:IsVisible(), false, "so there is no target to set")
+H.tick(controls.autoBuyPowder, true)
+H.eq(controls.powderTarget:IsVisible(), true, "ticking it brings the target")
+H.eq(main.buffyNote:IsVisible(), false, "with nothing said about Buffy while it isn't loaded")
+asked, wrote = during(function() H.slide(controls.powderTarget, 120) end)
+H.eq(MagelyDB.powderTarget, 120, "the target is saved")
+H.eq(asked .. "/" .. wrote, "/powderTarget", "and the window has nothing to redo")
+controls.autoBuyPowder._scripts.OnEnter(controls.autoBuyPowder)
+H.check(WoW.tooltipText():find("While Buffy is loaded, Magely buys nothing", 1, true) ~= nil,
+    "its tooltip says Buffy comes first")
+controls.autoBuyPowder._scripts.OnLeave(controls.autoBuyPowder)
+WoW.addonsLoaded.Buffy = true
+H.openSettings("Window")
+H.openSettings("Magely")
+H.eq(main.buffyNote:IsVisible(), true, "with Buffy loaded, the page says Magely buys nothing")
+H.eq(MagelyDB.autoBuyPowder, true, "and the choice is kept for when it isn't")
+WoW.addonsLoaded.Buffy = nil
+H.slide(controls.powderTarget, 80)
+H.tick(controls.autoBuyPowder, false)
 
 ------------------------------------------------------------
 -- The Window page

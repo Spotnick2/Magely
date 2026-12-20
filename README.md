@@ -46,6 +46,8 @@ three.
   click casting.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.
 * **Reagent tracking.** The Arcane Powder count, once you know Arcane Brilliance.
+* **Vendor restocking** (off by default). Open a vendor who sells Arcane Powder and Magely buys enough
+  to reach the target you set. While Buffy is loaded, Magely buys nothing: Buffy's own setting decides.
 * **Your spec's look.** The header, title and icon follow Arcane, Fire or Frost.
 * **Window controls.** Minimize without closing, lock its position, adjust opacity and choose
   which side the member popover opens on.

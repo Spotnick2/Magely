@@ -296,6 +296,17 @@ for _, mode in ipairs({ "always", "min", "never" }) do
 end
 setup({ "INT_SINGLE", "INT_GROUP" })
 
+-- Restocking (#57): what help says of it.
+for _, case in ipairs({ { false, false, "Arcane Powder isn't bought for you" }, { true, false, "buys Arcane Powder up to 80" },
+    { true, true, "Buffy is loaded, so Magely buys nothing" } })
+do
+    MagelyDB.autoBuyPowder, WoW.addonsLoaded.Buffy = case[1], case[2] or nil
+    at = #WoW.messages
+    slash("help")
+    H.check(said(at):find(case[3], 1, true), "help says: " .. case[3])
+end
+MagelyDB.autoBuyPowder, WoW.addonsLoaded.Buffy = false, nil
+
 -- Reset works while locked, and says the window is still locked.
 MagelyDB.lockFrame = true
 MagelyDB.pos = { point = "CENTER", relPoint = "CENTER", x = 9999, y = 9999 }

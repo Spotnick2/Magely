@@ -274,6 +274,128 @@ S.Stop()
 H.check(P.restore(), "restore by hand after a stopped check")
 H.eq(MagelyDB.amplifyMode, "detect", "puts the owner's mode back")
 
+------------------------------------------------------------
+-- The restock procedure (#57): judged by the bags, alone and with Buffy
+------------------------------------------------------------
+
+local function restockRecord() return ForeverProbeDB.steps.records["MagelyProbe/restock"] end
+-- One run up to the vendor step's result. `arrives` is what the bags gain, and
+-- `o` changes the vendor: sells, maxStack (false: unreadable), pack, price, paid
+-- (copper that leaves the purse), call (a purchase made by hand), money (a function in GetMoney's place, at the end).
+local function visitVendor(buffy, arrives, o)
+    o = o or {}
+    WoW.flushTimers(11)
+    WoW.addonsLoaded.Buffy = buffy or nil
+    WoW.itemCounts = { [17020] = 30 }
+    WoW.money, WoW.purchases = 1000000, {}
+    WoW.merchantItems = { { itemID = o.sells or 17020, price = o.price or 100, numAvailable = -1,
+        stackCount = o.pack or 1, isPurchasable = true, maxStack = o.maxStack } }
+    fp("steps mp restock")
+    S.Next()                                                   -- 1; 2 is automatic
+    S.Run()                                                    -- 3: turn it on
+    H.eq(MagelyDB.powderTarget, 75, "armed 45 above the 30 in the bags")
+    H.eq(MagelyDB.autoBuyPowder, true, "with restocking on")
+    WoW.dispatch("MERCHANT_SHOW")
+    if o.call then o.call() end
+    WoW.itemCounts[17020] = 30 + arrives
+    WoW.money = WoW.money - (o.paid or arrives * 100)
+    WoW.dispatch("BAG_UPDATE_DELAYED")
+    local realMoney = GetMoney
+    if o.money then GetMoney = o.money end
+    for _ = 1, 8 do WoW.flushTimers(1); WoW.advance(1); S.Poll() end
+    GetMoney = realMoney
+    return restockRecord()
+end
+MagelyDB.autoBuyPowder, MagelyDB.powderTarget = false, 60
+local r = visitVendor(false, 45)
+H.eq(r.results[4].check, "PASS", "alone: 45 arrived, as asked")
+H.eq(#WoW.purchases, 3, "in three calls, over the vendor's limit of 20")
+local logged = false
+for _, line in ipairs(P.db().log) do
+    if tostring(type(line) == "table" and (line.msg or line.text or line[2] or line[1]) or line):find("stack size 20", 1, true) then logged = true end
+end
+H.check(logged, "with the stack size the client gave in the log")
+S.Answer(true)
+H.eq(MagelyDB.autoBuyPowder, false, "the player's restocking choice is back")
+H.eq(MagelyDB.powderTarget, 60, "and their target")
+S.Stop()
+r = visitVendor(true, 0)
+H.eq(r.results[4].check, "PASS", "with Buffy loaded: nothing arrived, as it should")
+H.eq(#WoW.purchases, 0, "and Magely asked for nothing")
+S.Stop()
+H.check(P.restore(), "restore by hand after stopping it")
+r = visitVendor(true, 20)
+H.eq(r.results[4].check, "FAIL", "with Buffy loaded, any powder that arrives fails it")
+S.Stop()
+P.restore()
+r = visitVendor(false, 20)
+H.eq(r.at, 4, "alone, part of it is not enough: it keeps waiting")
+S.Stop()
+P.restore()
+visitVendor(false, 45, { sells = 17056 })
+H.eq(restockRecord().at, 4, "a vendor without powder doesn't count as the visit")
+S.Stop()
+P.restore()
+-- What 45 in the bags doesn't prove (Codex on #114): each of these fails.
+for _, case in ipairs({
+    { "a vendor who sells 45 in one call shows no split", { maxStack = 45 } },
+    { "nor does one with a higher limit", { maxStack = 200 } },
+    { "a limit that can't be read", { maxStack = false } },
+    { "nothing spent", { paid = 0 } },
+    { "the wrong price spent", { paid = 4400 } },
+    { "gold the client stops showing", { money = function() return nil end } },
+    { "a listing without a pack size", { pack = 0 } },
+}) do
+    r = visitVendor(false, 45, case[2])
+    H.eq(r.results[4] and r.results[4].check, "FAIL", "45 arrived, but it fails: " .. case[1])
+    S.Stop()
+    P.restore()
+end
+r = visitVendor(false, 45, { pack = 5, price = 500 })
+H.eq(r.results[4].check, "PASS", "a listing in packs of 5: the price is for the pack")
+S.Stop()
+P.restore()
+-- A call over the vendor's limit (45 in all), or calls for more than the shortfall.
+for _, case in ipairs({ { "over the limit", { 25, 15, 5 } }, { "for more than it was short of", { 20, 20, 20 } } }) do
+    local M, call = Magely.API.BuyMerchantItem, 0
+    Magely.API.BuyMerchantItem = function(index) call = call + 1 return M(index, case[2][call]) end
+    r = visitVendor(false, 45)
+    Magely.API.BuyMerchantItem = M
+    H.eq(r.results[4].check, "FAIL", "a purchase call " .. case[1] .. " fails it")
+    S.Stop()
+    P.restore()
+end
+-- Magely reads the price and the probe can't, whichever of them looks first:
+-- nothing to compare the gold with.
+local realInfo = C_MerchantFrame.GetItemInfo
+C_MerchantFrame.GetItemInfo = function(index)
+    local info = realInfo(index)
+    if not debug.traceback():find("MagelyProbe.lua", 1, true) then return info end
+    return { itemID = info.itemID, stackCount = 1, isPurchasable = true, numAvailable = -1 }
+end
+r = visitVendor(false, 45)
+C_MerchantFrame.GetItemInfo = realInfo
+H.eq(r.results[4].check, "FAIL", "45 arrived, but a price it can't read fails it")
+S.Stop()
+P.restore()
+-- A purchase call the client refuses: no powder, no gold, but it was made. The
+-- vendor window gives no quantity.
+for _, buffy in ipairs({ true, false }) do
+    r = visitVendor(buffy, buffy and 0 or 45, { call = function() BuyMerchantItem(1) end })
+    H.eq(r.results[4].check, "FAIL", (buffy and "with Buffy loaded" or "alone") .. ", a refused call with no quantity fails it")
+    S.Stop()
+    P.restore()
+end
+r = visitVendor(true, 0, { call = function() BuyMerchantItem(1, 0) end })
+H.eq(r.results[4].check, "FAIL", "with Buffy loaded, so does a call for 0")
+S.Stop()
+P.restore()
+r = visitVendor(true, 0, { paid = 100 })
+H.eq(r.results[4].check, "FAIL", "with Buffy loaded, gold spent fails it")
+S.Stop()
+P.restore()
+WoW.addonsLoaded.Buffy = nil
+
 H.eq(#WoW.messages > 0, true, "(the /magely commands it ran printed, as typed)")
 
 H.done("test_probe")

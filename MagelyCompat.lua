@@ -35,9 +35,11 @@ Magely = Magely or {}
 -- preview and its title, and Magely has no preview. r44 and r45 are where the
 -- window asks its host what a group's left click may cast (buffDuration,
 -- groupMin: #107), and r48 is where "who needs it" counts anybody on this
--- client, which gives no range for a group spell. The rule holds: keep this
+-- client, which gives no range for a group spell. r49 has the facts a vendor
+-- visit is planned from (gold that may be hidden, bag room in parts, the
+-- vendor's limit: #57). The rule holds: keep this
 -- equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 48
+local NEEDS_MINOR = 49
 
 -- Magely's own record of the events this client rejected, for
 -- `/dump Magely.eventFailures`. The library also keeps it, as

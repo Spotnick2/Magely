@@ -260,6 +260,78 @@ end
 -- still wins and an aura gone by then opens nothing.
 local auraRecheckPending = false
 
+local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff3fc7eb[Magely]|r " .. text) end
+
+-- ─── A vendor visit (#57) ────────────────────────────────────────────────────
+-- Buffy's buyer (Buffy.lua at 776093e, Buffy #130). Magely gathers the facts
+-- through LibGroupBuffs r49 (gold, unknown when the client hides it; the bag
+-- room in parts; the vendor's per-purchase limit), Family/'s F.PlanRestock
+-- decides what to buy, and Magely makes the calls, keeps one pending record per
+-- item and says what arrived. Which items, and the settings' keys, are the
+-- recipe's (MAGE.restock): Arcane Powder, once Arcane Brilliance is learned and
+-- the Intellect buff is tracked.
+
+-- [itemID] = { before, requested }. The record is also the guard against buying
+-- twice, so it lives until everything arrived or its own timeout.
+local pendingRestock = {}
+local RESTOCK_TIMEOUT = 10
+
+-- A record settles once everything requested has arrived, or at its timeout with
+-- whatever did arrive. Until then a bag update (any bag, any reason) leaves it
+-- be. The report is what the bags gained, not what Magely bought: the client
+-- doesn't say which purchase an item came from, and one made by hand meanwhile
+-- is in the same count (Codex on #114).
+local function SettleRestock(itemID, record, timedOut)
+    local gained = API.CountItem(itemID) - record.before
+    if gained < record.requested and not timedOut then return end
+    pendingRestock[itemID] = nil
+    if gained > 0 then
+        Say("Restock: " .. gained .. " more " .. (MAGE.restock.names[itemID] or "reagents") .. " in your bags.")
+    end
+end
+
+local function ReportRestock()
+    for itemID, record in pairs(pendingRestock) do SettleRestock(itemID, record, false) end
+end
+
+local function RestockReagents()
+    local restock, db = MAGE.restock, MagelyDB
+    if type(db) ~= "table" or db[restock.enabledKey] ~= true or ns.buffyLoaded() ~= false then return end
+    local wanted = {}
+    for _, itemID in ipairs(restock.items()) do wanted[itemID] = true end
+    local offers = {}
+    for index = 1, API.MerchantItemCount() do
+        local itemID, info = API.MerchantItem(index)
+        if itemID and wanted[itemID] and not pendingRestock[itemID] then
+            local partial, empty, stackSize = API.BagRoom(itemID)
+            offers[#offers + 1] = { index = index, itemID = itemID, info = info,
+                count = API.CountItem(itemID), partial = partial, empty = empty, stackSize = stackSize,
+                maxPerCall = API.MerchantItemMaxStack(index) }
+        end
+    end
+    if #offers == 0 then return end
+    local plan = ns.family.PlanRestock({ target = db[restock.targetKey], money = API.Money(), offers = offers })
+    for _, item in ipairs(plan) do
+        local itemID, before, bought = item.itemID, API.CountItem(item.itemID), 0
+        -- A call that raises a Lua error ends this item's purchase. A refusal the
+        -- client reports afterwards ("Internal Bag Error") doesn't stop the later
+        -- calls: the record then settles on what arrives.
+        for _, n in ipairs(item.calls) do
+            if not API.BuyMerchantItem(item.index, n) then break end
+            bought = bought + n
+        end
+        if bought > 0 then
+            local record = { before = before, requested = bought }
+            pendingRestock[itemID] = record
+            -- This purchase's own timeout: a timer whose record was settled, or
+            -- replaced by a newer purchase, does nothing.
+            C_Timer.After(RESTOCK_TIMEOUT, function()
+                if pendingRestock[itemID] == record then SettleRestock(itemID, record, true) end
+            end)
+        end
+    end
+end
+
 -- ─── Events ──────────────────────────────────────────────────────────────────
 
 -- RegisterEvent throws on an unknown event name on this client, so every
@@ -287,7 +359,9 @@ Magely.RegisterEvents(evtFrame,
     "ACTIVE_TALENT_GROUP_CHANGED",
     "PLAYER_REGEN_ENABLED",
     "BAG_UPDATE",
-    "SPELLS_CHANGED")
+    "SPELLS_CHANGED",
+    "MERCHANT_SHOW",
+    "BAG_UPDATE_DELAYED")
 
 evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     if event == "PLAYER_LOGIN" then
@@ -395,10 +469,14 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
 
     elseif event == "BAG_UPDATE" then
         if ui:IsVisible() then ui:RefreshFooter() end
+
+    elseif event == "MERCHANT_SHOW" then
+        RestockReagents()
+
+    elseif event == "BAG_UPDATE_DELAYED" then
+        ReportRestock()
     end
 end)
-
-local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff3fc7eb[Magely]|r " .. text) end
 
 -- ─── Spell report ────────────────────────────────────────────────────────────
 -- The names Magely matches auras against, as this client gave them, printed
@@ -517,6 +595,14 @@ SlashCmdList["MAGELY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
         DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = buff state unreadable, with no cached reading")
+        Say("Vendors:")
+        local restock, db = MAGE.restock, MagelyDB or {}
+        DEFAULT_CHAT_FRAME:AddMessage(db[restock.enabledKey] ~= true
+            and "  Arcane Powder isn't bought for you (turn it on in /magely config)"
+            or "  buys Arcane Powder up to " .. tostring(db[restock.targetKey]) .. ", once you know Arcane Brilliance")
+        DEFAULT_CHAT_FRAME:AddMessage(ns.buffyLoaded()
+            and "  Buffy is loaded, so Magely buys nothing: Buffy's own restocking setting decides"
+            or "  While Buffy is loaded, Magely buys nothing, even with Buffy's restocking off")
         PrintSpellReport()
 
     elseif cmd == "config" or cmd == "options" or cmd == "settings" or cmd == "opt" then

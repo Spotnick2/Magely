@@ -204,6 +204,20 @@ Offline tests only so far. To check on a Mage, with Buffy loaded and without it:
 - With Arcane Brilliance (level 56), in a group: each "Left click in a group" choice, with the powder
   it spends, and "Skip unnecessary group recasts".
 
+## Not run in game yet: #57 (vendor restocking)
+
+`/fp steps mp restock` with the probe deployed, on a Mage who knows Arcane Brilliance. It buys 45 Arcane
+Powder, so it needs the gold, and judges by the bags, the gold spent and the calls made:
+
+- Buffy not loaded: exactly 45 arrive for the listed price, in calls of at most the vendor's limit (20
+  measured for Sacred Candles by Buffy, run #892; Arcane Powder's own isn't measured). If that limit
+  can't be read, or is 45 or more, the check fails: it hasn't shown a split purchase.
+- Buffy loaded with its restocking off: none arrive, nothing is spent and no purchase call is made.
+- A first visit with no powder in the bags, just after a client start: does it buy? The plan needs the
+  stack size, which `C_Item.GetItemMaxStackSizeByID` may not give for an item the client hasn't loaded
+  (documented as optional; measured only for items already loaded). If it doesn't, nothing is bought
+  until the vendor is opened again. The log has the stack size and whether the item was cached.
+
 ## In-game checklist for testers
 
 The guided form of this list is `/fp steps mp check` (`pwsh Tools\deploy.ps1 -Probe`, then

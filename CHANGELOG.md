@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Added
+- Magely can buy Arcane Powder for you (#57). Turn on "Buy Arcane Powder at vendors" in the options
+  and set a target (80 at first): when you open a vendor who sells it, Magely buys enough to reach
+  the target and says how many more you have. It's off by default, and only buys once you know Arcane
+  Brilliance and track the Intellect buff. While Buffy is loaded, Magely buys nothing, even with
+  Buffy's own restocking off. Checked in offline tests; not yet checked in game.
 - You can now set when a left click casts Arcane Brilliance: whenever you click, only when at least
   a number of members you choose need it, or never, so it casts Arcane Intellect and spends
   no Arcane Powder (#107). If you know Arcane Brilliance but not Arcane Intellect, Arcane
@@ -33,7 +38,7 @@
   press Save. Your settings are kept.
 - A member last seen without a buff before a fight is now shown in a muted colour, marked as last
   known, and as **?** once you've cast it on them.
-- Updated the embedded LibGroupBuffs to r48 (was r42).
+- Updated the embedded LibGroupBuffs to r49 (was r42).
 - Magely's Mage rules (the buffs it tracks, the instance list, the spec colours, the Arcane
   Powder count) now come from the code Buffy shares with it, so a fix to them reaches both
   addons. Your settings are kept as they are (#92).

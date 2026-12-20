@@ -401,6 +401,25 @@ spell either button can cast, solo too, whatever the settings (`buffDuration` ca
 row's left click empty), and the page, its tooltip and `/magely help` say so (#112). Otherwise, solo it
 casts Arcane Intellect whatever they say. Who "needs it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
 
+### Vendor restocking (#57)
+
+Off by default (`autoBuyPowder`), up to `powderTarget` (80, 1-200) Arcane Powder. The rules are shared:
+the recipe's `MAGE.restock` says which item (only with Brilliance learned and Intellect tracked), and
+`F.PlanRestock` how many and in which calls; its header in `Family/Family.lua` and Buffy's
+docs/FAMILY.md ("Restocking at a vendor") are the contract. `Magely.lua`'s "A vendor visit" is Buffy's
+buyer: it gathers the facts (LibGroupBuffs r49), makes the calls and reports what arrived.
+
+- `pendingRestock[itemID]` is both the report's record and the guard against buying twice. It ends when
+  everything asked for arrived, or at its own 10 s timeout. Never clear it on a bag update.
+- The chat line is the bags' gain ("Restock: 60 more Arcane Powder in your bags."), never "Bought": the
+  client doesn't say which purchase an item came from (Codex on #114).
+- **Buffy always** (the owner's rule, Buffy #130): while Buffy is loaded (`ns.buffyLoaded()`, asked at
+  each visit) Magely buys nothing, even with Buffy's restocking off. The setting is kept. A client that
+  can't answer (nil) buys nothing either: never a double purchase.
+- Gold or bag room the client hides is unknown, and unknown buys nothing.
+- With the real Buffy: LibGroupBuffs' `tests/coexist.sh`, in both load orders. It has no vendor visit of
+  its own yet; `tests/test_restock.lua` covers the rule with Buffy reported loaded.
+
 ### Amplify and Dampen
 
 Each has its own mode, `always`, `detect` or `instance` (`amplifyMode`, `dampenMode`), and both
@@ -618,6 +637,7 @@ pwsh Tools\deploy.ps1 -Probe
 /console scriptErrors 1
 /reload
 /fp steps mp check
+/fp steps mp restock    # spends gold: 45 Arcane Powder, or none with Buffy loaded
 ```
 
 After the owner's `/reload`, read the results yourself: `ForeverProbe.lua`
