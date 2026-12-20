@@ -74,6 +74,13 @@ them) fails on a missing, extra or edited file, or a commit that isn't on Buffy'
    difference there is a change players will see: check it, and record the new text only with the
    reason in the PR.
 3. One Magely PR: the pin bump and whatever the adapter needs.
+4. Say so on the Buffy issue the family manifest names for that behaviour (below).
+
+**What Magely has adopted is recorded in Buffy, not here** (Buffy #89): Buffy's
+`Tools/family/manifest.json` gives each shared behaviour's state for Magely (adopted, planned,
+excluded or n/a) and the in-game checks passed or pending. Buffy's "Family drift" report checks
+`family.pin` against it. A merged adoption, or an exception, is recorded there by a Buffy PR. The
+procedure is Buffy's `docs/FAMILY.md`, "The family manifest".
 
 The adapter, `MagelyFamily.lua`, gives the recipe and the shared rules a host: `Get` reads
 `MagelyDB` live (nil before it exists, and the rules apply their own fallbacks), `IsBuffEnabled` is
