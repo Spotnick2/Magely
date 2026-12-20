@@ -1,52 +1,57 @@
 # Magely Changelog
 
-## Unreleased
+## v1.3.0 - 2026-12-20
+
+The changes in this version have passed offline tests only. They haven't been checked in game yet, so
+please report anything that looks wrong: in the new options, the left-click choices, vendor
+restocking or "In selected instances", or a window that doesn't open or follow buffs as it did.
 
 ### Added
-- Magely can buy Arcane Powder for you (#57). Turn on "Buy Arcane Powder at vendors" in the options
-  and set a target (80 at first): when you open a vendor who sells it, Magely buys enough to reach
-  the target and says how many more you have. It's off by default, and only buys once you know Arcane
-  Brilliance and track the Intellect buff. While Buffy is loaded, Magely buys nothing, even with
-  Buffy's own restocking off. Checked in offline tests; not yet checked in game.
-- You can now set when a left click casts Arcane Brilliance: whenever you click, only when at least
-  a number of members you choose need it, or never, so it casts Arcane Intellect and spends
-  no Arcane Powder (#107). If you know Arcane Brilliance but not Arcane Intellect, Arcane
-  Brilliance is the only spell a click on that row can cast, whatever you choose. The options page
-  and `/magely help` now say so (#112).
-- "Skip unnecessary group recasts": left click casts Arcane Brilliance only when someone is missing
-  the buff or has under 10 minutes of it left. It is off by default, and covers only the row's
-  own left click: a left click on a member in the row's list doesn't use it, and can still spend an
-  Arcane Powder when nobody needs the buff (#107).
-
-### Fixed
-- "Show by instance" now recognises an instance by its map ID instead of its English name.
-  In that mode, Amplify Magic and Dampen Magic never showed in five instances the game names differently from
-  Magely's list: The Deadmines, The Stockade, The Temple of Atal'Hakkar (Sunken Temple),
-  Krol'Dok Stronghold and Shaper's Terrace. In a game client in another language, the mode could
-  miss any instance. Your saved choices are kept. Checked in offline tests; not yet checked in
-  game.
-- A window that closed itself for want of rows no longer rebuilds at every buff change in your
-  group. It now only looks again when Amplify or Dampen Magic is on the member whose buffs
-  changed, and after a fight only if one of them is set to show when detected.
-
-- On a character that isn't a Mage, Magely no longer runs at every buff, bag and vendor change. It
-  already did nothing there; now the game doesn't call it at all (#116).
+- **Magely can buy Arcane Powder for you.** Tick "Buy Arcane Powder at vendors" in the options and
+  set a target (80 at first). When you open a vendor who sells it, Magely buys enough to reach the
+  target, within your gold and bag space, and says how many more you have. It's off by default, and
+  only buys once you know Arcane Brilliance and track Arcane Intellect. While Buffy is loaded, Magely
+  buys nothing, even with Buffy's own restocking off (#57).
+- **You choose when a left click casts Arcane Brilliance:** whenever you click, only when enough
+  members need it, or never, so it casts Arcane Intellect and spends no powder (#107). If you know
+  Arcane Brilliance but not Arcane Intellect, Brilliance is the only spell a click on that row can
+  cast, whatever you choose (#112).
+- **"Skip unnecessary group recasts"**, off by default: a left click on the row casts Arcane
+  Brilliance only when someone is missing the buff or has under 10 minutes of it left. A left click
+  on a member in the row's list doesn't use this, and can still spend a powder when nobody needs the
+  buff (#107).
 
 ### Changed
-- A left click on a group's Arcane Intellect row now casts Arcane Brilliance even when everyone has
-  it, for an Arcane Powder each time, as PallyPower does. Tick "Skip unnecessary group recasts" for
-  the old behaviour. When you're solo, it casts Arcane Intellect instead.
-- The options are two new pages, Magely and Window, with the same layout as Buffy's. Instances are
-  now ticked in a window that opens from "Edit instances", and nothing there is saved until you
-  press Save. Your settings are kept.
-- A member last seen without a buff before a fight is now shown in a muted colour, marked as last
-  known, and as **?** once you've cast it on them.
+- **A left click on a group's Arcane Intellect row now casts Arcane Brilliance even when everyone has
+  it,** for an Arcane Powder each time, as PallyPower does. Tick "Skip unnecessary group recasts" for
+  the old behaviour. When you're solo, it casts Arcane Intellect instead (#107).
+- **New options pages,** Magely and Window, laid out like Buffy's. You now tick instances in a window
+  that opens from "Edit instances", and nothing there is saved until you press Save. Your settings
+  are kept (#107).
+- While the game hides buffs, a member who was missing a buff at the last reading, or whose buff has
+  run out since, is shown in a muted colour. Once you've cast the buff on them, they show **?** until
+  Magely can read it again.
+- With Amplify or Dampen Magic set to "In selected instances", Magely tells you when it doesn't know
+  the instance you're in. It now gives the instance's map number as well as its name, so you can
+  report both.
+- Magely's Mage rules (the buffs, the instance list, the spec colours, the Arcane Powder count) now
+  come from the code Buffy shares with it, so a fix to them reaches both addons (#92).
 - Updated the embedded LibGroupBuffs to r49 (was r42).
-- Magely's Mage rules (the buffs it tracks, the instance list, the spec colours, the Arcane
-  Powder count) now come from the code Buffy shares with it, so a fix to them reaches both
-  addons. Your settings are kept as they are (#92).
-- An instance Magely doesn't know is now reported with its map ID, and when an Amplify or Dampen
-  row set to "by instance" is being decided, rather than on zoning in.
+
+### Fixed
+- **"In selected instances" now recognises the instance itself, not its English name.** Amplify Magic
+  and Dampen Magic never showed in The Deadmines, The Stockade, The Temple of Atal'Hakkar (Sunken
+  Temple), Krol'Dok Stronghold or Shaper's Terrace, even when ticked, and could miss any instance in a
+  game client in another language. Your ticked instances are kept (#92).
+- **The member list shows who is in range once you know Arcane Brilliance.** It showed `?` beside every
+  online member, because on Forever a group spell has no range to a target and Magely asked for that
+  one. It now uses Arcane Intellect's 30 yards. While a left click casts Brilliance, anyone farther
+  away still shows `?`, since Brilliance may reach them (LibGroupBuffs r48).
+- A window that closed itself for want of rows no longer rebuilds at every buff change in your group.
+  It looks again only when Amplify or Dampen Magic is on the member whose buffs changed, or after a
+  fight, and only if one of them is set to show when detected.
+- On a character that isn't a Mage, the game no longer calls Magely at every buff, bag and vendor
+  change. Magely already did nothing there (#116).
 
 ## v1.2.0 - 2026-12-10
 
