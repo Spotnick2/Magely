@@ -598,7 +598,7 @@ SlashCmdList["MAGELY"] = function(msg)
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
-        DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now: never seen, or you cast it since the last reading")
+        DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now: no reading yet, or it was missing or ran out and you cast it since")
         Say("Vendors:")
         local restock, db = MAGE.restock, MagelyDB or {}
         DEFAULT_CHAT_FRAME:AddMessage(db[restock.enabledKey] ~= true

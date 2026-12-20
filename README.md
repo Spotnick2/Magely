@@ -62,8 +62,9 @@ or logging in expands the window again. **X** closes the window.
 In the popover, **? beside the class icon** means spell range is unknown. While a left click casts
 Arcane Brilliance, that includes anyone beyond Arcane Intellect's 30 yards: Brilliance may still
 reach them, and the game doesn't say.
-**? instead of a timer** means the buff cannot be read now, and Magely has never seen it on that
-member or you have cast it on them since the last reading.
+**? instead of a timer** means the buff cannot be read now, and Magely can't work it out: it has no
+reading for that member, or the buff was missing or has run out and you have cast it since the last
+reading. A timer from the last reading keeps counting down.
 
 ```
 /magely          toggle the window
@@ -166,8 +167,8 @@ The window's text uses a font for your client's language, so names on a Korean o
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the
 English client has no font for it.
 
-Forever can hide aura data during combat. Magely then uses its last reading, and shows `?` if it has
-none or you have cast the buff on that member since. Window movement, closing and minimize/restore requests made during
+Forever can hide aura data during combat. Magely then uses its last reading, and shows `?` when that
+isn't enough to tell (see *Usage*). Window movement, closing and minimize/restore requests made during
 combat take effect after combat ends. If the window closed itself for want of rows (Arcane
 Intellect untracked, Amplify and Dampen set to show when detected), an Amplify or Dampen Magic
 cast on someone during a fight brings it back when the fight ends, if the buff is still on someone in the group

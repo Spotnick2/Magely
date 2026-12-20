@@ -32,7 +32,7 @@ buff, or never. One more option skips a Brilliance nobody needs when you click a
 
 "Enough members" and "never" need Arcane Intellect. If you learned Arcane Brilliance from a book
 without it, Brilliance is the only spell either button can cast on that row, so a click can spend a powder even
-on "never".
+on "never", and even when you're solo.
 
 If the game refuses Arcane Intellect because something stronger is already on a member, the
 click skips them for a while instead of trying again.
