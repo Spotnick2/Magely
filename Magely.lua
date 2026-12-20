@@ -197,12 +197,9 @@ Magely.visibility = vis     -- the reopen gate asks it (MagelyFamily.lua)
 -- whether from the window, an action bar or a macro, the row's click-time
 -- target skips that member for a while. The library learns it from these
 -- events, so each one goes to it whole, from a frame of its own: the main
--- handler below passes on only two arguments.
-if ui.RefusalEvents then
-    local refusalFrame = CreateFrame("Frame")
-    Magely.RegisterEvents(refusalFrame, unpack(ui:RefusalEvents()))
-    refusalFrame:SetScript("OnEvent", function(_, event, ...) ui:RefusalEvent(event, ...) end)
-end
+-- handler below passes on only two arguments. Registered at a Mage's login.
+local refusalFrame = CreateFrame("Frame")
+refusalFrame:SetScript("OnEvent", function(_, event, ...) ui:RefusalEvent(event, ...) end)
 
 -- ─── Global hooks for MagelyConfig.lua ──────────────────────────────────────
 
@@ -341,27 +338,33 @@ end
 -- first cannot even be registered here (a forbidden action), and the pane is
 -- not part of Magely: it is being built in Buffy (#75).
 local evtFrame = CreateFrame("Frame", "MagelyEvents")
-Magely.RegisterEvents(evtFrame,
-    "PLAYER_LOGIN",
-    "READY_CHECK",
-    "UNIT_AURA",
-    "UNIT_PET",
-    "RAID_ROSTER_UPDATE",
-    "GROUP_ROSTER_UPDATE",
-    -- The client saying you JOINED, rather than us inferring it from the
-    -- roster changing. It fires: Blizzard's own UI for this build registers
-    -- and acts on it (Blizzard_DamageMeter/DamageMeter.lua:78,
-    -- Blizzard_QuickJoin/QuickJoin.lua:19, in C:/Projects/WoW/wow-ui-source).
-    -- The roster heuristic stays as the fallback anyway - it costs nothing
-    -- and covers every join we can see for ourselves.
-    "GROUP_JOINED",
-    "PLAYER_TALENT_UPDATE",
-    "ACTIVE_TALENT_GROUP_CHANGED",
-    "PLAYER_REGEN_ENABLED",
-    "BAG_UPDATE",
-    "SPELLS_CHANGED",
-    "MERCHANT_SHOW",
-    "BAG_UPDATE_DELAYED")
+Magely.RegisterEvents(evtFrame, "PLAYER_LOGIN")
+
+-- Everything else waits for a Mage's login (#116): another class is never called
+-- for an aura, a cast, a bag or a vendor. A new event goes here, not at file scope.
+local function RegisterGameplayEvents()
+    Magely.RegisterEvents(evtFrame,
+        "READY_CHECK",
+        "UNIT_AURA",
+        "UNIT_PET",
+        "RAID_ROSTER_UPDATE",
+        "GROUP_ROSTER_UPDATE",
+        -- The client saying you JOINED, rather than us inferring it from the
+        -- roster changing. It fires: Blizzard's own UI for this build registers
+        -- and acts on it (Blizzard_DamageMeter/DamageMeter.lua:78,
+        -- Blizzard_QuickJoin/QuickJoin.lua:19, in C:/Projects/WoW/wow-ui-source).
+        -- The roster heuristic stays as the fallback anyway - it costs nothing
+        -- and covers every join we can see for ourselves.
+        "GROUP_JOINED",
+        "PLAYER_TALENT_UPDATE",
+        "ACTIVE_TALENT_GROUP_CHANGED",
+        "PLAYER_REGEN_ENABLED",
+        "BAG_UPDATE",
+        "SPELLS_CHANGED",
+        "MERCHANT_SHOW",
+        "BAG_UPDATE_DELAYED")
+    Magely.RegisterEvents(refusalFrame, unpack(ui:RefusalEvents()))
+end
 
 evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     if event == "PLAYER_LOGIN" then
@@ -369,6 +372,7 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         g_IsMage = (cls == "MAGE")
         -- Class-specific: on anyone else Magely builds nothing and says nothing.
         if not g_IsMage then return end
+        RegisterGameplayEvents()
 
         Magely_EnsureDefaults()
         if MagelyDB.visible == nil then SetConfig("visible", true) end

@@ -29,6 +29,9 @@
   group. It now only looks again when Amplify or Dampen Magic is on the member whose buffs
   changed, and after a fight only if one of them is set to show when detected.
 
+- On a character that isn't a Mage, Magely no longer runs at every buff, bag and vendor change. It
+  already did nothing there; now the game doesn't call it at all (#116).
+
 ### Changed
 - A left click on a group's Arcane Intellect row now casts Arcane Brilliance even when everyone has
   it, for an Arcane Powder each time, as PallyPower does. Tick "Skip unnecessary group recasts" for

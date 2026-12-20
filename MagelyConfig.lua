@@ -426,11 +426,16 @@ end
 -- that is not open, and a window that closed itself for want of rows has to
 -- be able to come back when a zone gives it one. Magely.lua's ForceRebuild
 -- never reopens a window the player closed.
+--
+-- The zone events are registered at a Mage's login, so another class isn't
+-- called for them (#116). The login's own PLAYER_ENTERING_WORLD comes after
+-- PLAYER_LOGIN, so it still arrives.
 local cfgFrame = CreateFrame("Frame", "MagelyConfigEvents")
-Magely.RegisterEvents(cfgFrame, "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA")
+Magely.RegisterEvents(cfgFrame, "PLAYER_LOGIN")
 cfgFrame:SetScript("OnEvent", function(self, event, isInitialLogin, isReloadingUi)
     if not IsMage() then return end
     if event == "PLAYER_LOGIN" then
+        Magely.RegisterEvents(cfgFrame, "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA")
         Magely_EnsureDefaults()
         if ns.RegisterOptions then ns.RegisterOptions() end   -- MagelyOptions.lua
         return
