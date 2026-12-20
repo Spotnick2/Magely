@@ -36,7 +36,7 @@ First in-game pass, 2026-09-27, build **70009**, a low-level Mage in a party of 
 |---|---|
 | Is Arcane Intellect **1459** reported known once learned? | **Yes**: its row appears. |
 | What are the clicks wired to without Arcane Brilliance? | **Arcane Intellect on both buttons**, as the click hint shows, naming the member it is aimed at: "Left Arcane Intellect on Karuzo Memphisto / Right Arcane Intellect on Karuzo Memphisto". That is the wiring; a click being performed and landing is still on the checklist. |
-| How long does Arcane Intellect last? | **At least 59:56** - the remaining times read 59:48 and 59:56, so it is longer than Vanilla's 30 minutes, but the total is not measured (it could be more than 60). The row's seed is now 3600, provisionally. `/dump MagelyDB.learnedDurations` after a live read shows the duration the aura itself reports. **Measured on 71346** (2026-12-10): the aura reports 3600 s (`learnedDurations` 3600.001), so 60 minutes, and the seed is right. |
+| How long does Arcane Intellect last? | **60 minutes** (71346, 2026-12-10): the aura reports 3600 s (`learnedDurations` 3600.001), so the row's seed of 3600 is right. Vanilla's was 30. |
 | Names in the popover | **Full names with surnames** (Karuzo Memphisto, Karuzo Macphisto), class-coloured, with the range marker green in range. |
 | The window | Visible in a party, headed "Magely dev" (a deployed build), with the plain Mage look (no 31-point talent yet) and the Intellect row green with its timer. Whether grouping opened it by itself is not shown by a still. |
 
@@ -53,7 +53,7 @@ build and date, when it is measured.
 | Arcane Power **12042**, Combustion **11129**, Ice Barrier **11426** are learned as the 31-point talents (the IDs resolve - below) | The spec look | Level 40+ |
 | Durations: Arcane Brilliance shares Intellect's 60 min seed until its own is learned. (Amplify and Dampen at 10 min and Intellect at 60 min are measured on 71346: "The release check on 71346", below.) The engine learns every real value per spell name from the first live aura | Timer colours before the first live read | Watch a Brilliance bar go down; `/dump MagelyDB.learnedDurations` |
 | A wired unit token handed to another player by a roster change mid-fight | A click can land on the wrong member until combat ends (known, unfixable - Priestly probe §14) | Reshuffle a raid in combat |
-| The instance names beyond the ones Priestly has stood in | Instance mode silently never fires on a misspelt key | Enter the instance with a mode on "by instance"; Magely reports an unknown name |
+| The map IDs of the instances nobody has stood in (since #92 Magely matches by map ID, from Buffy's `Family/Instances.lua`) | Instance mode never fires on a wrong ID | Enter the instance with a mode on "by instance"; Magely reports an instance it doesn't know, with its name and map ID |
 
 ## Measured by `Tools/MagelyProbe`
 
@@ -217,6 +217,11 @@ Powder, so it needs the gold, and judges by the bags, the gold spent and the cal
   stack size, which `C_Item.GetItemMaxStackSizeByID` may not give for an item the client hasn't loaded
   (documented as optional; measured only for items already loaded). If it doesn't, nothing is bought
   until the vendor is opened again. The log has the stack size and whether the item was cached.
+
+## Not run in game yet: #116 (events registered at a Mage's login)
+
+- On a Mage: the window opens at login, on joining a group and on zoning in, and follows buffs.
+- On another class: no error, no window, and `/magely` answers with one line.
 
 ## In-game checklist for testers
 

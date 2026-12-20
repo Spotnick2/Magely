@@ -40,8 +40,7 @@ three.
 * **Works before you have Arcane Brilliance.** While you only know Arcane Intellect, left-click
   simply buffs whoever needs it. Nothing is wired to a spell you do not have.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in
-  the group already has it, or by instance - with a list of Forever's dungeons and raids to tick.
-  Both rows can show at once.
+  the group already has it, or in the dungeons and raids you tick. Both rows can show at once.
 * **Per-member popover.** Mouse over a row for the full list with range indicators and per-person
   click casting.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.
@@ -77,9 +76,39 @@ The window opens on its own when you join a group. On other classes Magely shows
 says nothing, unless you type `/magely`, which answers with one line.
 Settings and window position persist between sessions.
 
+---
+
+## Options
+
+`/magely config` opens the **Magely** page, with a **Window** page under it. Settings are saved for
+each character.
+
+**Magely**
+* **Tracked buffs:** whether the Arcane Intellect row shows.
+* **Situational buffs:** Amplify Magic and Dampen Magic, each tracked or not, and when it appears:
+  *Always*, *When detected on a group member*, or *In selected instances*. *Edit instances* opens a
+  list you can search and filter. Nothing there changes until you press *Save*.
+* **Targets:** whether pets are included.
+* **Left click in a group:** when the Arcane Intellect row casts Arcane Brilliance: *Whenever you click*
+  (the default), *When enough members need it*, with the number you set, or *Never, single buffs only*.
+  *Skip unnecessary group recasts* makes the row's left click cast Brilliance only when someone is
+  missing the buff or has under 10 minutes of it left.
+* **Vendor restocking:** *Buy Arcane Powder at vendors*, off by default, and the target to reach.
+
+**Window**
+* Show it while solo, lock its position, show click hints, choose the side the member list opens on,
+  and set its opacity.
+
+---
+
+## What the colours mean
+
 **Row colours:** green = everyone has it · yellow = some missing · red = nobody has it ·
 grey `?` = buff state cannot be read right now (the client hides aura data during combat, so
 Magely keeps counting down from the last reading instead of guessing).
+
+**A muted MISS or count** means the buff was missing at the last reading, and can't be read now. Once
+you cast the buff on that member, they show `?` until Magely can read it again.
 
 ---
 
@@ -114,7 +143,18 @@ Magely uses single-target Arcane Intellect until you learn Arcane Brilliance. It
 durations from live auras and keeps them until the game's Interface version changes, so a game
 update doesn't reset them. The cooldown-request pane in the screenshot is from the older
 Anniversary edition and is not available in Forever.
-If a Forever instance is missing from the Amplify/Dampen list, please report its in-game name.
+If a Forever instance is missing from the Amplify/Dampen list, Magely says so in chat with its name
+and map number. Please report both.
+
+**Not checked in game yet:** the options pages, the left-click choices, recognising an instance
+whatever the client's language, and vendor restocking have passed offline tests only. Please report
+anything that looks wrong.
+
+**Vendor restocking** buys only from a vendor who sells Arcane Powder for gold, when you open the
+vendor, once you know Arcane Brilliance and track Arcane Intellect. It stops at your gold, your bag
+space and the vendor's stock. Chat then says how many more you have, which includes any you bought
+yourself meanwhile. If it buys nothing when you expected it to, close the vendor and open it again.
+While Buffy is loaded, Magely buys nothing, even with Buffy's own restocking off.
 
 The window's text uses a font for your client's language, so names on a Korean or Chinese client
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the
@@ -129,9 +169,8 @@ then. A buff that wore off or was removed during the fight leaves it closed, and
 closed yourself stays closed.
 
 If the game refuses Arcane Intellect with "A more powerful spell is already active" out of
-combat, because something stronger is already on that member, the row's single-target click
-skips them for up to 30 seconds: both clicks until you learn Arcane Brilliance, then the right
-click. Entering combat, or a buff being removed or updated on them, can end it sooner. Magely
+combat, because something stronger is already on that member, a click on the row that casts Arcane
+Intellect skips them for up to 30 seconds. Entering combat, or a buff being removed or updated on them, can end it sooner. Magely
 can't tell in advance whose buff is stronger, so the first cast on that member still fails, and
 when everyone left has been refused the click casts nothing. You can still pick them yourself from
 the popover.
