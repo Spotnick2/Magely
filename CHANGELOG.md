@@ -2,9 +2,9 @@
 
 ## v1.3.0 - 2026-12-20
 
-The new options, the left-click choices, vendor restocking and the "by instance" fix have passed
-offline tests only. They haven't been checked in game yet, so please report anything that looks
-wrong.
+The changes in this version have passed offline tests only. They haven't been checked in game yet, so
+please report anything that looks wrong: in the new options, the left-click choices, vendor
+restocking or "In selected instances", or a window that doesn't open or follow buffs as it did.
 
 ### Added
 - **Magely can buy Arcane Powder for you.** Tick "Buy Arcane Powder at vendors" in the options and
@@ -31,8 +31,9 @@ wrong.
 - When a member was missing a buff the last time Magely could read it, and the game now hides buffs,
   they're shown in a muted colour. Once you've cast the buff on them, they show **?** until Magely
   can read it again.
-- When Magely doesn't know the instance you're in and needs to, it now gives the instance's map
-  number as well as its name, so you can report both.
+- With Amplify or Dampen Magic set to "In selected instances", Magely tells you when it doesn't know
+  the instance you're in. It now gives the instance's map number as well as its name, so you can
+  report both.
 - Magely's Mage rules (the buffs, the instance list, the spec colours, the Arcane Powder count) now
   come from the code Buffy shares with it, so a fix to them reaches both addons (#92).
 - Updated the embedded LibGroupBuffs to r49 (was r42).

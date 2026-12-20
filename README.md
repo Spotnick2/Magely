@@ -143,12 +143,14 @@ Magely uses single-target Arcane Intellect until you learn Arcane Brilliance. It
 durations from live auras and keeps them until the game's Interface version changes, so a game
 update doesn't reset them. The cooldown-request pane in the screenshot is from the older
 Anniversary edition and is not available in Forever.
-If a Forever instance is missing from the Amplify/Dampen list, Magely says so in chat with its name
-and map number. Please report both.
+If a Forever instance is missing from the Amplify/Dampen list, please report its in-game name. With
+Amplify or Dampen set to *In selected instances*, Magely also says so in chat when you're in one, with
+its map number: please include that too.
 
-**Not checked in game yet:** the options pages, the left-click choices, recognising an instance
-whatever the client's language, and vendor restocking have passed offline tests only. Please report
-anything that looks wrong.
+**Not checked in game yet:** version 1.3.0's changes have passed offline tests only. They are the
+options pages, the left-click choices, vendor restocking, recognising an instance whatever the
+client's language, and when Magely starts listening to the game (at login, on a Mage). Please report
+anything that looks wrong, such as a window that doesn't open or follow buffs.
 
 **Vendor restocking** buys only from a vendor who sells Arcane Powder for gold, when you open the
 vendor, once you know Arcane Brilliance and track Arcane Intellect. It stops at your gold, your bag

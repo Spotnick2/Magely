@@ -64,8 +64,8 @@ client show as text.
   Stockade, The Temple of Atal'Hakkar, Krol'Dok Stronghold and Shaper's Terrace, and could miss any
   instance in a game client that isn't in English.
 
-These have passed offline tests but haven't been checked in game yet. Please report anything that
-looks wrong.
+This version's changes have passed offline tests but haven't been checked in game yet. Please report
+anything that looks wrong, such as a window that doesn't open or follow buffs.
 
 ## Getting started
 
