@@ -84,6 +84,61 @@ WoW.dispatch("PLAYER_LOGIN")
 SlashCmdList.MAGELY("help")
 local help = table.concat(WoW.messages, " ")
 H.check(help:find("? beside the class icon = spell range unknown", 1, true), "help distinguishes range")
-H.check(help:find("? instead of a timer = can't be read now: no reading yet, or it was missing or ran out and you cast it since", 1, true),
-    "help distinguishes aura state, and names both ways to a ? (Codex on #119)")
+H.check(help:find("? instead of a timer = can't be read now: no reading yet, and you haven't cast it on them", 1, true),
+    "help distinguishes aura state")
+H.check(help:find("Grey timer = can't be read now: estimated from your own cast", 1, true), "and names the grey timer")
+H.check(not help:find("you cast it since", 1, true), "no longer a ? after your own cast (#122)")
+
+-- The player's own cast while auras can't be read (LibGroupBuffs r51, #122): a
+-- grey time counted from it, through the events Magely forwards.
+WoW.reset()
+MagelyDB = nil
+Magely_EnsureDefaults()
+H.TeachSpells({ "INT_SINGLE" })
+T.RefreshSpellData()
+WoW.groupMembers = 3
+WoW.SetUnit("player", { name = "Mage", guid = "P0", class = "MAGE" })
+WoW.SetUnit("party1", { name = "Warrior", guid = "P1", class = "WARRIOR" })
+WoW.SetUnit("party2", { name = "Priest", guid = "P2", class = "PRIEST" })
+WoW.dispatch("PLAYER_LOGIN")
+T.UpdateUI()                                -- both read as missing it
+WoW.SetUnit("party2", { name = "Newcomer", guid = "P3", class = "PRIEST" })
+WoW.secret, WoW.auraReadsThrow = true, true
+local row
+for _, r in ipairs(T.rows()) do
+    if r._active and r._def.id == "intellect" then row = r end
+end
+T.UpdatePopover(row, row._members, row._def)
+local function shown(unit)
+    for _, pr in ipairs(T.popRows()) do
+        if pr._active and pr._unit == unit then
+            T.ui:ApplyPopRowVisuals(pr)
+            return pr.timeTxt:GetText(), { pr.timeTxt:GetTextColor() }
+        end
+    end
+end
+local UI = LibStub("LibGroupBuffs-1.0").UI
+local function is(colour, name)
+    local want = UI.STATE_COLOUR[name]
+    return want ~= nil and math.abs(colour[1] - want[1]) + math.abs(colour[2] - want[2])
+        + math.abs(colour[3] - want[3]) < 1e-6
+end
+local text, colour = shown("party1")
+H.eq(text, "MISS", "missing at the last reading: MISS")
+H.check(is(colour, "REMEMBERED"), "muted")
+H.eq(shown("party2"), "?", "never read and not cast on: ?")
+for i, name in ipairs({ "Warrior", "Newcomer" }) do
+    WoW.dispatch("UNIT_SPELLCAST_SENT", "player", name, "Cast-" .. i, H.SPELL.INT_SINGLE)
+    WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. i, H.SPELL.INT_SINGLE)
+end
+for unit, was in pairs({ party1 = "missing before", party2 = "never read" }) do
+    text, colour = shown(unit)
+    H.eq(text, UI.FmtTime(row._def.duration), was .. ", then cast on: the time the cast would last")
+    H.check(is(colour, "ESTIMATED"), "in grey (" .. unit .. ")")
+end
+WoW.secret, WoW.auraReadsThrow = false, false
+WoW.SetAura("party1", H.NAME.INT_SINGLE, 3600, 1200, H.SPELL.INT_SINGLE)
+text, colour = shown("party1")
+H.eq(text, UI.FmtTime(1200), "the first real reading replaces the estimate")
+H.check(not is(colour, "ESTIMATED"), "and it isn't grey any more")
 H.done("test_unknown_states")

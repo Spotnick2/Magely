@@ -3,8 +3,15 @@
 ## Unreleased
 
 ### Changed
-- Updated the embedded LibGroupBuffs to r50 (was r49). Its fix is for the test preview, which Magely
-  doesn't have, so nothing changes in play (#120).
+- **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
+  shows a grey time estimated from that cast, and the first real reading replaces it. A dispel can
+  end the buff sooner. This matters most in Lower Blackrock Spire, where Mor Grayhoof keeps buffs
+  hidden after the fight too, until the group leaves. Checked in offline tests; not yet checked in
+  game (#122).
+- While buffs are hidden, a click no longer picks someone you've just rebuffed over someone with less
+  time left, and a member seen dead shows as missing the buff (#122).
+- Updated the embedded LibGroupBuffs to r51 (was r49). r50's fix is for the test preview, which
+  Magely doesn't have (#120).
 
 ## v1.3.0 - 2026-12-20
 

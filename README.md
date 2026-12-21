@@ -62,9 +62,10 @@ or logging in expands the window again. **X** closes the window.
 In the popover, **? beside the class icon** means spell range is unknown. While a left click casts
 Arcane Brilliance, that includes anyone beyond Arcane Intellect's 30 yards: Brilliance may still
 reach them, and the game doesn't say.
-**? instead of a timer** means the buff cannot be read now, and Magely can't work it out: it has no
-reading for that member, or the buff was missing or has run out and you have cast it since the last
-reading. A timer from the last reading keeps counting down.
+**? instead of a timer** means the buff cannot be read now, and Magely has nothing to count from: it
+has no reading for that member, and you haven't cast the buff on them.
+**A grey timer** means the buff cannot be read now, and the time is estimated from your own cast. The
+first real reading replaces it. It can be wrong: a dispel can end the buff sooner.
 
 ```
 /magely          toggle the window
@@ -108,12 +109,13 @@ each character.
 ## What the colours mean
 
 **Row colours:** green = everyone has it · yellow = some missing · red = nobody has it ·
-grey `?` = buff state cannot be read right now (the client hides aura data during combat, so
-Magely keeps counting down from the last reading instead of guessing).
+grey = buffs cannot be read right now, and the row shows a time estimated from your own cast, or `?`
+if there is nothing to count from. The client hides aura data during combat. A timer from the last
+reading keeps its colour and keeps counting down, unless your own cast since would last longer.
 
 **A muted MISS or count** means the buff was missing at the last reading, or its time has run out
-since, and it can't be read now. Once you cast the buff on that member, they show `?` until Magely
-can read it again.
+since, and it can't be read now. Once you cast the buff on that member, they show a grey timer until
+Magely can read it again.
 
 ---
 
@@ -167,8 +169,9 @@ The window's text uses a font for your client's language, so names on a Korean o
 show as text. A Korean or Chinese name on an English client still shows as boxes, because the
 English client has no font for it.
 
-Forever can hide aura data during combat. Magely then uses its last reading, and shows `?` when that
-isn't enough to tell (see *Usage*). Window movement, closing and minimize/restore requests made during
+Forever can hide aura data during combat. Magely then counts from its last reading or your own cast,
+and shows `?` when it has neither (see *Usage*). Some bosses keep buffs hidden after the fight too,
+until the group leaves the dungeon (Mor Grayhoof in Lower Blackrock Spire). Window movement, closing and minimize/restore requests made during
 combat take effect after combat ends. If the window closed itself for want of rows (Arcane
 Intellect untracked, Amplify and Dampen set to show when detected), an Amplify or Dampen Magic
 cast on someone during a fight brings it back when the fight ends, if the buff is still on someone in the group
