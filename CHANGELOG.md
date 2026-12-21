@@ -1,5 +1,11 @@
 # Magely Changelog
 
+## Unreleased
+
+### Changed
+- Updated the embedded LibGroupBuffs to r50 (was r49). Its fix is for the test preview, which Magely
+  doesn't have, so nothing changes in play (#120).
+
 ## v1.3.0 - 2026-12-20
 
 The changes in this version have passed offline tests only. They haven't been checked in game yet, so

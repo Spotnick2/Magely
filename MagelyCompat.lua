@@ -37,9 +37,10 @@ Magely = Magely or {}
 -- groupMin: #107), and r48 is where "who needs it" counts anybody on this
 -- client, which gives no range for a group spell. r49 has the facts a vendor
 -- visit is planned from (gold that may be hidden, bag room in parts, the
--- vendor's limit: #57). The rule holds: keep this
+-- vendor's limit: #57). r50 keeps the live window in place during a preview,
+-- which Magely doesn't have (#120). The rule holds: keep this
 -- equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks that.
-local NEEDS_MINOR = 49
+local NEEDS_MINOR = 50
 
 -- Magely's own record of the events this client rejected, for
 -- `/dump Magely.eventFailures`. The library also keeps it, as
