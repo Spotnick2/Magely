@@ -141,4 +141,56 @@ WoW.SetAura("party1", H.NAME.INT_SINGLE, 3600, 1200, H.SPELL.INT_SINGLE)
 text, colour = shown("party1")
 H.eq(text, UI.FmtTime(1200), "the first real reading replaces the estimate")
 H.check(not is(colour, "ESTIMATED"), "and it isn't grey any more")
+
+-- Who a single-buff click goes to when nobody was ever read (LibGroupBuffs
+-- r52, #163): everyone still on ? first, then whoever was buffed longest ago.
+-- r51 stayed on the member just buffed.
+local NAMES = { player = "Mage", party1 = "Warrior", party2 = "Priest" }
+local runs = 0
+local function aims(firstOn, clicks, button, known)
+    runs = runs + 1                         -- new GUIDs: estimates outlive WoW.reset
+    WoW.reset()
+    MagelyDB = nil
+    Magely_EnsureDefaults()
+    H.TeachSpells(known)
+    T.RefreshSpellData()
+    WoW.groupMembers = 3
+    for unit, name in pairs(NAMES) do
+        WoW.SetUnit(unit, { name = name, guid = unit .. "-unread-" .. runs, class = name:upper() })
+        WoW.range[unit] = true
+    end
+    WoW.secret, WoW.auraReadsThrow = true, true
+    WoW.dispatch("PLAYER_LOGIN")
+    T.UpdateUI()
+    local n = 0
+    local function cast(unit)
+        n = n + 1
+        local id = "Unread-" .. runs .. "-" .. n
+        WoW.dispatch("UNIT_SPELLCAST_SENT", "player", NAMES[unit], id, H.SPELL.INT_SINGLE)
+        WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", id, H.SPELL.INT_SINGLE)
+        WoW.now = WoW.now + 10
+    end
+    if firstOn then cast(firstOn) end
+    local seen = {}
+    for _ = 1, clicks do
+        T.UpdateUI()
+        local r
+        for _, x in ipairs(T.rows()) do
+            if x._active and x._def.id == "intellect" then r = x end
+        end
+        r._scripts.PreClick(r, button, true)
+        local n2 = button == "RightButton" and "2" or "1"
+        H.eq(r:GetAttribute("spell" .. n2), H.NAME.INT_SINGLE, "the click casts the single buff")
+        local unit = r:GetAttribute("unit" .. n2)
+        seen[#seen + 1] = unit
+        cast(unit)
+    end
+    return table.concat(seen, " ")
+end
+for _, form in ipairs({ { "LeftButton", { "INT_SINGLE" } }, { "RightButton", { "INT_SINGLE", "INT_GROUP" } } }) do
+    local button, known = form[1], form[2]
+    H.eq(aims(nil, 4, button, known), "player party1 party2 player", button .. ": every unread member, then the oldest cast")
+    H.eq(aims("party1", 3, button, known), "player party2 party1", button .. ": after a cast on party1, the others first")
+    H.eq(aims("party2", 3, button, known), "player party1 party2", button .. ": after a cast on party2, the others first")
+end
 H.done("test_unknown_states")

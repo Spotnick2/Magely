@@ -10,7 +10,9 @@
   game (#122).
 - While buffs are hidden, a click no longer picks someone you've just rebuffed over someone with less
   time left, and a member seen dead shows as missing the buff (#122).
-- Updated the embedded LibGroupBuffs to r51 (was r49). r50's fix is for the test preview, which
+- While buffs are hidden, clicking a row for a single buff now moves on to members whose buff was
+  never read, instead of going back to the one you just buffed (LibGroupBuffs #163).
+- Updated the embedded LibGroupBuffs to r52 (was r49). r50's fix is for the test preview, which
   Magely doesn't have (#120).
 
 ## v1.3.0 - 2026-12-20
