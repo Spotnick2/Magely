@@ -223,6 +223,14 @@ Powder, so it needs the gold, and judges by the bags, the gold spent and the cal
 - On a Mage: the window opens at login, on joining a group and on zoning in, and follows buffs.
 - On another class: no error, no window, and `/magely` answers with one line.
 
+## Not run in game yet: #122 (LibGroupBuffs r52, the grey timer)
+
+- In combat, cast Arcane Intellect on someone Magely showed missing: their timer turns grey, and the
+  tooltip says it's estimated from your cast. When the fight ends, the real time replaces it.
+- In Lower Blackrock Spire after Mor Grayhoof, a buff cast between fights shows a grey timer, not `?`.
+- There, out of combat, `/reload` so that nobody has been read, cast Arcane Intellect on one member from the popover,
+  then right-click the row a few times: each cast goes to a member still on `?`, not back to the same one.
+
 ## In-game checklist for testers
 
 The guided form of this list is `/fp steps mp check` (`pwsh Tools\deploy.ps1 -Probe`, then
@@ -244,6 +252,7 @@ back. What it can't see (the options panel, a window closed by hand staying clos
 - Instance mode inside a listed dungeon (Ragefire Chasm, Ruins of Lordaeron); a window closed by
   hand stays closed when zoning in.
 - Left and right click cast, out of combat and in combat, on yourself and a party member.
-- Enter combat: timers count down from the cache; a member never seen shows `?`, not `MISS`.
+- Enter combat: timers count down from the cache; a member never seen shows `?`, not `MISS`, and a grey
+  timer once you cast the buff on them.
 - Roster churn: invite and leave, reshuffle subgroups, pets.
 - The options pages: every control on Magely and Window, and the "Edit instances" window.

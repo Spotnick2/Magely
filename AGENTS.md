@@ -664,7 +664,8 @@ What the procedure covers is the list below; `docs/FOREVER-NOTES.md` keeps the c
 - Instance mode inside a listed dungeon; a close survives zoning in.
 - The left click under each "Left click in a group" choice (level 56), and solo.
 - Left and right click cast, out of combat and in combat, on yourself and a party member.
-- Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`.
+- Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`, and a grey
+  timer once you cast the buff on them.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: Arcane Powder only once Brilliance is known, and its count.
 - Options pages: every control of both, and the "Edit instances" dialog (Save, Cancel, the X).

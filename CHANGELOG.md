@@ -3,8 +3,20 @@
 ## Unreleased
 
 ### Changed
-- Updated the embedded LibGroupBuffs to r50 (was r49). Its fix is for the test preview, which Magely
-  doesn't have, so nothing changes in play (#120).
+- **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
+  shows a grey time estimated from that cast, and the first real reading replaces it. A dispel can
+  end the buff sooner. A single buff cast on a pet gives it no grey timer: after Amplify or Dampen
+  Magic, a pet Magely never read stays on `?`. This matters most in Lower Blackrock Spire, where Mor Grayhoof keeps buffs
+  hidden after the fight too, until the group leaves. Checked in offline tests; not yet checked in
+  game (#122).
+- **Out of combat while buffs are hidden, clicking a row for a single buff picks its target better.**
+  Someone known to be missing the buff still comes first, then whoever has the least time left. Your
+  own casts now count toward that time, and a member never read goes before one whose time is only
+  estimated. In combat nothing changes: the game locks each row's target when the fight starts, so
+  another click can go to the member you just buffed (#122, LibGroupBuffs #163).
+- While buffs are hidden, a member seen dead shows as missing the buff (#122).
+- Updated the embedded LibGroupBuffs to r52 (was r49). r50's fix is for the test preview, which
+  Magely doesn't have (#120).
 
 ## v1.3.0 - 2026-12-20
 
