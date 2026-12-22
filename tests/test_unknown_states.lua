@@ -194,4 +194,28 @@ for _, form in ipairs({ { "LeftButton", { "INT_SINGLE" } }, { "RightButton", { "
     H.eq(aims("party1", 3, button, known), "player party2 party1", button .. ": after a cast on party1, the others first")
     H.eq(aims("party2", 3, button, known), "player party1 party2", button .. ": after a cast on party2, the others first")
 end
+
+-- Pets get no estimate: a pet's name isn't unique, so the library can't tell
+-- whose cast it was. README and /magely help say so.
+WoW.reset()
+MagelyDB = nil
+Magely_EnsureDefaults()
+MagelyDB.amplifyMode = "always"
+H.TeachSpells({ "INT_SINGLE", "AMPLIFY" })
+T.RefreshSpellData()
+WoW.groupMembers = 2
+WoW.SetUnit("player", { name = "Mage", guid = "PET-P0", class = "MAGE" })
+WoW.SetUnit("party1", { name = "Hunter", guid = "PET-P1", class = "HUNTER" })
+WoW.SetUnit("partypet1", { name = "Wolf", guid = "Pet-W1", class = "WARRIOR" })
+WoW.secret, WoW.auraReadsThrow = true, true
+WoW.dispatch("PLAYER_LOGIN")
+T.UpdateUI()
+local amplify
+for _, d in ipairs(T.DEFS) do if d.id == "amplify" then amplify = d end end
+for i, name in ipairs({ "Hunter", "Wolf" }) do
+    WoW.dispatch("UNIT_SPELLCAST_SENT", "player", name, "Pet-" .. i, H.SPELL.AMPLIFY)
+    WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", "Pet-" .. i, H.SPELL.AMPLIFY)
+end
+H.check(T.engine:BuffRem("party1", amplify) > 0, "a player gets an estimate from your cast")
+H.eq(T.engine:BuffRem("partypet1", amplify), 0, "a pet doesn't")
 H.done("test_unknown_states")
