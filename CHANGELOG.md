@@ -8,10 +8,12 @@
   end the buff sooner. This matters most in Lower Blackrock Spire, where Mor Grayhoof keeps buffs
   hidden after the fight too, until the group leaves. Checked in offline tests; not yet checked in
   game (#122).
-- While buffs are hidden, a click no longer picks someone you've just rebuffed over someone with less
-  time left, and a member seen dead shows as missing the buff (#122).
-- While buffs are hidden, clicking a row for a single buff now moves on to members whose buff was
-  never read, instead of going back to the one you just buffed (LibGroupBuffs #163).
+- **Out of combat while buffs are hidden, clicking a row for a single buff picks its target better.**
+  Someone known to be missing the buff still comes first, then whoever has the least time left. Your
+  own casts now count toward that time, and a member never read goes before one whose time is only
+  estimated. In combat nothing changes: the game locks each row's target when the fight starts, so
+  another click can go to the member you just buffed (#122, LibGroupBuffs #163).
+- While buffs are hidden, a member seen dead shows as missing the buff (#122).
 - Updated the embedded LibGroupBuffs to r52 (was r49). r50's fix is for the test preview, which
   Magely doesn't have (#120).
 

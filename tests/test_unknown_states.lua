@@ -142,7 +142,8 @@ text, colour = shown("party1")
 H.eq(text, UI.FmtTime(1200), "the first real reading replaces the estimate")
 H.check(not is(colour, "ESTIMATED"), "and it isn't grey any more")
 
--- Who a single-buff click goes to when nobody was ever read (LibGroupBuffs
+-- Who a single-buff row click goes to out of combat when nobody was ever read
+-- (in combat the target stays as wired before the fight; LibGroupBuffs
 -- r52, #163): everyone still on ? first, then whoever was buffed longest ago.
 -- r51 stayed on the member just buffed.
 local NAMES = { player = "Mage", party1 = "Warrior", party2 = "Priest" }
