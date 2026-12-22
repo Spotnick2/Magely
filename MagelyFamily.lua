@@ -37,7 +37,7 @@ local function Missing()
     if F.API ~= FAMILY_API then
         return "recipe interface " .. FAMILY_API .. ", found " .. tostring(F.API)
     end
-    for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "PlanRestock" }) do
+    for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "PlanRestock", "ReagentFree" }) do
         if type(F[rule]) ~= "function" then return "Family/Family.lua's " .. rule end
     end
     if type(F.instances) ~= "table" then return "Family/Instances.lua" end

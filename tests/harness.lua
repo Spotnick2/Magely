@@ -180,6 +180,9 @@ function H.TeachSpells(known, ranks)
     end
     for _, key in ipairs(known or {}) do
         WoW.Know(H.SPELL[key], H.NAME[key], ranks and ranks[key])
+        -- Powder to cast it with: with none the left click is Arcane Intellect
+        -- (#124). A test about running out sets the count itself.
+        if key == "INT_GROUP" and WoW.itemCounts[17020] == nil then WoW.itemCounts[17020] = 20 end
     end
 end
 

@@ -170,6 +170,7 @@ local ADAPTER_ON = { "MagelyFamily.lua", "MagelyConfig.lua", "MagelyOptions.lua"
 local function family(without)
     local f = { API = 1, recipes = { MAGE = function() return {} end }, instances = {},
         Mode = function() end, ShowRule = function() end, AuraAction = function() end, PlanRestock = function() end,
+        ReagentFree = function() end,
         Settings = function() end, ClassSheet = function() end, InstancePicker = function() end }
     if without then f[without] = nil end
     return { family = f }
@@ -177,7 +178,7 @@ end
 local other = family()
 other.family.API = 2
 refused("another recipe interface", other, ADAPTER_ON, "found 2")
-for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "PlanRestock" }) do
+for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "PlanRestock", "ReagentFree" }) do
     refused("an older Family.lua without " .. rule, family(rule), ADAPTER_ON, rule)
 end
 

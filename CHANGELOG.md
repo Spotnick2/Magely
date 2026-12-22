@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+- **Out of Arcane Powder, left-click casts Arcane Intellect** instead of an Arcane Brilliance the game
+  refuses, and the row's tooltip says why. It can cast even when nobody needs the buff, with *Skip
+  unnecessary group recasts* on too. Arcane Brilliance is back as soon as you have powder again. In
+  combat the game keeps the spell the button held when the fight began, so running out then changes
+  nothing until it ends. Left-click stays on Arcane Brilliance if you haven't learned Arcane Intellect,
+  or if you have the Reagent Economy perk. Checked in offline tests; not yet checked in game (#124).
+
 ### Changed
 - **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
   shows a grey time estimated from that cast, and the first real reading replaces it. A dispel can

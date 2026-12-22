@@ -41,8 +41,8 @@ Magely = Magely or {}
 -- which Magely doesn't have (#120). r51 shows a grey time estimated from the
 -- player's own cast while auras can't be read (#122); the refusal events
 -- Magely forwards already carry it. r52 keeps those estimates from holding
--- the click on whoever was just buffed (LibGroupBuffs #163). The rule holds:
--- keep this equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks
+-- the click on whoever was just buffed (LibGroupBuffs #163), and asks how much
+-- Arcane Powder is left (groupReagentCount, #124). The rule holds: keep this equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks
 -- that.
 local NEEDS_MINOR = 52
 
