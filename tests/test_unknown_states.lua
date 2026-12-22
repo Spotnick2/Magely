@@ -195,27 +195,33 @@ for _, form in ipairs({ { "LeftButton", { "INT_SINGLE" } }, { "RightButton", { "
     H.eq(aims("party2", 3, button, known), "player party1 party2", button .. ": after a cast on party2, the others first")
 end
 
--- Pets get no estimate: a pet's name isn't unique, so the library can't tell
--- whose cast it was. README and /magely help say so.
+-- A single buff cast on a pet gives no estimate: a pet's name isn't unique, so
+-- the library can't tell which one it went to. Arcane Brilliance names nobody
+-- and credits everyone listed, pets included. README and /magely help say so.
 WoW.reset()
 MagelyDB = nil
 Magely_EnsureDefaults()
 MagelyDB.amplifyMode = "always"
-H.TeachSpells({ "INT_SINGLE", "AMPLIFY" })
+H.TeachSpells({ "INT_SINGLE", "INT_GROUP", "AMPLIFY" })
 T.RefreshSpellData()
 WoW.groupMembers = 2
 WoW.SetUnit("player", { name = "Mage", guid = "PET-P0", class = "MAGE" })
-WoW.SetUnit("party1", { name = "Hunter", guid = "PET-P1", class = "HUNTER" })
+WoW.SetUnit("party1", { name = "Friend", guid = "PET-P1", class = "MAGE" })  -- a hunter's pet is never listed for Intellect
 WoW.SetUnit("partypet1", { name = "Wolf", guid = "Pet-W1", class = "WARRIOR" })
 WoW.secret, WoW.auraReadsThrow = true, true
 WoW.dispatch("PLAYER_LOGIN")
 T.UpdateUI()
 local amplify
 for _, d in ipairs(T.DEFS) do if d.id == "amplify" then amplify = d end end
-for i, name in ipairs({ "Hunter", "Wolf" }) do
+for i, name in ipairs({ "Friend", "Wolf" }) do
     WoW.dispatch("UNIT_SPELLCAST_SENT", "player", name, "Pet-" .. i, H.SPELL.AMPLIFY)
     WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", "Pet-" .. i, H.SPELL.AMPLIFY)
 end
 H.check(T.engine:BuffRem("party1", amplify) > 0, "a player gets an estimate from your cast")
 H.eq(T.engine:BuffRem("partypet1", amplify), 0, "a pet doesn't")
+WoW.dispatch("UNIT_SPELLCAST_SENT", "player", "Wolf", "Pet-3", H.SPELL.INT_SINGLE)
+WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", "Pet-3", H.SPELL.INT_SINGLE)
+H.eq(T.engine:BuffRem("partypet1", T.DEFS[1]), 0, "nor from Arcane Intellect")
+WoW.dispatch("UNIT_SPELLCAST_SUCCEEDED", "player", "Pet-4", H.SPELL.INT_GROUP)
+H.check(T.engine:BuffRem("partypet1", T.DEFS[1]) > 0, "but Arcane Brilliance gives the pet one")
 H.done("test_unknown_states")

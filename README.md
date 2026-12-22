@@ -64,9 +64,10 @@ Arcane Brilliance, that includes anyone beyond Arcane Intellect's 30 yards: Bril
 reach them, and the game doesn't say.
 **? instead of a timer** means the buff cannot be read now, and Magely has nothing to count from: it
 has no reading for that member, and you haven't cast the buff on them. A pet Magely never read stays on
-`?` even after your cast.
+`?` even after you cast a single buff on it.
 **A grey timer** means the buff cannot be read now, and the time is estimated from your own cast. The
-first real reading replaces it. It can be wrong: a dispel can end the buff sooner. Pets never get one.
+first real reading replaces it. It can be wrong: a dispel can end the buff sooner. A single
+buff cast on a pet gives it no grey timer.
 
 ```
 /magely          toggle the window
@@ -116,7 +117,7 @@ reading keeps its colour and keeps counting down, unless your own cast since wou
 
 **A muted MISS or count** means the buff was missing at the last reading, or its time has run out
 since, and it can't be read now. Once you cast the buff on that member, they show a grey timer until
-Magely can read it again. A pet doesn't: it keeps the muted MISS.
+Magely can read it again. A single buff cast on a pet doesn't change it: it keeps the muted MISS.
 
 ---
 

@@ -5,8 +5,8 @@
 ### Changed
 - **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
   shows a grey time estimated from that cast, and the first real reading replaces it. A dispel can
-  end the buff sooner. Pets get no grey timer: after an Amplify or Dampen Magic cast, a pet Magely
-  never read stays on `?`. This matters most in Lower Blackrock Spire, where Mor Grayhoof keeps buffs
+  end the buff sooner. A single buff cast on a pet gives it no grey timer: after Amplify or Dampen
+  Magic, a pet Magely never read stays on `?`. This matters most in Lower Blackrock Spire, where Mor Grayhoof keeps buffs
   hidden after the fight too, until the group leaves. Checked in offline tests; not yet checked in
   game (#122).
 - **Out of combat while buffs are hidden, clicking a row for a single buff picks its target better.**
