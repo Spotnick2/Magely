@@ -231,6 +231,20 @@ Powder, so it needs the gold, and judges by the bags, the gold spent and the cal
 - There, out of combat, `/reload` so that nobody has been read, cast Arcane Intellect on one member from the popover,
   then right-click the row a few times: each cast goes to a member still on `?`, not back to the same one.
 
+## Not run in game yet: #124 (no Arcane Powder left)
+
+On a Mage who knows Arcane Intellect and Arcane Brilliance, in a group:
+
+- With no Arcane Powder, a left click on the Intellect row casts Arcane Intellect, and the row's tooltip
+  says "No reagent for Arcane Brilliance in your bags." Buying some brings Arcane Brilliance back.
+- A pull right after the last powder is spent: the row casts Arcane Intellect in that fight.
+- Spend the last powder during a fight, then pull again as soon as it ends: Arcane Intellect in the second one.
+- The Reagent Economy perk with no powder: the left click still casts Arcane Brilliance. Not measured:
+  that the perk, or one of the other seven spells of its name, reads as a known spell.
+- Take that perk with no powder, without a `/reload`: does the left click go back to Arcane Brilliance at
+  once? Magely rereads its spells on `SPELLS_CHANGED` and the two talent events, and which of them the
+  client sends for a perk isn't measured. If none, it counts from the next one or a `/reload`.
+
 ## In-game checklist for testers
 
 The guided form of this list is `/fp steps mp check` (`pwsh Tools\deploy.ps1 -Probe`, then

@@ -79,7 +79,7 @@ local categories = {}       -- the Settings categories: main, window
 local GROUP_TIP = "What a left click on a group's Arcane Intellect row casts once you know Arcane "
     .. "Brilliance. Solo, it casts Arcane Intellect, and so does any right click. If you haven't learned "
     .. "Arcane Intellect, Arcane Brilliance is the only spell a click there can cast, for a powder, whatever "
-    .. "you choose here."
+    .. "you choose here. With no Arcane Powder in your bags, a left click casts Arcane Intellect if you've learned it."
 local MIN_TIP = "With fewer than this, the left click casts Arcane Intellect instead, if you've learned it, "
     .. "without a powder. "
     .. "Only members within Arcane Intellect's 30-yard range whose buffs can be read count: those "
@@ -88,7 +88,8 @@ local MIN_TIP = "With fewer than this, the left click casts Arcane Intellect ins
 local SKIP_TIP = "On: a left click on a group's row casts Arcane Brilliance only when someone is missing "
     .. "the buff or has under 10 minutes of it left. Off: it recasts whenever you click, for an Arcane Powder each time. "
     .. "This covers only the row's own left click. A left click on a member in the row's list doesn't "
-    .. "use it, and can still spend a powder when nobody needs the buff."
+    .. "use it, and can still spend a powder when nobody needs the buff. With no Arcane Powder in your bags, "
+    .. "the row's left click casts Arcane Intellect if you've learned it, even when nobody needs it."
 
 local RESTOCK_TIP = "When you open a vendor who sells Arcane Powder, Magely buys enough to reach the target, once "
     .. "you know Arcane Brilliance and track the Intellect buff. It stops at your gold, your bag room and "

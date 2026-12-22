@@ -411,7 +411,13 @@ just left until its rebuild: player-facing text never promises a cast. With Bril
 Intellect (`hasGroup` without `hasSingle`), the library has no single to swap in: Brilliance is the only
 spell either button can cast, solo too, whatever the settings (`buffDuration` can still leave the
 row's left click empty), and the page, its tooltip and `/magely help` say so (#112). Otherwise, solo it
-casts Arcane Intellect whatever they say. Who "needs it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
+casts Arcane Intellect whatever they say. With no Arcane Powder in the bags the left click, the popover's
+included, casts Intellect when it's learned, **even when nobody needs it and `buffDuration` is on**
+(#124): the recipe's `C.groupReagentCount` answers the library's hook of that name, exactly 0 for
+"none", and nil (no change) without Brilliance or with the Reagent Economy perk (`F.ReagentFree`, not
+measured on a character who has it; read on `C.refresh`, never per rebuild). `BAG_UPDATE` calls `ui:RefreshFooter()` directly, so a pull right
+after the last powder inherits Intellect; in combat nothing is rewired. `PLAYER_REGEN_ENABLED` calls it
+right after `ui:OnCombatEnd()` too, whose own rebuild waits 0.2 s: a second pull can come sooner. Who "needs it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
 
 ### Vendor restocking (#57)
 
@@ -662,7 +668,7 @@ What the procedure covers is the list below; `docs/FOREVER-NOTES.md` keeps the c
 - Rows appear for what the Mage actually knows; no Brilliance wiring when it is not known.
 - Amplify Magic (level 18) and Dampen Magic (level 12) in each mode, alone and together.
 - Instance mode inside a listed dungeon; a close survives zoning in.
-- The left click under each "Left click in a group" choice (level 56), and solo.
+- The left click under each "Left click in a group" choice (level 56), solo, and with no Arcane Powder.
 - Left and right click cast, out of combat and in combat, on yourself and a party member.
 - Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`, and a grey
   timer once you cast the buff on them.

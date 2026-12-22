@@ -37,6 +37,11 @@ three.
   click on a member in its list doesn't). Solo, left-click casts Arcane Intellect.
   If you know Arcane Brilliance but not Arcane Intellect, Arcane Brilliance is the only spell a click
   on that row can cast, whatever you set.
+* **Out of Arcane Powder,** left-click casts Arcane Intellect instead, and the row's tooltip says why.
+  It can cast even when nobody needs the buff, with *Skip unnecessary group recasts* on too. In combat
+  the game keeps the spell the button held when the fight began, so running out then changes nothing until
+  it ends. Left-click stays on Arcane Brilliance if you haven't learned Arcane Intellect, or if you
+  have the Reagent Economy perk (not checked in game yet).
 * **Works before you have Arcane Brilliance.** While you only know Arcane Intellect, left-click
   simply buffs whoever needs it. Nothing is wired to a spell you do not have.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in
@@ -99,7 +104,8 @@ each character.
 * **Left click in a group:** when the Arcane Intellect row casts Arcane Brilliance: *Whenever you click*
   (the default), *When enough members need it*, with the number you set, or *Never, single buffs only*.
   *Skip unnecessary group recasts* makes the row's left click cast Brilliance only when someone is
-  missing the buff or has under 10 minutes of it left.
+  missing the buff or has under 10 minutes of it left. With no Arcane Powder, that click casts Arcane
+  Intellect, even when nobody needs it.
 * **Vendor restocking:** *Buy Arcane Powder at vendors*, off by default, and the target to reach.
 
 **Window**

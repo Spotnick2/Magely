@@ -145,6 +145,9 @@ local ui = Magely.GB.UI({
     -- every pick. Solo it is Arcane Intellect whatever these say.
     buffDuration = function() return Magely_BuffDuration ~= nil and Magely_BuffDuration() end,
     groupMin     = function() if Magely_GroupMin then return Magely_GroupMin() end end,
+    -- With no Arcane Powder left, that click casts Arcane Intellect (r52, #124).
+    -- The library asks on RefreshFooter, which BAG_UPDATE below calls directly.
+    groupReagentCount = MAGE.groupReagentCount,
     getPos = function()
         if not MagelyDB then return nil, "MagelyDB was nil" end
         if not MagelyDB.pos then return nil, "MagelyDB.pos was nil" end
@@ -463,6 +466,9 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     elseif event == "PLAYER_REGEN_ENABLED" then
         -- What combat deferred - a close, a drag, a rebuild, a show.
         ui:OnCombatEnd()
+        -- Its rebuild comes 0.2 s later. Powder spent or looted in the fight
+        -- rewires the click now, so a pull before then has the right spell (#124).
+        if ui:IsVisible() then ui:RefreshFooter() end
         -- Then an aura that landed on a closed window during the fight, now
         -- that the auras can be read: after OnCombatEnd, so the check sees the
         -- window as the fight left it, a deferred close included.
@@ -472,6 +478,8 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
         end
 
     elseif event == "BAG_UPDATE" then
+        -- Directly, never from a timer: a pull right after the last powder must
+        -- find the row already wired to Arcane Intellect (#124).
         if ui:IsVisible() then ui:RefreshFooter() end
 
     elseif event == "MERCHANT_SHOW" then
@@ -579,6 +587,9 @@ SlashCmdList["MAGELY"] = function(msg)
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   " .. left .. " (Intellect row); Amplify/Dampen on their rows")
             if min ~= 0 and Magely_BuffDuration and Magely_BuffDuration() then
                 DEFAULT_CHAT_FRAME:AddMessage("               skips a group recast nobody needs (this click only, not the popover's)")
+            end
+            if not onlyGroup and min ~= 0 then
+                DEFAULT_CHAT_FRAME:AddMessage("               with no Arcane Powder: Arcane Intellect, needed or not")
             end
             DEFAULT_CHAT_FRAME:AddMessage(onlyGroup and "  Right-click  only Arcane Brilliance too, for a powder"
                 or "  Right-click  single buff on the first person missing it")
