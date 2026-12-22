@@ -76,6 +76,22 @@ WoW.dispatch("PLAYER_REGEN_ENABLED")
 WoW.flushTimers()
 H.eq(wired(), SINGLE, "after the fight: Arcane Intellect")
 
+-- Pulled again inside the 0.2 s before the library's rebuild: no timer runs, so
+-- the second fight inherits what the end of the first one wired.
+local function fightThenPull(powder)
+    WoW.inCombat = true
+    bags(powder)
+    WoW.inCombat = false
+    WoW.dispatch("PLAYER_REGEN_ENABLED")
+    WoW.inCombat = true
+    return wired()
+end
+H.eq(fightThenPull(5), GROUP, "looted in a fight, then pulled again at once: Arcane Brilliance")
+H.eq(fightThenPull(0), SINGLE, "spent in a fight, then pulled again at once: Arcane Intellect")
+WoW.inCombat = false
+WoW.dispatch("PLAYER_REGEN_ENABLED")
+WoW.flushTimers()
+
 -- Bought, or spent, while the window is closed.
 SlashCmdList.MAGELY("hide")
 bags(5)

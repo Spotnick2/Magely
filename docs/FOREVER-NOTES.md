@@ -238,6 +238,7 @@ On a Mage who knows Arcane Intellect and Arcane Brilliance, in a group:
 - With no Arcane Powder, a left click on the Intellect row casts Arcane Intellect, and the row's tooltip
   says "No reagent for Arcane Brilliance in your bags." Buying some brings Arcane Brilliance back.
 - A pull right after the last powder is spent: the row casts Arcane Intellect in that fight.
+- Spend the last powder during a fight, then pull again as soon as it ends: Arcane Intellect in the second one.
 - The Reagent Economy perk with no powder: the left click still casts Arcane Brilliance. Not measured:
   that the perk, or one of the other seven spells of its name, reads as a known spell.
 - Take that perk with no powder, without a `/reload`: does the left click go back to Arcane Brilliance at

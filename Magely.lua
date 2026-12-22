@@ -466,6 +466,9 @@ evtFrame:SetScript("OnEvent", function(self, event, arg1, arg2)
     elseif event == "PLAYER_REGEN_ENABLED" then
         -- What combat deferred - a close, a drag, a rebuild, a show.
         ui:OnCombatEnd()
+        -- Its rebuild comes 0.2 s later. Powder spent or looted in the fight
+        -- rewires the click now, so a pull before then has the right spell (#124).
+        if ui:IsVisible() then ui:RefreshFooter() end
         -- Then an aura that landed on a closed window during the fight, now
         -- that the auras can be read: after OnCombatEnd, so the check sees the
         -- window as the fight left it, a deferred close included.

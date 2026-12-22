@@ -416,7 +416,8 @@ included, casts Intellect when it's learned, **even when nobody needs it and `bu
 (#124): the recipe's `C.groupReagentCount` answers the library's hook of that name, exactly 0 for
 "none", and nil (no change) without Brilliance or with the Reagent Economy perk (`F.ReagentFree`, not
 measured on a character who has it; read on `C.refresh`, never per rebuild). `BAG_UPDATE` calls `ui:RefreshFooter()` directly, so a pull right
-after the last powder inherits Intellect; in combat nothing is rewired. Who "needs it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
+after the last powder inherits Intellect; in combat nothing is rewired. `PLAYER_REGEN_ENABLED` calls it
+right after `ui:OnCombatEnd()` too, whose own rebuild waits 0.2 s: a second pull can come sooner. Who "needs it" is the library's `GroupNeeders`: since r48, members the single spell has in range.
 
 ### Vendor restocking (#57)
 
