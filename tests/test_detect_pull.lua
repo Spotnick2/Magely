@@ -143,6 +143,42 @@ for _, buff in ipairs({ { "amplify", "AMPLIFY" }, { "dampen", "DAMPEN" } }) do
     H.eq(hasRow(id), true, name .. ": and reopens when the fight ends")
     H.eq(#WoW.combatWrites, 0, name .. ": with no secure write in combat")
 
+    -- Gained just before a pull, on a hidden window: the reads close before the
+    -- rebuild that the aura's own event asked for (priestly #180).
+    party({ alone = true })
+    WoW.SetAura("party1", name, 600, 600)
+    WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+    closeReads(true)
+    settle()
+    H.eq(hasRow(id), true, name .. ": gained just before the reads closed, a row")
+
+    -- Gained while nothing can be read, and still unreadable after it: the first
+    -- readable event brings the window back, on whichever member it is.
+    for _, fighting in ipairs({ true, false }) do
+        local when = name .. (fighting and ": gained in a fight" or ": gained out of combat, unreadable")
+        party({ alone = true })
+        closeReads(true)
+        WoW.inCombat = fighting
+        WoW.SetAura("party1", name, 600, 600)
+        WoW.dispatch("UNIT_AURA", "party1", { updatedAuraInstanceIDs = { 1 } })
+        settle()
+        if fighting then fightEnds() end
+        H.check(not T.ui:IsVisible(), when .. ", hidden while nothing can be read")
+        closeReads(false)
+        WoW.dispatch("UNIT_AURA", "player", { updatedAuraInstanceIDs = { 2 } })
+        settle()
+        H.eq(hasRow(id), true, when .. ", back at another member's event")
+    end
+
+    -- Unticked and ticked again: what was seen before it is forgotten.
+    party()
+    Magely._testOptions.host.SetConfig(key == "AMPLIFY" and "trackAmplify" or "trackDampen", false)
+    settle()
+    closeReads(true)
+    Magely._testOptions.host.SetConfig(key == "AMPLIFY" and "trackAmplify" or "trackDampen", true)
+    settle()
+    H.eq(hasRow(id), true, name .. ": tracked again with nothing readable, no old answer")
+
     -- The player's close wins, in combat too.
     for _, fighting in ipairs({ false, true }) do
         party({ alone = true })
@@ -168,6 +204,16 @@ end
 T.ui.Update = nil
 H.eq(updates, 0, "refused reads don't rebuild a hidden window")
 H.check(not T.ui:IsVisible(), "and it stays hidden")
+-- Readable again with nobody buffed: one rebuild settles it.
 closeReads(false)
+updates = 0
+T.ui.Update = function(...) updates = updates + 1 return realUpdate(...) end
+for i = 1, 5 do
+    WoW.dispatch("UNIT_AURA", "player", { updatedAuraInstanceIDs = { 10 + i } })
+    settle()
+end
+T.ui.Update = nil
+H.eq(updates, 1, "readable again, nobody has it: one rebuild, then none")
+H.check(not T.ui:IsVisible(), "and the window stays hidden")
 
 H.done("test_detect_pull")

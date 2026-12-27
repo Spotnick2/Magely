@@ -99,7 +99,7 @@ ns.host = host
 -- The shared rules over that recipe. One ShowRule for the session: it
 -- remembers which unknown instances it has reported, and what detect mode last
 -- saw while auras could be read. forgetDetected(key) hears every setting that
--- changes (MagelyConfig.lua): a buff's mode drops what was seen for it.
+-- changes (MagelyConfig.lua): a buff's mode or its checkbox drops what was seen for it.
 ns.isVisible, ns.forgetDetected = F.ShowRule(host, MAGE)
 function ns.buffMode(def) return F.Mode(host, MAGE, def) end
 function ns.auraAction(unit, visible, inCombat)

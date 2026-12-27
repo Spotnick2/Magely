@@ -324,6 +324,9 @@ is the only sign while the reads are closed, so three things reach the rule thro
 event) and `F.CastAction` (`ns.castAction`), asked on `UNIT_SPELLCAST_SUCCEEDED` **after**
 `ui:RefusalEvent` and answering `"latch"` or `"reopen"` as above. `F.ShowRule`'s second value, `ns.forgetDetected(key)`, hears
 every setting change from `MagelyConfig.lua`'s `onChanged`, before the replaceable `Magely_OnConfigChanged`.
+A buff hidden on an old answer comes back through `F.AuraAction`: the first member who reads again asks for one
+rebuild. Known limits until the reads open: a buff somebody else gave in the 0.35 s before they close
+with the window open, or while the player kept it closed.
 
 Never call `ui:Open` from here.
 

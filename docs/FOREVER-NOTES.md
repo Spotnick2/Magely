@@ -252,6 +252,8 @@ a revival in combat, the exact level limit (level + 10 is the classic rule), and
 somebody too low for it. In Magely, nothing yet:
 
 - Amplify and Dampen on "When detected on a group member", nobody carrying either: a boss pull shows no row.
+- Intellect untracked, Amplify when detected, window closed for want of rows: another mage casts Amplify on somebody
+  during a Mor Grayhoof fight. The window comes back at the first buff change once buffs can be read again.
 - With the buffs hidden and out of combat, cast Amplify Magic on a member: its row appears with a grey timer.
 - A low-level member: a right click casts a lower Arcane Intellect rank, which the tooltip names, and lands.
 - Somebody dies and is revived in a fight: the count turns grey, then red, and the row's right click casts

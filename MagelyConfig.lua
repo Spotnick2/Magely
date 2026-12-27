@@ -129,7 +129,8 @@ local settings = Magely.GB.Settings({
     -- point, and whatever replaces it later (or a test) must be the one called.
     -- The shared rule hears of every key first, on its own line so replacing the
     -- hook can't lose it: a mode switched away and back in combat gets no
-    -- rebuild in between to notice it (#126).
+    -- rebuild in between to notice it, and a buff turned off isn't asked about,
+    -- so its answer grows old (#126).
     onChanged = function(key)
         ns.forgetDetected(key)
         Magely_OnConfigChanged(key)
