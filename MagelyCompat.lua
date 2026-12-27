@@ -42,9 +42,12 @@ Magely = Magely or {}
 -- player's own cast while auras can't be read (#122); the refusal events
 -- Magely forwards already carry it. r52 keeps those estimates from holding
 -- the click on whoever was just buffed (LibGroupBuffs #163), and asks how much
--- Arcane Powder is left (groupReagentCount, #124). The rule holds: keep this equal to the MINOR .pkgmeta pins; tests/test_manifest.lua checks
--- that.
-local NEEDS_MINOR = 52
+-- Arcane Powder is left (groupReagentCount, #124). r53 splits a row's count by
+-- who is dead, r54 casts the rank that lands on a low-level member, from the
+-- recipe's rank lists, and r55 sends a right click in combat to somebody
+-- revived (#126). The rule holds: keep this equal to the MINOR .pkgmeta pins;
+-- tests/test_manifest.lua checks that.
+local NEEDS_MINOR = 55
 
 -- Magely's own record of the events this client rejected, for
 -- `/dump Magely.eventFailures`. The library also keeps it, as

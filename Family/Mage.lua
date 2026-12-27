@@ -104,6 +104,9 @@ F.recipes.MAGE = function(host)
     local C = {}
     local function KnowsSpell(...) return API.KnowsSpell(...) end
     local function ItemIcon(...) return API.ItemIcon(...) end
+    -- snglRanks, grpRanks: each rank's { spell ID, level }, lowest first (SpellLevels, build
+    -- 71619). LibGroupBuffs r54 casts the highest known rank that lands on a low-level member
+    -- (LibGroupBuffs #169); an older one ignores them.
     local DEFS = {
         {
             id          = "intellect",
@@ -113,6 +116,8 @@ F.recipes.MAGE = function(host)
             grp         = "Arcane Brilliance",
             fallbackIcon= "Interface\\Icons\\Spell_Holy_MagicalSentry",
             duration    = 3600,
+            snglRanks   = { { 1459, 1 }, { 1460, 14 }, { 1461, 28 }, { 10156, 42 }, { 10157, 56 } },
+            grpRanks    = { { 23028, 56 } },
         },
         {
             id          = "amplify",
@@ -120,6 +125,7 @@ F.recipes.MAGE = function(host)
             sngl        = "Amplify Magic",
             fallbackIcon= "Interface\\Icons\\Spell_Holy_FlashHeal",
             duration    = 600,
+            snglRanks   = { { 1008, 18 }, { 8455, 30 }, { 10169, 42 }, { 10170, 54 } },
         },
         {
             id          = "dampen",
@@ -127,6 +133,7 @@ F.recipes.MAGE = function(host)
             sngl        = "Dampen Magic",
             fallbackIcon= "Interface\\Icons\\Spell_Nature_AbolishMagic",
             duration    = 600,
+            snglRanks   = { { 604, 12 }, { 8450, 24 }, { 8451, 36 }, { 10173, 48 }, { 10174, 60 } },
         },
     }
     local DEFAULTS = {

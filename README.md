@@ -42,10 +42,22 @@ three.
   the game keeps the spell the button held when the fight began, so running out then changes nothing until
   it ends. Left-click stays on Arcane Brilliance if you haven't learned Arcane Intellect, or if you
   have the Reagent Economy perk (not checked in game yet).
+* **Low-level players get a rank they can take.** Arcane Intellect, Amplify and Dampen Magic are cast at
+  the highest rank you know that the player can take: up to 10 levels above theirs, the classic limit.
+  A player too low for every rank you know shows `LOW` and isn't counted as missing. When the only
+  members missing Arcane Intellect are too low for Arcane Brilliance, left-click casts Arcane Intellect on
+  one of them, without a powder.
+* **Rebuff someone revived in combat.** When a player in a row's group dies and is revived during a
+  fight, the row's right click casts the single buff on them, up to two clicks per revival. With several
+  players revived, each gets a first click before anyone gets a second, and the row's tooltip names who
+  is next. Hunters (Feign Death could look like a death) and pets are left out. It needs Arcane Intellect
+  learned for that row. *Not checked in game yet.*
 * **Works before you have Arcane Brilliance.** While you only know Arcane Intellect, left-click
   simply buffs whoever needs it. Nothing is wired to a spell you do not have.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in
-  the group already has it, or in the dungeons and raids you tick. Both rows can show at once.
+  the group already has it, or in the dungeons and raids you tick. Both rows can show at once. While
+  the game hides buffs, *When detected on a group member* keeps what it last saw: a row nobody needed
+  doesn't appear at a boss pull. Your own cast still shows its row.
 * **Per-member popover.** Mouse over a row for the full list with range indicators and per-person
   click casting.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.
@@ -116,9 +128,13 @@ each character.
 
 ## What the colours mean
 
+**The number beside a row's icon** counts the members without the buff: **red** when they're alive, muted
+red when Magely only remembers it from an earlier reading, **grey** when they're dead, white when they're
+offline. A row where everybody is dead says `DEAD`, and one where everybody is too low level says `LOW`.
+
 **Row colours:** green = everyone has it · yellow = some missing · red = nobody has it ·
-grey = buffs cannot be read right now, and the row shows a time estimated from your own cast, or `?`
-if there is nothing to count from. The client hides aura data during combat. A timer from the last
+grey = everybody is dead or too low level, or buffs cannot be read right now, and the row shows a time
+estimated from your own cast, or `?` if there is nothing to count from. The client hides aura data during combat. A timer from the last
 reading keeps its colour and keeps counting down, unless your own cast since would last longer.
 
 **A muted MISS or count** means the buff was missing at the last reading, or its time has run out

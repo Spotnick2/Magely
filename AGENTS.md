@@ -70,7 +70,7 @@ them) fails on a missing, extra or edited file, or a commit that isn't on Buffy'
    rewrites `Family/`, `family.pin` and `tests/verify_family.sh`, and commits nothing.
 2. Run the suite. `tests/test_family.lua` holds Magely to what its players see: its defaults equal
    to the recipe's for the keys `MagelyDB` stores, and a scripted session over five `MagelyDB`
-   fixtures giving exactly `tests/family_parity_556a56c.txt`, recorded on Magely before #92. A
+   fixtures giving exactly `tests/family_parity_556a56c.txt`, recorded on Magely before #92 (one change since, named in the test: #126). A
    difference there is a change players will see: check it, and record the new text only with the
    reason in the PR.
 3. One Magely PR: the pin bump and whatever the adapter needs.
@@ -316,12 +316,22 @@ FAMILY.md "Host events" is the contract):
   opens nothing and nothing secure is touched in the fight (#91).
 - `nil`: nothing.
 
+**A read the client refuses says nothing new (#126, Buffy #163).** Detect mode keeps its last readable
+answer for this group, so a boss pull, which closes the reads just before the lockdown, no longer gives
+nobody's Amplify a row. With no answer yet (a `/reload` in the fight) the row shows. The player's own cast
+is the only sign while the reads are closed, so three things reach the rule through the host:
+`host.BuffRem` (the engine's, which knows that cast), `host.ScheduleRefresh` (its estimate ends with no
+event) and `F.CastAction` (`ns.castAction`), asked on `UNIT_SPELLCAST_SUCCEEDED` **after**
+`ui:RefusalEvent` and answering `"latch"` or `"reopen"` as above. `F.ShowRule`'s second value, `ns.forgetDetected(key)`, hears
+every setting change from `MagelyConfig.lua`'s `onChanged`, before the replaceable `Magely_OnConfigChanged`.
+
 Never call `ui:Open` from here.
 
 ### Buff definitions
 
 `DEFS` are the recipe's (`MAGE.defs`), ID-based, the library's format: `id`, `snglID`, optional `grpID`, enUS `sngl` / `grp`
-fallbacks, `fallbackIcon`, a `duration` seed. Names are resolved from IDs at runtime by
+fallbacks, `fallbackIcon`, a `duration` seed, and `snglRanks` / `grpRanks`, each rank's spell ID and level
+(r54): the library casts the highest known rank within 10 levels above the member. Names are resolved from IDs at runtime by
 `engine:RefreshSpells()`, never the reverse.
 
 | id | snglID | grpID | Notes |
@@ -591,8 +601,8 @@ The window is LibGroupBuffs' UI section, which owns these rules; do not reimplem
   `PLAYER_REGEN_ENABLED` does what was asked.
 - Buttons register **both mouse edges** (`API.ClickEdges`), and **never set `typerelease`** — that
   would cast twice and burn two reagents.
-- No `SecureHandler*`, `_onstate-*` or state drivers: `loadstring_untainted` is missing on this
-  client.
+- **The library alone uses secure snippets** (r55): they send a right click in combat to somebody
+  revived during the fight. Never add a `SecureHandler*`, `_onstate-*` or state driver here.
 - **Known limitation, do not try to fix it:** a roster change mid-combat can hand a wired `raid3`
   token to a different player until `PLAYER_REGEN_ENABLED`.
 
@@ -672,6 +682,7 @@ What the procedure covers is the list below; `docs/FOREVER-NOTES.md` keeps the c
 - Left and right click cast, out of combat and in combat, on yourself and a party member.
 - Enter combat: timers count from the cache; a member never seen shows `?`, not `MISS`, and a grey
   timer once you cast the buff on them.
+- A low-level member: the rank cast, and `LOW`; somebody revived in combat: the right click.
 - Roster churn: invite/leave, reshuffle subgroups, pets — state follows the player, not the slot.
 - Footer: Arcane Powder only once Brilliance is known, and its count.
 - Options pages: every control of both, and the "Edit instances" dialog (Save, Cancel, the X).

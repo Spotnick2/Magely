@@ -9,8 +9,25 @@
   combat the game keeps the spell the button held when the fight began, so running out then changes
   nothing until it ends. Left-click stays on Arcane Brilliance if you haven't learned Arcane Intellect,
   or if you have the Reagent Economy perk. Checked in offline tests; not yet checked in game (#124).
+- **Low-level players get a rank they can take.** Magely used to cast your highest rank on everyone,
+  and the game refused it with "Target is too low level". Now Arcane Intellect, Amplify and Dampen Magic
+  are cast at the highest rank you know that lands on that player: Arcane Intellect rank 3 on a level 21.
+  When only players too low for Arcane Brilliance are missing Arcane Intellect, the left click casts
+  Arcane Intellect on one of them, without a powder; if that's so when a fight starts, it stays on that
+  player until the fight ends. A player too low for every rank you know shows `LOW` and isn't counted
+  as missing. The limit Magely uses is the classic one, a rank up to 10 levels above the player (#126).
+- **Rebuff someone revived in combat with a right click.** When a player in a row's group dies and
+  comes back during the fight, the row's right click casts the single buff on them, up to two clicks per
+  revival in case the first doesn't land. With several players revived, each gets a first click before
+  anyone gets a second. The row's tooltip names who is next. After that, the right click goes back to
+  the player set before the fight. Hunters are left out, since Feign Death could look like a death, and
+  so are pets. *Not checked in game yet* (#126).
 
 ### Changed
+- **See who is dead and who needs a buff.** The number beside a row's icon is now split by colour: red
+  for alive and missing the buff, muted red when Magely only remembers it from before, grey for dead,
+  white for offline. A row where everybody is dead says `DEAD`. In combat, the row's tooltip says who
+  is dead and who was revived (#126).
 - **A grey timer instead of `?` after your own cast.** While the game hides buffs, a buff you cast
   shows a grey time estimated from that cast, and the first real reading replaces it. A dispel can
   end the buff sooner. A single buff cast on a pet gives it no grey timer: after Amplify or Dampen
@@ -23,8 +40,16 @@
   estimated. In combat nothing changes: the game locks each row's target when the fight starts, so
   another click can go to the member you just buffed (#122, LibGroupBuffs #163).
 - While buffs are hidden, a member seen dead shows as missing the buff (#122).
-- Updated the embedded LibGroupBuffs to r52 (was r49). r50's fix is for the test preview, which
+- Updated the embedded LibGroupBuffs to r55 (was r49). r50's fix is for the test preview, which
   Magely doesn't have (#120).
+
+### Fixed
+- **Amplify and Dampen Magic set to "When detected on a group member" no longer show up at a boss
+  pull** when nobody has them. The game hides buffs as a boss fight begins, and Magely took a hidden buff
+  for a detected one, so the row sat on `MISS` or `?` for the whole fight. It now keeps what it last
+  saw: hidden stays hidden, shown stays shown. If you cast the buff yourself while buffs are hidden, its
+  row still shows, with the grey timer. In combat, a closed window waits for the fight to end. After a
+  `/reload` in the middle of a fight Magely has seen nothing yet, so the rows show as before (#126).
 
 ## v1.3.0 - 2026-12-20
 

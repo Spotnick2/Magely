@@ -279,13 +279,19 @@ WoW.SetAura("player", "Dampen Magic", 600, 300)
 H.eq(shows("dampen", groups, ord), true, "Dampen on another member shows its row too")
 H.eq(shows("amplify", groups, ord), true, "alongside Amplify's")
 
--- Combat: a read the client refuses is not evidence nobody has it.
+-- A read the client refuses says nothing new (#126): the last readable answer
+-- stands, whichever it was, and with none the row shows.
+H.secrecy(true)
+H.eq(shows("amplify", groups, ord), true, "unreadable after somebody had it: the row stays")
+H.secrecy(false)
 WoW.ClearAuras("party1")
 WoW.ClearAuras("player")
 H.eq(shows("amplify", groups, ord), false, "nobody has it: no row")
 H.secrecy(true)
-H.eq(shows("amplify", groups, ord), true,
-    "an unreadable roster keeps the row rather than dropping it at the pull")
+H.eq(shows("amplify", groups, ord), false, "unreadable after nobody had it: no row appears at the pull")
+Magely_SetConfig("amplifyMode", "always")
+Magely_SetConfig("amplifyMode", "detect")
+H.eq(shows("amplify", groups, ord), true, "with no answer to keep, the row shows")
 H.secrecy(false)
 
 -- Detect mode runs from ActiveDefs, immediately before the rows ask about the

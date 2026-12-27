@@ -127,7 +127,13 @@ local settings = Magely.GB.Settings({
     },
     -- Looked up at call time, not captured: the hook is Magely's extension
     -- point, and whatever replaces it later (or a test) must be the one called.
-    onChanged = function(key) Magely_OnConfigChanged(key) end,
+    -- The shared rule hears of every key first, on its own line so replacing the
+    -- hook can't lose it: a mode switched away and back in combat gets no
+    -- rebuild in between to notice it (#126).
+    onChanged = function(key)
+        ns.forgetDetected(key)
+        Magely_OnConfigChanged(key)
+    end,
 })
 
 -- An unchanged value is not a change: the window sets `visible` on every

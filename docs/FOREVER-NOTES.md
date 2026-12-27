@@ -245,6 +245,18 @@ On a Mage who knows Arcane Intellect and Arcane Brilliance, in a group:
   once? Magely rereads its spells on `SPELLS_CHANGED` and the two talent events, and which of them the
   client sends for a perk isn't measured. If none, it counts from the next one or a `/reload`.
 
+## Not run in game yet: #126 (LibGroupBuffs r55, detect mode at a boss pull)
+
+The owner checked r55 and the shared recipes with Buffy, in groups of 2 and 5. Not checked in either addon:
+a revival in combat, the exact level limit (level + 10 is the classic rule), and Arcane Brilliance on
+somebody too low for it. In Magely, nothing yet:
+
+- Amplify and Dampen on "When detected on a group member", nobody carrying either: a boss pull shows no row.
+- With the buffs hidden and out of combat, cast Amplify Magic on a member: its row appears with a grey timer.
+- A low-level member: a right click casts a lower Arcane Intellect rank, which the tooltip names, and lands.
+- Somebody dies and is revived in a fight: the count turns grey, then red, and the row's right click casts
+  Arcane Intellect on them. The tooltip names them first.
+
 ## In-game checklist for testers
 
 The guided form of this list is `/fp steps mp check` (`pwsh Tools\deploy.ps1 -Probe`, then

@@ -25,10 +25,11 @@ if not chunk then
 end
 chunk()
 
--- A mage, at the level cap of this beta. The shared stub defaults to the
--- priest its first consumer needed; a unit no test describes takes this class
--- rather than that one.
-WoW.SetPlayerDefaults({ name = "Magely Testcase", class = "MAGE", level = 20 })
+-- A mage, at the level cap. The shared stub defaults to the priest its first
+-- consumer needed; a unit no test describes takes this class rather than that
+-- one. Every unit without a level takes this one, and r54 refuses a rank more
+-- than 10 levels above its target: at 20, nobody could take Arcane Brilliance.
+WoW.SetPlayerDefaults({ name = "Magely Testcase", class = "MAGE", level = 60 })
 
 ------------------------------------------------------------
 -- Globals that legitimately start out nil

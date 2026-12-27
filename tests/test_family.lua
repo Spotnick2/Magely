@@ -110,6 +110,10 @@ end
 --   * an existing MagelyDB reads exactly as it did, and
 --   * the code writes back exactly what the old code wrote, so reverting #92
 --     (the rollback) reads the same data it would have written itself.
+-- One line has changed since (#126): detect mode reads through the engine's
+-- BuffRem, so an Amplify or Dampen it finds has its duration learned even while
+-- its row is hidden. That is what an open row always wrote, so a rollback
+-- reads it too.
 -- A re-export that changes what a Magely player sees fails here. Check the
 -- difference, and only then record the new text, saying why in the PR.
 ------------------------------------------------------------
@@ -170,6 +174,7 @@ local ADAPTER_ON = { "MagelyFamily.lua", "MagelyConfig.lua", "MagelyOptions.lua"
 local function family(without)
     local f = { API = 1, recipes = { MAGE = function() return {} end }, instances = {},
         Mode = function() end, ShowRule = function() end, AuraAction = function() end, PlanRestock = function() end,
+        CastAction = function() end,
         ReagentFree = function() end,
         Settings = function() end, ClassSheet = function() end, InstancePicker = function() end }
     if without then f[without] = nil end
@@ -178,7 +183,7 @@ end
 local other = family()
 other.family.API = 2
 refused("another recipe interface", other, ADAPTER_ON, "found 2")
-for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "PlanRestock", "ReagentFree" }) do
+for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "CastAction", "PlanRestock", "ReagentFree" }) do
     refused("an older Family.lua without " .. rule, family(rule), ADAPTER_ON, rule)
 end
 
