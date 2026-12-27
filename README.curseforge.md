@@ -19,7 +19,11 @@ Each buff has a row for every group, coloured by how many are missing it: green 
 it, yellow when some don't, red when nobody does. The bar shows the lowest time left.
 Hover over a row to see every member, whether they're in range, and who each click will buff.
 
-When Forever hides aura data in a fight, Magely keeps counting down from its last reading, and
+The number beside a row's icon says who is without the buff: red for alive, grey for dead, white for
+offline.
+
+When Forever hides aura data in a fight, Magely keeps counting down from its last reading. A buff
+you cast meanwhile shows a **grey timer**, estimated from your cast. With nothing to count from, Magely
 shows **?** rather than guessing that a buff is gone.
 
 ## One click to rebuff
@@ -34,6 +38,15 @@ buff, or never. One more option skips a Brilliance nobody needs when you click a
 without it, Brilliance is the only spell either button can cast on that row, so a click can spend a powder even
 on "never", and even when you're solo.
 
+**Out of Arcane Powder?** Left-click casts Arcane Intellect instead, if you've learned it, even when
+nobody needs it. If you run out during a fight, that starts when the fight ends.
+
+**Low-level friends** get the highest rank you know that they can take, instead of "Target is too low
+level". Someone too low for every rank you know shows `LOW`.
+
+**Revived in combat:** right-click a row to rebuff a player who died and came back during the fight.
+Hunters and pets are left out. *Not checked in game yet.*
+
 If the game refuses Arcane Intellect because something stronger is already on a member, the
 click skips them for a while instead of trying again.
 
@@ -46,7 +59,8 @@ and it leaves the shopping to Buffy when Buffy is loaded.
 ## Amplify and Dampen when they matter
 
 Show Amplify Magic and Dampen Magic always, only when someone already has them, or in the
-dungeons and raids you tick, whatever language your game is in. Hunter and warlock pets are left
+dungeons and raids you tick, whatever language your game is in. "When someone has it" goes by the last
+reading while the game hides buffs, so a row nobody needed doesn't pop up at a boss pull. Hunter and warlock pets are left
 out of Arcane Intellect, which Forever doesn't allow on them.
 
 ## A window that stays out of your way
@@ -56,22 +70,21 @@ opacity and choose which side the member list opens on. A request made in a figh
 the fight ends. Its text uses a font for your client's language, so names on a Korean or Chinese
 client show as text.
 
-## What's new in 1.3.0
+## What's new in 1.4.0
 
-- **Vendor restocking:** Magely can buy Arcane Powder up to a target you set. Off by default.
-- **Left-click choices:** cast Arcane Brilliance whenever you click, only when enough members need it,
-  or never. "Never" needs Arcane Intellect learned: without it, a click can still cast Brilliance.
-- **Changed:** a left click on a group's Arcane Intellect row now casts Brilliance even when everyone
-  has it, for a powder each time. Tick "Skip unnecessary group recasts" for the old behaviour.
-- **New options pages,** with a searchable list of dungeons and raids. Your settings are kept.
-- **Fixed:** Amplify and Dampen set to show in selected instances never showed in The Deadmines, The
-  Stockade, The Temple of Atal'Hakkar, Krol'Dok Stronghold and Shaper's Terrace, and could miss any
-  instance in a game client that isn't in English.
-- **Fixed:** once you knew Arcane Brilliance, the member list showed `?` beside every online member
-  instead of who is in range.
+- **No Arcane Powder left:** left-click casts Arcane Intellect instead of a Brilliance the game refuses.
+- **Low-level players** get a rank they can take, or show `LOW`.
+- **Dead and offline players** are counted apart from those who need the buff.
+- **Someone revived in combat** can be rebuffed with a right click on their row.
+- **A grey timer** instead of `?` after your own cast while the game hides buffs, also after Mor Grayhoof
+  in Lower Blackrock Spire.
+- **Fixed:** Amplify and Dampen Magic set to show when someone has them no longer appear at a boss
+  pull when nobody does.
 
-This version's changes have passed offline tests but haven't been checked in game yet. Please report
-anything that looks wrong, such as a window that doesn't open or follow buffs.
+This version's changes have passed offline tests but haven't been checked in game in Magely yet.
+Buffy, which shares the same window and Mage rules, was played in small groups, and what was seen there
+worked. Not checked in either: the right click on a revived player, the boss pull, and the exact level at which someone
+is too low for a rank. Please report anything that looks wrong.
 
 ## Getting started
 

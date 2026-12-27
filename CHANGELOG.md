@@ -1,6 +1,12 @@
 # Magely Changelog
 
-## Unreleased
+## v1.4.0 - 2026-12-27
+
+The changes in this version have passed offline tests, but haven't been checked in game in Magely
+yet. Buffy, which shares Magely's window and Mage rules, was played in groups of 2 and 5 with the same
+library, and what was seen there worked. Not checked in either addon: the right click on someone
+revived in combat, Amplify and Dampen Magic staying hidden at a boss pull, and the exact level at which a
+player is too low for a rank. Please report anything that looks wrong.
 
 ### Added
 - **Out of Arcane Powder, left-click casts Arcane Intellect** instead of an Arcane Brilliance the game
