@@ -37,7 +37,7 @@ local function Missing()
     if F.API ~= FAMILY_API then
         return "recipe interface " .. FAMILY_API .. ", found " .. tostring(F.API)
     end
-    for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "PlanRestock", "ReagentFree" }) do
+    for _, rule in ipairs({ "Mode", "ShowRule", "AuraAction", "CastAction", "PlanRestock", "ReagentFree" }) do
         if type(F[rule]) ~= "function" then return "Family/Family.lua's " .. rule end
     end
     if type(F.instances) ~= "table" then return "Family/Instances.lua" end
@@ -75,6 +75,11 @@ local host = {
     -- open rather than walking everyone's auras a second time.
     ReadAura = function(unit, names) return Magely.engine:ReadAura(unit, names) end,
     WantsOpen = function() return Magely.visibility:WantsOpen() end,
+    -- What detect mode reads instead of ReadAura: it knows the player's own cast
+    -- while the game hides auras. A cast's estimate ends with no event, so the
+    -- rule asks for a rebuild then (#126, Buffy #163).
+    BuffRem = function(unit, def) return Magely.engine:BuffRem(unit, def) end,
+    ScheduleRefresh = function() if Magely_ScheduleRefresh then Magely_ScheduleRefresh() end end,
     -- The rule says when (a dungeon or raid its list doesn't have, once a
     -- session, only while a "by instance" row is being decided), this how.
     -- The map ID is what the list matches on, so the report asks for both.
@@ -92,9 +97,14 @@ ns.mage = MAGE
 ns.host = host
 
 -- The shared rules over that recipe. One ShowRule for the session: it
--- remembers which unknown instances it has reported.
-ns.isVisible = F.ShowRule(host, MAGE)
+-- remembers which unknown instances it has reported, and what detect mode last
+-- saw while auras could be read. forgetDetected(key) hears every setting that
+-- changes (MagelyConfig.lua): a buff's mode or its checkbox drops what was seen for it.
+ns.isVisible, ns.forgetDetected = F.ShowRule(host, MAGE)
 function ns.buffMode(def) return F.Mode(host, MAGE, def) end
 function ns.auraAction(unit, visible, inCombat)
     return F.AuraAction(host, MAGE, unit, visible, inCombat)
+end
+function ns.castAction(unit, spellID, visible, inCombat)
+    return F.CastAction(host, MAGE, unit, spellID, visible, inCombat)
 end

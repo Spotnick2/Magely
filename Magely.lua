@@ -201,8 +201,8 @@ Magely.visibility = vis     -- the reopen gate asks it (MagelyFamily.lua)
 -- target skips that member for a while. The library learns it from these
 -- events, so each one goes to it whole, from a frame of its own: the main
 -- handler below passes on only two arguments. Registered at a Mage's login.
+-- Its handler is below, beside the aura latch it shares.
 local refusalFrame = CreateFrame("Frame")
-refusalFrame:SetScript("OnEvent", function(_, event, ...) ui:RefusalEvent(event, ...) end)
 
 -- ─── Global hooks for MagelyConfig.lua ──────────────────────────────────────
 
@@ -259,6 +259,22 @@ end
 -- clear it. The check is vis:ContentChanged(), so a close the player made
 -- still wins and an aura gone by then opens nothing.
 local auraRecheckPending = false
+
+-- The casts too (#126, Buffy #163). While the game hides auras, the player's own
+-- cast is the only sign that Amplify or Dampen is on somebody. The library hears
+-- it first and refreshes an open window itself; the shared F.CastAction says
+-- whether a closed one may have a row now.
+refusalFrame:SetScript("OnEvent", function(_, event, ...)
+    ui:RefusalEvent(event, ...)
+    if event ~= "UNIT_SPELLCAST_SUCCEEDED" or not g_IsMage then return end
+    local unit, _, spellID = ...
+    local action = ns.castAction(unit, spellID, ui:IsVisible(), InCombatLockdown())
+    if action == "latch" then
+        auraRecheckPending = true
+    elseif action == "reopen" then
+        vis:ContentChanged()
+    end
+end)
 
 local function Say(text) DEFAULT_CHAT_FRAME:AddMessage("|cff3fc7eb[Magely]|r " .. text) end
 
@@ -591,13 +607,20 @@ SlashCmdList["MAGELY"] = function(msg)
             if not onlyGroup and min ~= 0 then
                 DEFAULT_CHAT_FRAME:AddMessage("               with no Arcane Powder: Arcane Intellect, needed or not")
             end
+            if not onlyGroup and min ~= 0 then
+                DEFAULT_CHAT_FRAME:AddMessage("               when only members too low for Arcane Brilliance miss it: Arcane Intellect on one in range")
+            end
             DEFAULT_CHAT_FRAME:AddMessage(onlyGroup and "  Right-click  only Arcane Brilliance too, for a powder"
                 or "  Right-click  single buff on the first person missing it")
         else
             DEFAULT_CHAT_FRAME:AddMessage("  Left-click   buff the first person missing it")
             DEFAULT_CHAT_FRAME:AddMessage("  Right-click  same (no Arcane Brilliance known yet)")
         end
+        if INTELLECT.hasSingle then
+            DEFAULT_CHAT_FRAME:AddMessage("               in combat, someone revived during the fight comes first (not checked in game yet)")
+        end
         DEFAULT_CHAT_FRAME:AddMessage("  Mouseover    open per-member popover")
+        DEFAULT_CHAT_FRAME:AddMessage("  Count = without the buff: red alive / muted red from memory / grey dead / white offline")
         DEFAULT_CHAT_FRAME:AddMessage("  Header -/+   minimize/restore (this session; waits for combat to end)")
         Say("Popover:")
         DEFAULT_CHAT_FRAME:AddMessage("  Left/Right   buff that person")
@@ -608,6 +631,7 @@ SlashCmdList["MAGELY"] = function(msg)
         end
         DEFAULT_CHAT_FRAME:AddMessage("  R = green (in range) / yellow (out of range) / grey (offline)")
         DEFAULT_CHAT_FRAME:AddMessage("  Timer = green >50% / yellow 10-50% / red <10%")
+        DEFAULT_CHAT_FRAME:AddMessage("  LOW = too low level for every rank you know / DEAD = dead without the buff")
         DEFAULT_CHAT_FRAME:AddMessage("  ? beside the class icon = spell range unknown")
         DEFAULT_CHAT_FRAME:AddMessage("  ? instead of a timer = can't be read now: no reading yet, and you haven't cast it on them (casting it on one pet doesn't count)")
         DEFAULT_CHAT_FRAME:AddMessage("  Grey timer = can't be read now: estimated from your own cast, and a dispel can end it sooner")

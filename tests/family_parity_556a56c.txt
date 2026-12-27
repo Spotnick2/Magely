@@ -305,7 +305,9 @@
     dampenMode = "detect"
     frameAlpha = 0.95999999999999996
     learnedDurations = {
+      Amplify Magic = 600
       Arcane Intellect = 2400
+      Dampen Magic = 600
       interface = 16001
     }
     lockFrame = false
@@ -960,7 +962,9 @@
     dampenMode = "detect"
     frameAlpha = 0.95999999999999996
     learnedDurations = {
+      Amplify Magic = 600
       Arcane Intellect = 2400
+      Dampen Magic = 600
       interface = 16001
     }
     lockFrame = false
@@ -1600,7 +1604,9 @@
     dampenMode = "detect"
     frameAlpha = 0.95999999999999996
     learnedDurations = {
+      Amplify Magic = 600
       Arcane Intellect = 2400
+      Dampen Magic = 600
       interface = 16001
     }
     lockFrame = false
