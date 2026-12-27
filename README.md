@@ -58,8 +58,9 @@ three.
   simply buffs whoever needs it. Nothing is wired to a spell you do not have.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in
   the group already has it, or in the dungeons and raids you tick. Both rows can show at once. While
-  the game hides buffs, *When detected on a group member* keeps what it last saw: a row nobody needed
-  doesn't appear at a boss pull. Your own cast still shows its row.
+  the game hides buffs, *When detected on a group member* keeps what it last saw: a row hidden because
+  nobody had the buff stays hidden at a boss pull. Your own cast still shows its row, and so does having
+  read nothing yet, such as after a `/reload` during the fight.
 * **Per-member popover.** Mouse over a row for the full list with range indicators and per-person
   click casting.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.

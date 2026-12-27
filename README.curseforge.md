@@ -39,7 +39,8 @@ without it, Brilliance is the only spell either button can cast on that row, so 
 on "never", and even when you're solo.
 
 **Out of Arcane Powder?** Left-click casts Arcane Intellect instead, if you've learned it, even when
-nobody needs it. If you run out during a fight, that starts when the fight ends.
+nobody needs it. If you run out during a fight, that starts when the fight ends. With the Reagent Economy
+perk, Brilliance needs no powder, so left-click stays on it.
 
 **Low-level friends** get the highest rank you know that they can take, instead of "Target is too low
 level". Someone too low for every rank you know shows `LOW`.
@@ -60,7 +61,8 @@ and it leaves the shopping to Buffy when Buffy is loaded.
 
 Show Amplify Magic and Dampen Magic always, only when someone already has them, or in the
 dungeons and raids you tick, whatever language your game is in. "When someone has it" goes by the last
-reading while the game hides buffs, so a row nobody needed doesn't pop up at a boss pull. Hunter and warlock pets are left
+reading while the game hides buffs, so a row that was hidden because nobody had the buff stays hidden at a boss
+pull. If Magely has read nothing yet, such as after a `/reload` during the fight, the row shows. Hunter and warlock pets are left
 out of Arcane Intellect, which Forever doesn't allow on them.
 
 ## A window that stays out of your way
@@ -72,20 +74,22 @@ client show as text.
 
 ## What's new in 1.4.0
 
-- **No Arcane Powder left:** left-click casts Arcane Intellect instead of a Brilliance the game refuses.
+- **No Arcane Powder left:** if you've learned Arcane Intellect and Brilliance needs a powder, left-click
+  casts Arcane Intellect instead of a Brilliance the game refuses.
 - **Low-level players** get a rank they can take, or show `LOW`.
 - **Dead and offline players** are counted apart from those who need the buff.
 - **Someone revived in combat** can be rebuffed with a right click on their row.
 - **A grey timer** instead of `?` after your own cast while the game hides buffs, also after Mor Grayhoof
   in Lower Blackrock Spire.
-- **Fixed:** Amplify and Dampen Magic set to show when someone has them no longer appear at a boss
-  pull when nobody does.
+- **Fixed:** with Amplify or Dampen Magic set to show when someone has it, a row already hidden because
+  nobody did no longer appears at a boss pull.
 
 The changes in 1.4.0, and those in 1.3.0 (vendor restocking, the left-click choices and the options
 pages), have passed offline tests but haven't been checked in game in Magely yet. Buffy, which shares the
 same window and Mage rules, was played in small groups, and what was seen there worked. No check is recorded in
-either for the left click with no powder, the grey timer, the right click on a revived player, the boss
-pull, or the exact level at which someone is too low for a rank. Please report anything that looks wrong.
+either for the left click with no powder, the Reagent Economy perk, the grey timer, the right click on a
+revived player, the boss pull, the exact level at which someone is too low for a rank, or Arcane Brilliance
+cast with such a player in the group. Please report anything that looks wrong.
 
 ## Getting started
 
