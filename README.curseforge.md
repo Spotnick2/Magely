@@ -42,8 +42,9 @@ on "never", and even when you're solo.
 nobody needs it. If you run out during a fight, that starts when the fight ends. With the Reagent Economy
 perk, Brilliance needs no powder, so left-click stays on it.
 
-**Low-level friends** get the highest rank you know that they can take, instead of "Target is too low
-level". Someone too low for every rank you know shows `LOW`.
+**Low-level friends** get a lower rank of Arcane Intellect, Amplify or Dampen Magic when your highest is
+too high for them, as long as the game tells Magely their level. Arcane Brilliance has no lower rank.
+Someone too low for every rank you know shows `LOW`.
 
 **Revived in combat:** right-click a row to rebuff a player who died and came back during the fight.
 Hunters and pets are left out. *Not checked in game yet.*
@@ -76,7 +77,8 @@ client show as text.
 
 - **No Arcane Powder left:** if you've learned Arcane Intellect and Brilliance needs a powder, left-click
   casts Arcane Intellect instead of a Brilliance the game refuses.
-- **Low-level players** get a rank they can take, or show `LOW`.
+- **Low-level players** get a lower rank of your single buffs when your highest is too high for them, or
+  show `LOW`.
 - **Dead and offline players** are counted apart from those who need the buff.
 - **Someone revived in combat** can be rebuffed with a right click on their row.
 - **A grey timer** instead of `?` after your own cast while the game hides buffs, also after Mor Grayhoof

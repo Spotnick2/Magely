@@ -29,7 +29,9 @@ Please report anything that looks wrong.
   stays on that player until the fight ends. With all of them out of range, it can still cast Arcane
   Brilliance, for a powder, though everyone else has it; with *Skip unnecessary group recasts* on, it
   casts nothing then. A player too low for every rank you know shows `LOW` and isn't counted
-  as missing. The limit Magely uses is the classic one, a rank up to 10 levels above the player (#126).
+  as missing. The limit Magely uses is the classic one, a rank up to 10 levels above the player. When the
+  game doesn't give a player's level, Magely uses your highest rank, as before. Arcane Brilliance has no
+  lower rank (#126).
 - **Rebuff someone revived in combat with a right click.** When a player in a row's group dies and
   comes back during the fight, the row's right click casts the single buff on them, up to two clicks per
   revival in case the first doesn't land. With several players revived, each gets a first click before
@@ -62,7 +64,7 @@ Please report anything that looks wrong.
   pull** when nobody has them. The game hides buffs as a boss fight begins, and Magely took a hidden buff
   for a detected one, so the row sat on `MISS` or `?` for the whole fight. It now keeps what it last
   saw: hidden stays hidden, shown stays shown. If you cast the buff yourself while buffs are hidden, its
-  row still shows, with the grey timer. In combat, a closed window waits for the fight to end. After a
+  row still shows, with the grey timer; a cast during a fight only adds the row once the fight ends. After a
   `/reload` in the middle of a fight Magely has seen nothing yet, so the rows show as before (#126).
 
 ## v1.3.0 - 2026-12-20

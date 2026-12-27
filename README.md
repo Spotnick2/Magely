@@ -44,6 +44,7 @@ three.
   have the Reagent Economy perk (not checked in game yet).
 * **Low-level players get a rank they can take.** Arcane Intellect, Amplify and Dampen Magic are cast at
   the highest rank you know that the player can take: up to 10 levels above theirs, the classic limit.
+  When the game doesn't give their level, Magely uses your highest rank. Arcane Brilliance has no lower rank.
   A player too low for every rank you know shows `LOW` and isn't counted as missing. When the only
   members missing Arcane Intellect are too low for Arcane Brilliance, left-click casts Arcane Intellect on
   one of them within range, without a powder. With all of them out of range, it can still cast Arcane
@@ -59,8 +60,9 @@ three.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in
   the group already has it, or in the dungeons and raids you tick. Both rows can show at once. While
   the game hides buffs, *When detected on a group member* keeps what it last saw: a row hidden because
-  nobody had the buff stays hidden at a boss pull. Your own cast still shows its row, and so does having
-  read nothing yet, such as after a `/reload` during the fight.
+  nobody had the buff stays hidden at a boss pull. If you cast the buff yourself, its row
+  shows, but a cast during a fight only adds it once the fight ends. With nothing read yet, such as after
+  a `/reload` during the fight, the row shows too.
 * **Per-member popover.** Mouse over a row for the full list with range indicators and per-person
   click casting.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.
