@@ -608,7 +608,7 @@ SlashCmdList["MAGELY"] = function(msg)
                 DEFAULT_CHAT_FRAME:AddMessage("               with no Arcane Powder: Arcane Intellect, needed or not")
             end
             if not onlyGroup and min ~= 0 then
-                DEFAULT_CHAT_FRAME:AddMessage("               when only members too low for Arcane Brilliance miss it: Arcane Intellect on one of them")
+                DEFAULT_CHAT_FRAME:AddMessage("               when only members too low for Arcane Brilliance miss it: Arcane Intellect on one in range")
             end
             DEFAULT_CHAT_FRAME:AddMessage(onlyGroup and "  Right-click  only Arcane Brilliance too, for a powder"
                 or "  Right-click  single buff on the first person missing it")

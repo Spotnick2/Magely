@@ -63,6 +63,10 @@ setup(5, 21, true)
 spell, unit = click("LeftButton")
 H.eq(spell, 1461, "left click, only a level 21 missing it: Arcane Intellect rank 3")
 H.eq(unit, "party1", "on them")
+WoW.range.party1 = false
+H.eq(click("LeftButton"), GROUP, "with them out of range: Arcane Brilliance still, as the README says")
+Magely_SetConfig("buffDuration", true)
+H.eq(click("LeftButton"), nil, "and nothing with Skip on")
 setup(5, 46, true)
 H.eq(click("LeftButton"), GROUP, "at 46, high enough: Arcane Brilliance")
 

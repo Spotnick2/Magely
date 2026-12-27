@@ -46,7 +46,9 @@ three.
   the highest rank you know that the player can take: up to 10 levels above theirs, the classic limit.
   A player too low for every rank you know shows `LOW` and isn't counted as missing. When the only
   members missing Arcane Intellect are too low for Arcane Brilliance, left-click casts Arcane Intellect on
-  one of them, without a powder.
+  one of them within range, without a powder. With all of them out of range, it can still cast Arcane
+  Brilliance, for a powder, though everyone else has it; with *Skip unnecessary group recasts* on, it
+  casts nothing then.
 * **Rebuff someone revived in combat.** When a player in a row's group dies and is revived during a
   fight, the row's right click casts the single buff on them, up to two clicks per revival. With several
   players revived, each gets a first click before anyone gets a second, and the row's tooltip names who

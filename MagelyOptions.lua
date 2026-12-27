@@ -80,7 +80,7 @@ local GROUP_TIP = "What a left click on a group's Arcane Intellect row casts onc
     .. "Brilliance. Solo, it casts Arcane Intellect, and so does any right click. If you haven't learned "
     .. "Arcane Intellect, Arcane Brilliance is the only spell a click there can cast, for a powder, whatever "
     .. "you choose here. With no Arcane Powder in your bags, a left click casts Arcane Intellect if you've learned it. "
-    .. "So does a click on the row when the only members missing the buff are too low level for Arcane Brilliance."
+    .. "So does a click on the row when the only members missing the buff are too low level for Arcane Brilliance and one is in range."
 local MIN_TIP = "With fewer than this, the left click casts Arcane Intellect instead, if you've learned it, "
     .. "without a powder. "
     .. "Only members within Arcane Intellect's 30-yard range whose buffs can be read count: those "
