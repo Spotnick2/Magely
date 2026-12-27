@@ -44,6 +44,7 @@ three.
   have the Reagent Economy perk (not checked in game yet).
 * **Low-level players get a rank they can take.** Arcane Intellect, Amplify and Dampen Magic are cast at
   the highest rank you know that the player can take: up to 10 levels above theirs, the classic limit.
+  When the game doesn't give their level, Magely uses your highest rank. Arcane Brilliance has no lower rank.
   A player too low for every rank you know shows `LOW` and isn't counted as missing. When the only
   members missing Arcane Intellect are too low for Arcane Brilliance, left-click casts Arcane Intellect on
   one of them within range, without a powder. With all of them out of range, it can still cast Arcane
@@ -58,8 +59,10 @@ three.
   simply buffs whoever needs it. Nothing is wired to a spell you do not have.
 * **Amplify and Dampen Magic when they matter.** Each has its own setting: always, when someone in
   the group already has it, or in the dungeons and raids you tick. Both rows can show at once. While
-  the game hides buffs, *When detected on a group member* keeps what it last saw: a row nobody needed
-  doesn't appear at a boss pull. Your own cast still shows its row.
+  the game hides buffs, *When detected on a group member* keeps what it last saw: a row hidden because
+  nobody had the buff stays hidden at a boss pull. If you cast the buff yourself, its row
+  shows, but a cast during a fight only adds it once the fight ends. With nothing read yet, such as after
+  a `/reload` during the fight, the row shows too.
 * **Per-member popover.** Mouse over a row for the full list with range indicators and per-person
   click casting.
 * **Group-aware.** It follows party and raid changes, subgroups, and pets.
@@ -180,10 +183,18 @@ If a Forever instance is missing from the Amplify/Dampen list, please report its
 Amplify or Dampen set to *In selected instances*, Magely also says so in chat when you're in one, with
 its map number: please include that too.
 
-**Not checked in game yet:** version 1.3.0's changes have passed offline tests only. They are the
-options pages, the left-click choices, vendor restocking, recognising an instance whatever the
-client's language, and when Magely starts listening to the game (at login, on a Mage). Please report
-anything that looks wrong, such as a window that doesn't open or follow buffs.
+**Not checked in game yet:** the changes in versions 1.3.0 and 1.4.0 have passed offline tests only.
+* **1.4.0:** the left click with no Arcane Powder, ranks for low-level players, the count split by who is
+  dead, the right click on someone revived in combat, the grey timer, and Amplify and Dampen Magic
+  staying hidden at a boss pull. Buffy, which shares Magely's window and Mage rules, was played in
+  groups of 2 and 5 with the same library, and what was seen there worked. No check
+  is recorded in either addon for the left click with no powder, the Reagent Economy perk, the grey timer,
+  the revived right click, the boss pull, the exact level at which a player is too low for a rank, or
+  Arcane Brilliance cast with such a player in the group.
+* **1.3.0:** the options pages, the left-click choices, vendor restocking, recognising an instance
+  whatever the client's language, and when Magely starts listening to the game (at login, on a Mage).
+
+Please report anything that looks wrong, such as a window that doesn't open or follow buffs.
 
 **Vendor restocking** buys only from a vendor who sells Arcane Powder for gold, when you open the
 vendor, once you know Arcane Brilliance and track Arcane Intellect. It stops at your gold, your bag

@@ -1,6 +1,18 @@
 # Magely Changelog
 
-## Unreleased
+## v1.4.0 - 2026-12-27
+
+The changes in this version have passed offline tests, but haven't been checked in game in Magely
+yet. Buffy, which shares Magely's window and Mage rules, was played in groups of 2 and 5 with the same
+library, and what was seen there worked. Nobody has recorded a check of these in either addon:
+- the left click with no Arcane Powder, and the Reagent Economy perk;
+- the grey timer;
+- the right click on someone revived in combat;
+- Amplify and Dampen Magic staying hidden at a boss pull;
+- the exact level at which a player is too low for a rank, and Arcane Brilliance cast with such a player in
+  the group.
+
+Please report anything that looks wrong.
 
 ### Added
 - **Out of Arcane Powder, left-click casts Arcane Intellect** instead of an Arcane Brilliance the game
@@ -17,7 +29,9 @@
   stays on that player until the fight ends. With all of them out of range, it can still cast Arcane
   Brilliance, for a powder, though everyone else has it; with *Skip unnecessary group recasts* on, it
   casts nothing then. A player too low for every rank you know shows `LOW` and isn't counted
-  as missing. The limit Magely uses is the classic one, a rank up to 10 levels above the player (#126).
+  as missing. The limit Magely uses is the classic one, a rank up to 10 levels above the player. When the
+  game doesn't give a player's level, Magely uses your highest rank, as before. Arcane Brilliance has no
+  lower rank (#126).
 - **Rebuff someone revived in combat with a right click.** When a player in a row's group dies and
   comes back during the fight, the row's right click casts the single buff on them, up to two clicks per
   revival in case the first doesn't land. With several players revived, each gets a first click before
@@ -50,7 +64,7 @@
   pull** when nobody has them. The game hides buffs as a boss fight begins, and Magely took a hidden buff
   for a detected one, so the row sat on `MISS` or `?` for the whole fight. It now keeps what it last
   saw: hidden stays hidden, shown stays shown. If you cast the buff yourself while buffs are hidden, its
-  row still shows, with the grey timer. In combat, a closed window waits for the fight to end. After a
+  row still shows, with the grey timer; a cast during a fight only adds the row once the fight ends. After a
   `/reload` in the middle of a fight Magely has seen nothing yet, so the rows show as before (#126).
 
 ## v1.3.0 - 2026-12-20
