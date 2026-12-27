@@ -200,7 +200,10 @@ combat take effect after combat ends. If the window closed itself for want of ro
 Intellect untracked, Amplify and Dampen set to show when detected), an Amplify or Dampen Magic
 cast on someone during a fight brings it back when the fight ends, if the buff is still on someone in the group
 then. A buff that wore off or was removed during the fight leaves it closed, and a window you
-closed yourself stays closed.
+closed yourself stays closed. While buffs stay hidden after the fight, only your own cast brings it
+back. Someone else's brings it back when Magely next hears of a buff change on that member and can read it.
+*When detected on a group member* also goes by its last reading while buffs are hidden, so it can miss a
+buff someone else cast while the window was closed or that buff wasn't tracked.
 
 If the game refuses Arcane Intellect with "A more powerful spell is already active" out of
 combat, because something stronger is already on that member, a click on the row that casts Arcane
