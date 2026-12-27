@@ -184,8 +184,10 @@ its map number: please include that too.
 * **1.4.0:** the left click with no Arcane Powder, ranks for low-level players, the count split by who is
   dead, the right click on someone revived in combat, the grey timer, and Amplify and Dampen Magic
   staying hidden at a boss pull. Buffy, which shares Magely's window and Mage rules, was played in
-  groups of 2 and 5 with the same library, and what was seen there worked. Not checked in either addon: the
-  revived right click, the boss pull, and the exact level at which a player is too low for a rank.
+  groups of 2 and 5 with the same library, and what was seen there worked. No check
+  is recorded in either addon for the left click with no powder, the Reagent Economy perk, the grey timer,
+  the revived right click, the boss pull, the exact level at which a player is too low for a rank, or
+  Arcane Brilliance cast with such a player in the group.
 * **1.3.0:** the options pages, the left-click choices, vendor restocking, recognising an instance
   whatever the client's language, and when Magely starts listening to the game (at login, on a Mage).
 

@@ -81,10 +81,11 @@ client show as text.
 - **Fixed:** Amplify and Dampen Magic set to show when someone has them no longer appear at a boss
   pull when nobody does.
 
-This version's changes have passed offline tests but haven't been checked in game in Magely yet.
-Buffy, which shares the same window and Mage rules, was played in small groups, and what was seen there
-worked. Not checked in either: the right click on a revived player, the boss pull, and the exact level at which someone
-is too low for a rank. Please report anything that looks wrong.
+The changes in 1.4.0, and those in 1.3.0 (vendor restocking, the left-click choices and the options
+pages), have passed offline tests but haven't been checked in game in Magely yet. Buffy, which shares the
+same window and Mage rules, was played in small groups, and what was seen there worked. No check is recorded in
+either for the left click with no powder, the grey timer, the right click on a revived player, the boss
+pull, or the exact level at which someone is too low for a rank. Please report anything that looks wrong.
 
 ## Getting started
 
