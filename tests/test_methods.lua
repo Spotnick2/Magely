@@ -79,7 +79,7 @@ H.openSettings("Window")
 H.openSettings("Magely")
 for key, control in pairs(O.controls) do
     run(control, "OnEnter")
-    if control.menuGenerator then H.choices(control)
+    if control.menuGenerator then WoW.choices(control)
     elseif control.Slider then H.slide(control, select(2, control.Slider:GetMinMaxValues()))
     else H.tick(control, not MagelyDB[key]) end
     run(control, "OnLeave")
