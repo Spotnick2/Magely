@@ -145,11 +145,11 @@ for _, id in ipairs({ "amplify", "dampen" }) do
     local otherBefore = MagelyDB[other]
     local dd = controls[id .. "Mode"]
     for _, mode in ipairs({ MODES[1], MODES[3], MODES[2] }) do
-        local asked, wrote = during(function() H.check(H.pick(dd, mode[2]), id .. " offers: " .. mode[2]) end)
+        local asked, wrote = during(function() H.check(WoW.pick(dd, mode[2]), id .. " offers: " .. mode[2]) end)
         H.eq(MagelyDB[id .. "Mode"], mode[1], id .. " takes the mode " .. mode[1])
         H.eq(wrote, id .. "Mode", "through the write path")
         H.eq(asked, "ForceRebuild", "and the window rebuilds")
-        local _, selected = H.choices(dd)
+        local _, selected = WoW.choices(dd)
         H.eq(selected, mode[2], "and the menu shows it")
     end
     H.eq(MagelyDB[other], otherBefore, "the other buff's mode is left alone")
@@ -158,7 +158,7 @@ end
 -- "In selected instances" brings the summary and the way to the dialog.
 local card = main.sheet.cards.amplify
 H.eq(card.edit:IsVisible(), false, "no Edit instances while Amplify is detected")
-H.pick(controls.amplifyMode, "In selected instances")
+WoW.pick(controls.amplifyMode, "In selected instances")
 H.eq(card.edit:IsVisible(), true, "it appears with the mode")
 H.check(card.summary:GetText():find("dungeon", 1, true) ~= nil, "with how many are ticked: " .. card.summary:GetText())
 
@@ -218,7 +218,7 @@ H.leave()
 H.eq(MagelyDB.groupMode, "always", "by default, whenever you click")
 H.eq(controls.groupMinCount:IsVisible(), false, "so there is no number to set")
 H.eq(controls.buffDuration:IsVisible(), true, "and skipping needless recasts is offered")
-asked, wrote = during(function() H.pick(controls.groupMode, "When enough members need it") end)
+asked, wrote = during(function() WoW.pick(controls.groupMode, "When enough members need it") end)
 H.eq(MagelyDB.groupMode, "min", "a minimum can be chosen")
 H.eq(asked .. "/" .. wrote, "ScheduleRefresh/groupMode", "which re-aims the buttons")
 H.eq(controls.groupMinCount:IsVisible(), true, "and brings its number")
@@ -228,10 +228,10 @@ asked, wrote = during(function() H.slide(controls.groupMinCount, 5) end)
 H.eq(MagelyDB.groupMinCount, 5, "the number is saved")
 H.eq(asked .. "/" .. wrote, "ScheduleRefresh/groupMinCount", "and re-aims the buttons too")
 H.eq(T.ui.host.groupMin(), 5, "the window reads the minimum")
-H.pick(controls.groupMode, "Never, single buffs only")
+WoW.pick(controls.groupMode, "Never, single buffs only")
 H.eq(T.ui.host.groupMin(), 0, "never: the window is told 0")
 H.eq(controls.buffDuration:IsVisible(), false, "and there is no group recast to skip")
-H.pick(controls.groupMode, "Whenever you click")
+WoW.pick(controls.groupMode, "Whenever you click")
 H.eq(T.ui.host.groupMin(), nil, "whenever: no minimum")
 H.eq(T.ui.host.buffDuration(), false, "and recast at will")
 controls.buffDuration._scripts.OnEnter(controls.buffDuration)
@@ -260,7 +260,7 @@ for _, case in ipairs({ { true, true }, { true, false }, { false, false } }) do
 end
 learned(false, true)
 for _, choice in ipairs({ "Whenever you click", "When enough members need it", "Never, single buffs only" }) do
-    H.pick(controls.groupMode, choice)
+    WoW.pick(controls.groupMode, choice)
     H.eq(main.onlyBrilliance:IsVisible(), true, choice .. ": the note shows")
     H.eq(controls.buffDuration:IsVisible(), true, choice .. ": and the skip stays")
 end
@@ -271,7 +271,7 @@ controls.groupMode._scripts.OnEnter(controls.groupMode)
 H.check(WoW.tooltipText():find("If you haven't learned Arcane Intellect, Arcane Brilliance is the only spell a click there can cast", 1, true) ~= nil,
     "the dropdown's tooltip says it too")
 controls.groupMode._scripts.OnLeave(controls.groupMode)
-H.pick(controls.groupMode, "Whenever you click")
+WoW.pick(controls.groupMode, "Whenever you click")
 learned(hadSingle, hadGroup)
 
 ------------------------------------------------------------
@@ -306,7 +306,7 @@ H.tick(controls.autoBuyPowder, false)
 H.openSettings("Window")
 H.check(O.pages.Window.built and O.pages.Window:IsShown(), "the Window page builds and shows")
 for _, side in ipairs({ { "left", "Left" }, { "right", "Right" }, { "auto", "Automatic" } }) do
-    asked, wrote = during(function() H.pick(controls.popoverSide, side[2]) end)
+    asked, wrote = during(function() WoW.pick(controls.popoverSide, side[2]) end)
     H.eq(MagelyDB.popoverSide, side[1], "the member list opens: " .. side[1])
     H.eq(asked .. "/" .. wrote, "ForceRebuild/popoverSide", "for a list that is open now as well")
 end

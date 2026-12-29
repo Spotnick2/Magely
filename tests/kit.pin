@@ -1,6 +1,6 @@
 # WowTestKit for these tests: the commit, and the client build to test against.
 # build=70959 is the kit's API data build. Under the root rule it moves only at an
 # Interface bump, or when verifying a name a build's diff changed needs it.
-sha=39bfec4e01ca872f1ebcba4a47a7dff1b360de48
+sha=8ee68d72b0db3d7d992354cc4dafbfcf226546c1
 build=70959
 api=2
